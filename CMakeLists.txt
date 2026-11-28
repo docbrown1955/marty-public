@@ -18,8 +18,10 @@ option(MARTY_REQUIRE_LATEX_TOOLS
 option(MARTY_BUILD_GRAFED_GUI "Build the GRAFED Qt 5 GUI (grafed-gui)" ON)
 
 if(MARTY_REQUIRE_LATEX_TOOLS)
+    message(STATUS "Requiring LaTeX tools for GRAFED")
     set(MARTY_TOOL_REQUIRED REQUIRED)
 else()
+    message(STATUS "LaTeX tools are not required for GRAFED")
     set(MARTY_TOOL_REQUIRED "")
 endif()
 find_program(LUALATEX lualatex ${MARTY_TOOL_REQUIRED})
@@ -75,7 +77,10 @@ set(CMAKE_CXX_FLAGS_RELEASE "-O3")
 
 option(ENABLE_COVERAGE "Instrument the code with gcov for coverage reports (combine with Debug build type)" OFF)
 if(ENABLE_COVERAGE)
+    message(STATUS "Enabling coverage instrumentation")
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O0 -g --coverage")
+else()
+    message(STATUS "Coverage instrumentation is disabled")
 endif()
 
 enable_testing()
@@ -115,7 +120,10 @@ add_subdirectory(tests/cpp)
 
 option(MARTY_BUILD_PYTHON "Build the pymarty Python extension" OFF)
 if(MARTY_BUILD_PYTHON)
+    message(STATUS "Building pymarty Python extension")
     add_subdirectory(src/pymarty python)
+else()
+    message(STATUS "Skipping pymarty Python extension")
 endif()
 
 install(TARGETS marty marty-static csl csl-static marty-lha marty-lha-static marty-gamma-api marty-boltzmann-solver marty-boltzmann-solver-static
