@@ -1,4 +1,4 @@
-"""Toy SU(2)xU(1) model with a scalar triplet (tests/system/src/SM_triplet.cpp).
+"""Toy SU(2)xU(1) model with a scalar triplet (tests/cpp/system/src/SM_triplet.cpp).
 
 The Lagrangian couples the lepton doublet to a Higgs doublet H, an inert
 doublet eta and a scalar triplet Del, with three self-conjugate neutrinos N.

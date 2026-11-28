@@ -155,7 +155,7 @@ def test_interference_term_of_two_amplitudes(qed: QED) -> None:
 
 
 def test_scalar_qed_phi_phi_to_two_photons_has_three_tree_diagrams() -> None:
-    # Port of examples/sampleSQED.cpp: complex scalar of charge -1 in U(1).
+    # Port of usage_examples/cpp/sampleSQED.cpp: complex scalar of charge -1 in U(1).
     model = Model(gauge=[GaugeGroup(U(1), name="em", boson_name="A", coupling="e")])
     model.add_scalar_boson(
         "\\phi",

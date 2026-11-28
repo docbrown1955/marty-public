@@ -1,4 +1,4 @@
-"""Custom U(1) model with e, mu and a Z boson, from tests/system/src/Zmumu.cpp.
+"""Custom U(1) model with e, mu and a Z boson, from tests/cpp/system/src/Zmumu.cpp.
 
 Two Dirac leptons of charge -1 couple to a vector boson Z through left- and
 right-handed couplings ``aL`` and ``aR``, which gives the e+e- -> mu+mu-

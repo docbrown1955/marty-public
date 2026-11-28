@@ -1,4 +1,4 @@
-Status: READY (D1 and D2 answered; awaiting G1 approval to freeze)
+Status: IMPLEMENTED (moves committed in `178a14e4` and `8fa7e27f`; see Amendments)
 Updated: 2026-11-28
 Author: main agent (orchestrator)
 
@@ -118,4 +118,29 @@ is recorded as an amendment.
 
 ## Amendments
 
-(none)
+**A1 (implementation, 2026-11-28).** Decisions recorded as implemented:
+
+- D2 resolved as (a), narrowed: only `tests/system/src/vectorlike.h` is shared by several programs. It moved to
+  `builtin_models/cpp/vectorlike.h`. The C++ built-in models in `src/marty/models/` (not the examples) moved to
+  `builtin_models/cpp/marty/models/`, keeping the `marty/models/...` include prefix (user answer: `keep_marty_prefix`).
+  Includes in `src/marty/core/ckm.cpp` and `lhaBuiltIn.cpp` were updated. The folder `usage_examples/cpp/` holds the samples.
+- The pybind11 sources went to `src/pymarty/cpp_binding/`. The install rule still installs `*.h` under `src/`; the
+  exclude is part of the move commit.
+- Commits: `178a14e4` (Python, tests, examples, third-party moves) and `8fa7e27f` (C++ models move).
+  The planning docs are in `3071d486`.
+- Pytest CTest granularity is not part of F1. It is a separate commit, after the move.
+
+**A2 (verification).**
+
+- `ctest -L "^(units|integration|api)$"`: 386/386 passed after the C++ models move.
+- `check_parity.py`: OK, 136 C++ API tests, 107 with a Python counterpart, 29 exempt.
+- Pytest collection (`-m "not slow"`): 501 collected, 20 deselected.
+- `ruff check` and `ruff format --check` on `src/pymarty tests/python builtin_models/python`: pass. The root-wide
+  `ruff check .` still has 8 errors in `tests/cpp/system/libsrc/plot_gthdm.py` and `usage_examples/`. These were not
+  in the old gate, which ran from `python/`. Not fixed in F1.
+- `mypy --strict --explicit-package-bases src/pymarty tests/python`: 67 errors in 16 files. This is a different scope
+  from the phase 7 baseline (about 74), so the counts are not compared.
+
+**A3 (open).** The path cleanup in live docs is partly done. Left unchanged: phase logs under `docs/architecture/pymarty/phase-*`
+(history), golden-generator comments in `tests/cpp/api/src/symbolic_*.cpp` (changing them needs regenerated golden data,
+which AGENTS.md forbids), and the `docs/architecture/todo/` notes. The stale-note items in section 3 are still open.

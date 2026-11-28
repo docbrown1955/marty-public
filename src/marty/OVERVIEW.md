@@ -13,10 +13,11 @@
 - UFO vertex export, LHA parameter input, and a gamma-matrix API.
 - Generated standalone libraries (`mty::Library`) and Feynman-diagram display through GRAFED.
 
-Sub-folders: `core/` (physics core), `models/` (built-in models), `sgl/` (Dirac algebra),
-`ufo/` (UFO export), `lha/` (Les Houches input), `api/` (gamma API).
+Sub-folders: `core/` (physics core), `sgl/` (Dirac algebra),
+`ufo/` (UFO export), `lha/` (Les Houches input), `api/` (gamma API). The built-in models
+are in `builtin_models/cpp/marty/models/`, outside this folder.
 
-The pMSSM is split into `models/pmssm_lem/` translation units (`content`, `kinetic`, `mass`,
+The pMSSM is split into `builtin_models/cpp/marty/models/pmssm_lem/` translation units (`content`, `kinetic`, `mass`,
 `interaction`, plus `pmssm_data.h`); edit only the part you need. LHA input defaults for built-in
 models live in `core/lhaBuiltIn.h`.
 

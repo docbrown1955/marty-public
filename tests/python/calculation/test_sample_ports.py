@@ -73,7 +73,8 @@ def test_zmumu_scattering_exchanges_the_z_and_the_gauge_boson() -> None:
 
 
 def _qcd_with_sextet() -> Model:
-    # Port of examples/sampleQCDSextet.cpp: colour triplets u, d and a sextet X.
+    # Port of usage_examples/cpp/sampleQCDSextet.cpp:
+    # colour triplets u, d and a sextet X.
     model = Model(gauge=[GaugeGroup(SU(3), name="C", boson_name="G", coupling="g")])
     for name in ("u", "d"):
         model.add_dirac_fermion(

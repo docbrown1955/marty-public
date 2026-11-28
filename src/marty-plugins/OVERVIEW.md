@@ -7,7 +7,7 @@ shared libraries, may depend on MARTY (never the reverse), and must be tested au
 Content:
 
 - `boltzmann-solver/`: exports processes and quantum numbers from MARTY models to JSON for a
-  Boltzmann-equation solver. Its unit tests are in `tests/units/marty-plugins/boltzmann-solver/`.
+  Boltzmann-equation solver. Its unit tests are in `tests/cpp/units/marty-plugins/boltzmann-solver/`.
 - `CMakeLists.txt`: adds each plugin subdirectory.
 
 Note: `boltzmann-solver/` includes `grafed/jsonparser/jsonLoader.h` (in `libjsondata.h`,

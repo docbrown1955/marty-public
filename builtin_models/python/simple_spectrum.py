@@ -1,4 +1,4 @@
-"""Toy model with a dark SU(2) group, from tests/system/src/simpleSpectrum.cpp.
+"""Toy model with a dark SU(2) group, from tests/cpp/system/src/simpleSpectrum.cpp.
 
 The dark gauge group ``D`` (bosons ``VD``) is broken, which gives three dark
 vectors. A scalar doublet ``phi``, a Dirac fermion ``Psi`` in the dark

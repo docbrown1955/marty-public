@@ -23,7 +23,7 @@ Object libraries let the shared and static libraries share the same compiled cod
 Compile time:
 - GSL and GSL CBLAS (`find_package(GSL REQUIRED)`).
 - Qt 5 for GRAFED (skipped with `-DMARTY_BUILD_GRAFED_GUI=OFF`, default `ON`).
-- Fortran compiler for LoopTools (`dep/LoopTools-2.16`, built by the `dep/` CMake).
+- Fortran compiler for LoopTools (`third-party/LoopTools-2.16`, built by the `third-party/` CMake).
 - GNU compilers (`gcc`, `g++`, `gfortran`) of the same major version, at least 11. Quadruple
   precision is only enabled with GNU compilers.
 
@@ -80,10 +80,10 @@ links `marty` and is given `MARTY_LIBRARY_PATH` and `MARTY_INCLUDE_PATH`.
 
 | Suite | Location | Mechanism | CTest label |
 |-------|----------|-----------|-------------|
-| Units | `tests/units/` | gtest executables, `SETUP_GTEST_TARGET` + `gtest_discover_tests` | `units` |
-| Integration | `tests/integration/` | gtest executables (flavour groups, gauge couplings, gamma API) | `integration` |
-| API | `tests/api/` | gtest executables for the Python-facing C++ layer (`mty::api`, error and session handling), added with `ADD_API_TEST(name)` | `api` |
-| System | `tests/system/` | Physics programs (`src/*.cpp`) run from the source folder and compared with reference outputs in `data/output` | `system` |
+| Units | `tests/cpp/units/` | gtest executables, `SETUP_GTEST_TARGET` + `gtest_discover_tests` | `units` |
+| Integration | `tests/cpp/integration/` | gtest executables (flavour groups, gauge couplings, gamma API) | `integration` |
+| API | `tests/cpp/api/` | gtest executables for the Python-facing C++ layer (`mty::api`, error and session handling), added with `ADD_API_TEST(name)` | `api` |
+| System | `tests/cpp/system/` | Physics programs (`src/*.cpp`) run from the source folder and compared with reference outputs in `data/output` | `system` |
 
 Notes:
 
@@ -91,7 +91,7 @@ Notes:
   parameters (SM parameter definitions) and the Boltzmann-solver quantum numbers.
 - **Integration** tests exercise full model calculations, the gamma API, Majorana loop simplification, conjugation relative signs and the NLepto library build.
 - **System** tests are full physics computations (Wilson coefficients, widths, LHA reading). Each one is registered by `ADD_SYSTEM_TEST(name, file)`, runs from
-  `tests/system`, and has a cleanup test that removes `libs/<name>`. Results are compared with
+  `tests/cpp/system`, and has a cleanup test that removes `libs/<name>`. Results are compared with
   `src/comparedata.h` within a tolerance. Quadruple-precision tests are only added when the
   feature is enabled.
 - The generated test libraries and the coverage build are both driven from CTest labels, so
@@ -108,11 +108,11 @@ Both can be selected from VS Code's "Reopen in Container" command.
 
 ## 5. Adding a test
 
-- API test: add `tests/api/src/<name>.cpp` and call `ADD_API_TEST(<name>)` in
-  `tests/api/CMakeLists.txt`. With `MARTY_BUILD_PYTHON=ON`, the Python tests are registered
-  by `python/CMakeLists.txt` under the label `python`.
+- API test: add `tests/cpp/api/src/<name>.cpp` and call `ADD_API_TEST(<name>)` in
+  `tests/cpp/api/CMakeLists.txt`. With `MARTY_BUILD_PYTHON=ON`, the Python tests are registered
+  by `src/pymarty/CMakeLists.txt` under the label `python`.
 - Unit or integration test: add `src/<name>.cpp` next to the existing ones and call
   `SETUP_MARTY_TEST_TARGET` and `SETUP_GTEST_TARGET` (follow the pattern of
-  `tests/integration/CMakeLists.txt`).
-- System test: add the program under `tests/system/src/`, add a reference output file under
-  `tests/system/data/output/`, and register it with `ADD_SYSTEM_TEST`.
+  `tests/cpp/integration/CMakeLists.txt`).
+- System test: add the program under `tests/cpp/system/src/`, add a reference output file under
+  `tests/cpp/system/data/output/`, and register it with `ADD_SYSTEM_TEST`.

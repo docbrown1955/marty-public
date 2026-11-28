@@ -1,6 +1,6 @@
 """Usage example: model building (gauge groups, particles, breaking).
 
-``pymarty.modeling`` builds a model the way ``examples/gettingStarted.cpp``
+``pymarty.modeling`` builds a model the way ``usage_examples/cpp/gettingStarted.cpp``
 does, up to the amplitudes. A ``Model`` owns gauge groups and particles,
 and a particle obtained by name from a model refers to the particle the model
 holds.

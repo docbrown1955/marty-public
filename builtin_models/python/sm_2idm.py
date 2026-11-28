@@ -1,7 +1,7 @@
 """Toy model of SM_2IDM.cpp: a two-Higgs-doublet extension with a dark sector.
 
 Mirrors the model building, breaking, Yukawa diagonalisation and field
-rotations of tests/system/src/SM_2IDM.cpp. The library generation is left to
+rotations of tests/cpp/system/src/SM_2IDM.cpp. The library generation is left to
 phase 6.
 """
 

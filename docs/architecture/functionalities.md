@@ -96,7 +96,7 @@ Gauge groups: `gaugedGroup.h`, `gauged.h`, `group.h` (group families SU, SO, Sp,
 `semiSimpleAlgebra.h`, `su_n_algebra.h`, `representation.h`, `generator.h`. `colorSpace.h`
 and `traceIdentities.h` compute colour traces; `colorSimplification.cpp` applies them.
 
-Built-in models live in `src/marty/models/`: SM, QED, QCD, a two-Higgs-doublet model (THDM),
+Built-in models live in `builtin_models/cpp/marty/models/`: SM, QED, QCD, a two-Higgs-doublet model (THDM),
 a general THDM (GTHDM), NMFV, MSSM and pMSSM (`pmssm_lem/` is the split pMSSM
 implementation). Each is a C++ class deriving from `mty::Model`.
 
@@ -143,7 +143,7 @@ its graph.
 - `Model::computeWidth(...)` computes partial decay widths from a squared amplitude.
 - `colorSpace.h`, `groupIndices.h`: colour algebra for amplitudes.
 - `dimensionalRegularization.h`, `feynmanIntegral.h`, `looptools_*.h`: loop integrals. They
-  are evaluated numerically through the vendored LoopTools (`dep/LoopTools-2.16`), with
+  are evaluated numerically through the vendored LoopTools (`third-party/LoopTools-2.16`), with
   optional quadruple-precision extensions.
 
 ### 2.6 Wilson coefficients
@@ -243,7 +243,7 @@ numbers) and exports them to JSON for an external Boltzmann-equation solver. See
 
 | Task | Start with |
 |------|-----------|
-| Add a built-in model | `src/marty/models/` (copy `qed.cpp` or `sm.cpp`) |
+| Add a built-in model | `builtin_models/cpp/marty/models/` (copy `qed.cpp` or `sm.cpp`) |
 | Change how particles are described | `src/marty/core/quantumField.h` / `.cpp`, and the `*Field.h` files |
 | Change Lagrangian handling | `lagrangian.h`, `interactionTerm.h`, `modelBuilder.h` |
 | Change diagram generation | `expander.h`, `graph.h`, `amplitudeInitializer.cpp` |
@@ -252,4 +252,4 @@ numbers) and exports them to JSON for an external Boltzmann-equation solver. See
 | Change how generated libraries look | `src/csl/librarygenerator.cpp`, `src/marty/core/mtylibrary.h` |
 | Change the GUI | `src/grafed/gui/` |
 | Add a plugin | `src/marty-plugins/` (see its `README.md`) |
-| Change the getting-started tutorial | `examples/gettingStarted.cpp`. `docs/code/gettingStarted.cpp` is a separate copy that differs from it; check both before syncing |
+| Change the getting-started tutorial | `usage_examples/cpp/gettingStarted.cpp`. `docs/code/gettingStarted.cpp` is a separate copy that differs from it; check both before syncing |
