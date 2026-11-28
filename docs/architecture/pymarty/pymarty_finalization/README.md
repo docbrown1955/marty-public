@@ -69,3 +69,6 @@ cooperative cancellation, inline diagrams). They are done only if the answers in
     then pass `-DPython_EXECUTABLE=<venv python>`.
 - Next: the F2 (usage examples) spec `04-spec-f2-examples.md` is still DRAFT. It needs review and an approval gate
   before any implementation.
+- Pending amendments (recorded, not started):
+  - Remove the duplicate `usage/` folder in the Python usage examples.
+  - Apply the pymarty API restructuring from [USER_FEEDBACK.md](../USER_FEEDBACK.md).
