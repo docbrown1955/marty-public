@@ -11,8 +11,8 @@ function(ADD_SYSTEM_TEST DISPLAY_NAME NAME)
         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
     set_property(TEST ${DISPLAY_NAME} PROPERTY 
         ENVIRONMENT "LD_LIBRARY_PATH=${CMAKE_BINARY_DIR}:${CMAKE_BINARY_DIR}/src/marty/lha")
-    set_tests_properties(${DISPLAY_NAME} PROPERTIES LABELS system)
-    set_tests_properties(${CLEANUP_NAME} PROPERTIES LABELS system)
+    set_tests_properties(${DISPLAY_NAME} PROPERTIES LABELS "cpp;system")
+    set_tests_properties(${CLEANUP_NAME} PROPERTIES LABELS "cpp;system")
     set_tests_properties(${CLEANUP_NAME} PROPERTIES DEPENDS ${DISPLAY_NAME})
 endfunction()
 

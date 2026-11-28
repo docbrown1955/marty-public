@@ -23,7 +23,7 @@ FetchContent_MakeAvailable(googletest)
 function (SETUP_GTEST_TARGET TARGET LABEL)
     target_link_libraries(${TARGET} GTest::gtest_main)
     include(GoogleTest)
-    gtest_discover_tests(${TARGET} PROPERTIES LABELS ${LABEL})
+    gtest_discover_tests(${TARGET} PROPERTIES LABELS "cpp;${LABEL}")
 endfunction()
 
 add_subdirectory(units)

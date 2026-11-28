@@ -4,7 +4,6 @@ cmake_minimum_required(VERSION 3.22)
 set(PYMARTY_VERSION "0.1.0.dev0")
 
 set(PYBIND11_FINDPYTHON ON)
-find_package(Python 3.10 COMPONENTS Interpreter Development.Module REQUIRED)
 
 include(FetchContent)
 find_package(pybind11 2.11 CONFIG QUIET)
@@ -46,54 +45,6 @@ foreach(file ${PYMARTY_BUILTIN_MODEL_FILES})
     file(RELATIVE_PATH relative_path "${PYMARTY_BUILTIN_MODELS_DIR}" ${file})
     configure_file(${file} "${CMAKE_CURRENT_BINARY_DIR}/pymarty/modeling/models/${relative_path}" COPYONLY)
 endforeach()
-
-# Python tests (L2) and parity check (L3). Needs pytest in the interpreter
-# found above; point Python_EXECUTABLE to a virtual environment to provide it.
-execute_process(
-    COMMAND "${Python_EXECUTABLE}" -c "import pytest"
-    RESULT_VARIABLE PYMARTY_HAS_PYTEST
-    OUTPUT_QUIET ERROR_QUIET)
-if(NOT PYMARTY_HAS_PYTEST EQUAL 0)
-    message(WARNING "pytest is not available in ${Python_EXECUTABLE}: the "
-        "'python' tests will fail. Configure with -DPython_EXECUTABLE=<venv python>.")
-endif()
-
-# One CTest entry per pytest test file (pymarty.pytest.<dir>.<file>), so that
-# failures are reported per file. Each file runs in its own process, which also
-# keeps symbolic/test_parity.py out of the other files' process: it segfaults
-# when it shares a process with them (see docs/architecture/pymarty/phase-4/
-# 04-implementation-log.md, "Known issues"). It has its own entry below.
-file(GLOB_RECURSE PYMARTY_TEST_FILES CONFIGURE_DEPENDS
-    "${PROJECT_SOURCE_DIR}/tests/python/test_*.py")
-list(FILTER PYMARTY_TEST_FILES EXCLUDE REGEX "/test_parity\\.py$")
-set(PYMARTY_PYTEST_NAMES)
-foreach(test_file ${PYMARTY_TEST_FILES})
-    file(RELATIVE_PATH relative_path "${PROJECT_SOURCE_DIR}/tests/python" "${test_file}")
-    string(REGEX REPLACE "\\.py$" "" test_id "${relative_path}")
-    string(REPLACE "/" "." test_id "${test_id}")
-    add_test(NAME pymarty.pytest.${test_id}
-        COMMAND "${Python_EXECUTABLE}" -m pytest -p no:cacheprovider
-            -c "${PROJECT_SOURCE_DIR}/pyproject.toml"
-            --rootdir "${PROJECT_SOURCE_DIR}"
-            "${test_file}" -m "not slow"
-        # The build directory holds the importable package; the source directory
-        # holds a pymarty/ without the compiled module and must not be on sys.path.
-        WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
-    list(APPEND PYMARTY_PYTEST_NAMES pymarty.pytest.${test_id})
-endforeach()
-# pytest exits with 5 when no test is selected (a file with only slow tests).
-set_tests_properties(${PYMARTY_PYTEST_NAMES} PROPERTIES SKIP_RETURN_CODE 5)
-add_test(NAME pymarty.pytest.symbolic_parity
-    COMMAND "${Python_EXECUTABLE}" -m pytest -p no:cacheprovider
-        -c "${PROJECT_SOURCE_DIR}/pyproject.toml"
-        --rootdir "${PROJECT_SOURCE_DIR}"
-        "${PROJECT_SOURCE_DIR}/tests/python/symbolic/test_parity.py" -m "not slow"
-    WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
-add_test(NAME pymarty.parity
-    COMMAND "${Python_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/python/tools/check_parity.py")
-set_tests_properties(${PYMARTY_PYTEST_NAMES} pymarty.pytest.symbolic_parity pymarty.parity PROPERTIES
-    LABELS python
-    ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}")
 
 # Wheel layout (scikit-build-core sets SKBUILD): the extension and the pure
 # Python files go to <site-packages>/pymarty, the C++ headers and libraries

@@ -121,8 +121,10 @@ add_subdirectory(tests/cpp)
 
 option(MARTY_BUILD_PYTHON "Build the pymarty Python extension" OFF)
 if(MARTY_BUILD_PYTHON)
+    find_package(Python 3.10 COMPONENTS Interpreter Development.Module REQUIRED)
     message(STATUS "Building pymarty Python extension")
     add_subdirectory(src/pymarty python)
+    add_subdirectory(tests/python)
 else()
     message(STATUS "Skipping pymarty Python extension")
 endif()
@@ -136,9 +138,9 @@ install(DIRECTORY src/
 install(DIRECTORY builtin_models/cpp/marty
     DESTINATION include
     FILES_MATCHING PATTERN *.h)
-install(FILES ${PROJECT_BINARY_DIR}/libooptools.so ${PROJECT_BINARY_DIR}/libooptools-quad.so
+install(FILES ${PROJECT_BINARY_DIR}/liblooptools.so ${PROJECT_BINARY_DIR}/liblooptools-quad.so
     DESTINATION lib)
-install(FILES ${PROJECT_BINARY_DIR}/libooptools-static.a ${PROJECT_BINARY_DIR}/libooptools-quad-static.a
+install(FILES ${PROJECT_BINARY_DIR}/liblooptools-static.a ${PROJECT_BINARY_DIR}/liblooptools-quad-static.a
     DESTINATION lib)
 if(MARTY_BUILD_GRAFED_GUI)
     install(TARGETS grafed-gui

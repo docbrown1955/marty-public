@@ -82,6 +82,9 @@ Generator::Generator(std::string const &name, std::string const &directory)
       m_directory(directory + "/" + name)
 {
     checkName(name, "Library name");
+    // Same includes as mty::Library, so every generated library exposes setMu.
+    m_generator.addInclude("clooptools.h");
+    m_generator.addInclude("marty/core/looptools_init.h");
     // The Python side loads the C core through its ctypes binding only.
     m_generator.setCppLibrary(false);
     m_generator.setPythonLibrary(true);
@@ -133,9 +136,6 @@ void Generator::addSpectrum(modeling::Model &model)
         auto   &core = modeling::coreModel(model);
         Session session(&core);
         // Same steps as mty::Library::generateSpectrum, on the C generator.
-        // The LoopTools include links LoopTools, needed by clearcache().
-        m_generator.addInclude("clooptools.h");
-        m_generator.addInclude("marty/core/looptools_init.h");
         core.applyDiagonalizationData(m_generator);
         for (auto const &m : core.getAbbreviatedMassExpressions()) {
             if (csl::Abbrev::find_opt(m)) {
