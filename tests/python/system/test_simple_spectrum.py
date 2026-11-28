@@ -6,6 +6,7 @@ six masses, computed with the parameters of the C++ program, are compared with
 the reference file at 1e-10.
 """
 
+import os
 from pathlib import Path
 
 import pytest
@@ -32,7 +33,8 @@ def spectrum_binding(tmp_path_factory):
     path = tmp_path_factory.mktemp("simplespectrum")
     generator = _simulation.Generator("simpleSpectrum", str(path))
     generator.add_include_path(config.resolve().include_path)
-    generator.add_library_path(config.resolve().library_path)
+    for library_dir in filter(None, config.resolve().library_path.split(os.pathsep)):
+        generator.add_library_path(library_dir)
     generator.add_spectrum(SimpleSpectrum())
     # The generator writes the binding and library files in lower case.
     lib = simulation.Library("simplespectrum", generator)

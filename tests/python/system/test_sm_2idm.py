@@ -10,6 +10,8 @@ symbolic evaluation (CSL consistency, relative 1e-10). The coupling values are
 chosen by the test, not taken from the C++ example.
 """
 
+import os
+
 import pytest
 from pymarty.modeling.models.sm_2idm import SM2IDM
 
@@ -69,7 +71,8 @@ def test_mu_to_e_z_squared_generate_build_and_load(
     )
     generator = _simulation.Generator("sm_2idm", str(tmp_path_factory.mktemp("sm2IDM")))
     generator.add_include_path(config.resolve().include_path)
-    generator.add_library_path(config.resolve().library_path)
+    for library_dir in filter(None, config.resolve().library_path.split(os.pathsep)):
+        generator.add_library_path(library_dir)
     generator.add_function("squared_mu_e_z", squared)
     generator.add_function("squared_hh_e_e", tree)
     generator.print_sources()

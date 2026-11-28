@@ -7,6 +7,7 @@ test, the hAA_W amplitude is in the library but not in the reference.
 """
 
 import math
+import os
 from pathlib import Path
 
 import pytest
@@ -153,7 +154,8 @@ def widths_library(tmp_path_factory) -> Library:
         "widthssm", str(tmp_path_factory.mktemp("widthsSM"))
     )
     generator.add_include_path(config.resolve().include_path)
-    generator.add_library_path(config.resolve().library_path)
+    for library_dir in filter(None, config.resolve().library_path.split(os.pathsep)):
+        generator.add_library_path(library_dir)
     for function_name, expr in functions.items():
         generator.add_function(function_name, expr)
     generator.print_sources()

@@ -11,6 +11,8 @@ consistency, relative 1e-10). The coupling values are chosen by the test, not
 taken from the C++ example.
 """
 
+import os
+
 import pytest
 from pymarty.modeling.models.sm_triplet import SMTriplet
 
@@ -89,7 +91,8 @@ def test_squared_amplitudes_generate_build_and_load(
         "sm_triplet", str(tmp_path_factory.mktemp("smTriplet"))
     )
     generator.add_include_path(config.resolve().include_path)
-    generator.add_library_path(config.resolve().library_path)
+    for library_dir in filter(None, config.resolve().library_path.split(os.pathsep)):
+        generator.add_library_path(library_dir)
     for name, expr in {**squared, "squared_tree_N1": tree}.items():
         generator.add_function(name, expr)
     generator.print_sources()

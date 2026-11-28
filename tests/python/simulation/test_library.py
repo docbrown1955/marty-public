@@ -3,6 +3,7 @@
 import importlib.util
 import inspect
 import math
+import os
 from pathlib import Path
 
 import pytest
@@ -85,6 +86,8 @@ def _load_binding(generator, name: str):
 def _sm_generator(tmp_path, name: str):
     generator = _simulation.Generator(name, str(tmp_path))
     generator.add_include_path(config.resolve().include_path)
+    for library_dir in filter(None, config.resolve().library_path.split(os.pathsep)):
+        generator.add_library_path(library_dir)
     return generator
 
 
@@ -118,7 +121,8 @@ def test_model_widths_build_and_evaluate(tmp_path) -> None:
 
     model = SM()
     generator = _sm_generator(tmp_path, "sm_widths")
-    generator.add_library_path(library_path)
+    for library_dir in filter(None, library_path.split(os.pathsep)):
+        generator.add_library_path(library_dir)
     generator.compute_model_widths(model, Order.TREE)
     generator.add_spectrum(model)
     generator.print_sources()
@@ -150,6 +154,7 @@ def test_quadruple_option_is_written_to_makefile(tmp_path) -> None:
 
     quad_gen = _sm_generator(tmp_path, "toy_quad")
     quad_gen.set_quadruple_precision(True)
+    quad_gen.add_function("f", expr)
 
     quad_gen.print_sources()
     quad_dir = Path(quad_gen.library_directory)

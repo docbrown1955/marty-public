@@ -9,6 +9,7 @@ scan of example_ewgauge.cpp is reproduced and compared with EWgauge.txt at 1e-3.
 
 import inspect
 import math
+import os
 from pathlib import Path
 
 import pytest
@@ -80,6 +81,8 @@ def ewgauge_library(model: SM, tmp_path_factory):
         "ewgauge", str(tmp_path_factory.mktemp("ewgauge"))
     )
     generator.add_include_path(config.resolve().include_path)
+    for library_dir in filter(None, config.resolve().library_path.split(os.pathsep)):
+        generator.add_library_path(library_dir)
     try:
         generator.set_quadruple_precision(True)
     except MartyNotImplementedError:

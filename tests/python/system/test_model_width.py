@@ -9,6 +9,7 @@ data/output/modelwidthlib.txt at 1e-5.
 
 import cmath
 import math
+import os
 from pathlib import Path
 
 import pytest
@@ -90,7 +91,8 @@ def width_library(tmp_path_factory) -> Library:
         "modelwidthLib", str(tmp_path_factory.mktemp("modelwidthLib"))
     )
     generator.add_include_path(resolved.include_path)
-    generator.add_library_path(resolved.library_path)
+    for library_dir in filter(None, resolved.library_path.split(os.pathsep)):
+        generator.add_library_path(library_dir)
     generator.compute_model_widths(model, Order.TREE)
     generator.add_spectrum(model)
     generator.print_sources()
