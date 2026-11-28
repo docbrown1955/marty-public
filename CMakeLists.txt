@@ -138,9 +138,9 @@ install(DIRECTORY src/
 install(DIRECTORY builtin_models/cpp/marty
     DESTINATION include
     FILES_MATCHING PATTERN *.h)
-install(FILES ${PROJECT_BINARY_DIR}/liblooptools.so ${PROJECT_BINARY_DIR}/liblooptools-quad.so
+install(FILES ${PROJECT_BINARY_DIR}/libooptools.so ${PROJECT_BINARY_DIR}/libooptools-quad.so
     DESTINATION lib)
-install(FILES ${PROJECT_BINARY_DIR}/liblooptools-static.a ${PROJECT_BINARY_DIR}/liblooptools-quad-static.a
+install(FILES ${PROJECT_BINARY_DIR}/libooptools-static.a ${PROJECT_BINARY_DIR}/libooptools-quad-static.a
     DESTINATION lib)
 if(MARTY_BUILD_GRAFED_GUI)
     install(TARGETS grafed-gui

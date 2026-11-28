@@ -23,7 +23,7 @@ target_link_libraries(marty PUBLIC
     marty-simulation-api
     GSL::gsl
     GSL::gslcblas
-    ${PROJECT_BINARY_DIR}/liblooptools.so
+    ${PROJECT_BINARY_DIR}/libooptools.so
 )
 
 add_library(marty-static STATIC)
@@ -44,5 +44,5 @@ target_link_libraries(marty-static PUBLIC
     marty-simulation-api
     GSL::gsl
     GSL::gslcblas
-    ${PROJECT_BINARY_DIR}/liblooptools.so
+    ${PROJECT_BINARY_DIR}/libooptools.so
 )
