@@ -28,7 +28,7 @@ from pymarty.modeling.models.sm import SM, ckm_matrix
 from pymarty.symbolic import Expr, constant
 from pymarty.testing import compare
 
-REFERENCE_DIR = Path(__file__).parents[3] / "tests/system/data/output"
+REFERENCE_DIR = Path(__file__).parents[3] / "tests/cpp/system/data/output"
 TOLERANCE = 1e-5
 M_B = 4.18
 M_S = 0.095

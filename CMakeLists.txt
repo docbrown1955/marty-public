@@ -108,21 +108,22 @@ endif()
 
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/src)
 
-add_subdirectory(dep)
+add_subdirectory(third-party)
 add_subdirectory(src)
-add_subdirectory(examples)
-add_subdirectory(tests)
+add_subdirectory(usage_examples/cpp)
+add_subdirectory(tests/cpp)
 
 option(MARTY_BUILD_PYTHON "Build the pymarty Python extension" OFF)
 if(MARTY_BUILD_PYTHON)
-    add_subdirectory(python)
+    add_subdirectory(src/pymarty python)
 endif()
 
 install(TARGETS marty marty-static csl csl-static marty-lha marty-lha-static marty-gamma-api marty-boltzmann-solver marty-boltzmann-solver-static
     DESTINATION lib)
 install(DIRECTORY src/
     DESTINATION include
-    FILES_MATCHING PATTERN *.h)
+    FILES_MATCHING PATTERN *.h
+    PATTERN cpp_binding EXCLUDE)
 install(FILES ${PROJECT_BINARY_DIR}/libooptools.so ${PROJECT_BINARY_DIR}/libooptools-quad.so
     DESTINATION lib)
 install(FILES ${PROJECT_BINARY_DIR}/libooptools-static.a ${PROJECT_BINARY_DIR}/libooptools-quad-static.a

@@ -19,7 +19,7 @@ from pymarty.modeling.models.sm import SM
 from pymarty.simulation import Library
 from pymarty.testing import compare
 
-REFERENCE = Path(__file__).parents[3] / "tests/system/data/output/modelwidthlib.txt"
+REFERENCE = Path(__file__).parents[3] / "tests/cpp/system/data/output/modelwidthlib.txt"
 TOLERANCE = 1e-5
 
 # Order of f_G in tests/system/libs/modelwidthLib/src/cpp/group_g.cpp.

@@ -6,7 +6,7 @@ The C++ names are read from the headers, and each one is mapped to its snake
 case Python name, or to the alias in ALIASES. Run it from the repository root
 with the build tree on PYTHONPATH::
 
-    PYTHONPATH=<build>/python <venv>/bin/python python/tools/check_modeling_bindings.py
+    PYTHONPATH=<build>/python <venv>/bin/python tests/python/tools/check_modeling_bindings.py
 
 The script exits with status 1 if a method has no binding or no docstring.
 """
@@ -21,7 +21,7 @@ from typing import Any, Final
 from pymarty._pymarty import modeling as core
 
 FACADE_DIR: Final = (
-    Path(__file__).resolve().parents[2] / "src" / "marty" / "api" / "modeling"
+    Path(__file__).resolve().parents[3] / "src" / "marty" / "api" / "modeling"
 )
 
 # C++ class -> (header, Python object that carries the bindings).

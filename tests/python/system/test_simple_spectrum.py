@@ -14,7 +14,7 @@ from pymarty._pymarty import simulation as _simulation
 from pymarty.modeling.models.simple_spectrum import SimpleSpectrum
 from pymarty.testing import compare
 
-REFERENCE_DIR = Path(__file__).parents[3] / "tests/system/data/output"
+REFERENCE_DIR = Path(__file__).parents[3] / "tests/cpp/system/data/output"
 TOLERANCE = 1e-10
 PARAMS = {
     "g_D": 0.05,

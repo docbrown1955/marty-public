@@ -30,7 +30,7 @@ from pymarty.symbolic import Expr
 from pymarty.testing import compare
 
 REFERENCE = (
-    Path(__file__).parents[3] / "tests/system/data/output/widths_with_hBB_1L.txt"
+    Path(__file__).parents[3] / "tests/cpp/system/data/output/widths_with_hBB_1L.txt"
 )
 TOLERANCE = 1e-5
 

@@ -1,4 +1,4 @@
-"""Runs the usage examples of ``python/examples/usage``.
+"""Runs the usage examples of ``usage_examples/python/usage``.
 
 The examples are written for people (see the phase documents): they are
 reviewed before the implementation of their module starts, and they are the
@@ -13,7 +13,7 @@ import pytest
 
 import pymarty
 
-EXAMPLES = Path(__file__).resolve().parents[1] / "examples" / "usage"
+EXAMPLES = Path(__file__).resolve().parents[2] / "usage_examples" / "python" / "usage"
 
 # Modules that need an example once they exist in the package.
 MODULES_WITH_EXAMPLE = [
@@ -47,4 +47,4 @@ def test_every_module_has_a_usage_example() -> None:
         for name in MODULES_WITH_EXAMPLE
         if name in installed_modules() and not (EXAMPLES / f"{name}.py").is_file()
     ]
-    assert not missing, f"modules without python/examples/usage/<module>.py: {missing}"
+    assert not missing, f"modules without usage_examples/python/usage/<module>.py: {missing}"

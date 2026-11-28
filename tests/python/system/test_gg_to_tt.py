@@ -24,7 +24,7 @@ from pymarty.calculation import (
 from pymarty.modeling.models.gg_to_tt import GgToTt
 from pymarty.testing import compare
 
-REFERENCE_DIR = Path(__file__).parents[3] / "tests/system/data/output"
+REFERENCE_DIR = Path(__file__).parents[3] / "tests/cpp/system/data/output"
 TOLERANCE = 1e-5
 PB_CONVERSION = 2.56819e-9
 MT = 172.76

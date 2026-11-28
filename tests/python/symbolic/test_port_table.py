@@ -11,7 +11,7 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 TABLE_PATH = REPO_ROOT / "docs/architecture/pymarty/phase-1/port-table.md"
-CPP_DIR = REPO_ROOT / "tests/units/csl"
+CPP_DIR = REPO_ROOT / "tests/cpp/units/csl"
 PY_DIR = Path(__file__).resolve().parent
 
 # Verified totals of the WP5b pass; update together with port-table.md.

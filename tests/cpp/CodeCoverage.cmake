@@ -49,7 +49,7 @@ endif()
 
 if(NOT GCOVR_PATH)
     if("$ENV{GCOVR_PATH}" STREQUAL "")
-        FIND_PROGRAM(GCOVR_PATH gcovr PATHS ${CMAKE_SOURCE_DIR}/tests)
+        FIND_PROGRAM(GCOVR_PATH gcovr PATHS ${CMAKE_SOURCE_DIR}/tests/cpp)
     else()
         set(GCOVR_PATH $ENV{GCOVR_PATH})
     endif()

@@ -2,10 +2,10 @@
 
 Rules (see docs/architecture/pymarty/testing-strategy.md, section 2):
 
-* every ``TEST(<Module>Api, <Behaviour>)`` in ``tests/api/**/*.cpp`` (plus the
-  files listed in ``python/tests/parity_sources.txt``) has a Python test marked
+* every ``TEST(<Module>Api, <Behaviour>)`` in ``tests/cpp/api/**/*.cpp`` (plus the
+  files listed in ``tests/python/parity_sources.txt``) has a Python test marked
   ``@pytest.mark.parity("<Module>Api.<Behaviour>")``, or an exemption in
-  ``python/tests/parity_exemptions.txt``;
+  ``tests/python/parity_exemptions.txt``;
 * every parity marker references an existing C++ test;
 * every exemption matches at least one C++ test and gives a reason.
 
@@ -21,8 +21,8 @@ import re
 import sys
 from pathlib import Path
 
-PYTHON_DIR = Path(__file__).resolve().parent.parent
-REPO_ROOT = PYTHON_DIR.parent
+PYTHON_DIR = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 API_TEST = re.compile(r"^\s*TEST(?:_F)?\(\s*(\w+Api)\s*,\s*(\w+)\s*\)", re.MULTILINE)
 ANY_TEST = re.compile(r"^\s*TEST(?:_F)?\(\s*(\w+)\s*,\s*(\w+)\s*\)", re.MULTILINE)
@@ -39,7 +39,7 @@ def read_list(path: Path) -> list[str]:
 
 def cpp_tests(root: Path, extra_sources: list[str]) -> set[str]:
     found: set[str] = set()
-    for source in sorted((root / "tests" / "api").rglob("*.cpp")):
+    for source in sorted((root / "tests" / "cpp" / "api").rglob("*.cpp")):
         found.update(f"{s}.{n}" for s, n in API_TEST.findall(source.read_text()))
     for relative in extra_sources:
         source = root / relative
@@ -100,7 +100,7 @@ def check(root: Path, tests_dir: Path) -> tuple[list[str], str]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--root", type=Path, default=REPO_ROOT)
-    parser.add_argument("--tests", type=Path, default=PYTHON_DIR / "tests")
+    parser.add_argument("--tests", type=Path, default=PYTHON_DIR)
     args = parser.parse_args(argv)
 
     problems, summary = check(args.root, args.tests)

@@ -2,6 +2,7 @@ function(ADD_SYSTEM_TEST DISPLAY_NAME NAME)
     set(CLEANUP_NAME "CLEANUP_${DISPLAY_NAME}")
     add_executable(${NAME}.x src/${NAME}.cpp)
     SETUP_MARTY_TEST_TARGET(${NAME}.x)
+    target_include_directories(${NAME}.x PRIVATE ${CMAKE_SOURCE_DIR}/builtin_models/cpp)
     add_test(NAME "${DISPLAY_NAME}"
         COMMAND ${NAME}.x
         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
