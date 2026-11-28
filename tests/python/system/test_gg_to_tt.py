@@ -11,6 +11,7 @@ import math
 from pathlib import Path
 
 import pytest
+from pymarty.modeling.models.gg_to_tt import GgToTt
 
 from pymarty import simulation
 from pymarty.calculation import (
@@ -21,7 +22,6 @@ from pymarty.calculation import (
     incoming,
     outgoing,
 )
-from pymarty.modeling.models.gg_to_tt import GgToTt
 from pymarty.testing import compare
 
 REFERENCE_DIR = Path(__file__).parents[3] / "tests/cpp/system/data/output"

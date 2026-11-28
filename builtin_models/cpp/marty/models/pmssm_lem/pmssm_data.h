@@ -23,7 +23,7 @@
 #ifndef DEFINITION_PMSSM_DATA_H_INCLUDED
 #define DEFINITION_PMSSM_DATA_H_INCLUDED
 
-#include "../../core/marty.h"
+#include "marty/core/marty.h"
 #include "../mssm.h"
 #include "../sm.h"
 

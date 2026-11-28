@@ -1,5 +1,4 @@
 import pytest
-
 from pymarty.modeling.models.qed import QED
 
 # Particle names of the C++ QED model, as printed by the core.

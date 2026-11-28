@@ -1,4 +1,6 @@
-"""QED with a single Dirac fermion, ported from src/marty/models/qed.cpp."""
+"""QED with a single Dirac fermion.
+
+Ported from builtin_models/cpp/marty/models/qed.cpp."""
 
 from pymarty.group_theory import U
 from pymarty.modeling import GaugeGroup, Model

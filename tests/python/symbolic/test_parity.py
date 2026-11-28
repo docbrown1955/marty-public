@@ -1,8 +1,8 @@
 """Parity of the symbolic API with the C++ facade: golden printing and numerics.
 
 Printing (`-k printing`): each line of the golden file
-`tests/api/data/symbolic/expressions.txt` is mapped to one Python builder, in
-the same order as `goldenExpressions()` in `tests/api/src/symbolic_golden.cpp`.
+`tests/cpp/api/data/symbolic/expressions.txt` is mapped to one Python builder, in
+the same order as `goldenExpressions()` in `tests/cpp/api/src/symbolic_golden.cpp`.
 The golden file holds 50 expressions, one builder for each.
 
 Numeric (`-k numeric`): `float(expr)` and `complex(expr)` are compared with
@@ -40,6 +40,7 @@ from pymarty.symbolic import abs as sym_abs
 GOLDEN_PATH = (
     Path(__file__).resolve().parents[3]
     / "tests"
+    / "cpp"
     / "api"
     / "data"
     / "symbolic"

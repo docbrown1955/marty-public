@@ -23,7 +23,7 @@
 #ifndef MSSM_DATA_H_INCLUDED
 #define MSSM_DATA_H_INCLUDED
 
-#include "../core/quantumField.h"
+#include "marty/core/quantumField.h"
 
 namespace mty {
 

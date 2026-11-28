@@ -1,6 +1,7 @@
 """Pure-pymarty port of the generic two Higgs doublet model.
 
-Ported from src/marty/models/gthdm.cpp. The content, gauge symmetry breaking,
+Ported from builtin_models/cpp/marty/models/gthdm.cpp.
+The content, gauge symmetry breaking,
 Higgs expansion, rotations, W and ghost bosons, flavour symmetry breaking and
 adjust steps are shared with THDM (``add_thdm_content``). Only the Yukawa
 replacement differs: it is ``replace_gthdm_yukawas``, with the xi
@@ -11,11 +12,12 @@ function uses the same symbol for a given name, as the C++ class members do.
 Not ported, as for THDM: ``getMass``/``setMass``.
 """
 
-from pymarty.group_theory import SU, U
-from pymarty.modeling import FlavorGroup, GaugeGroup, Model
 from pymarty.modeling.models._symbols import constant
 from pymarty.modeling.models.sm import ckm_matrix
 from pymarty.modeling.models.thdm import add_thdm_content
+
+from pymarty.group_theory import SU, U
+from pymarty.modeling import FlavorGroup, GaugeGroup, Model
 from pymarty.symbolic import (
     Expr,
     Space,
@@ -33,7 +35,9 @@ FLAVOR_GROUP = "SM_flavor"
 
 
 class GTHDM(Model):
-    """Ported generic two Higgs doublet model (src/marty/models/gthdm.cpp).
+    """Ported generic two Higgs doublet model.
+
+    Source: builtin_models/cpp/marty/models/gthdm.cpp.
 
     With ``finalize=False`` the model is left open for further additions.
     """

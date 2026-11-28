@@ -1,4 +1,6 @@
-"""Partial pure-pymarty port of the two Higgs doublet model (src/marty/models/thdm.cpp).
+"""Partial pure-pymarty port of the two Higgs doublet model.
+
+Source: builtin_models/cpp/marty/models/thdm.cpp.
 
 The C++ ``THDM_Model<2>`` (type II, MSSM-like charges) is ported in the order of
 ``THDM_Model::init``: content, gauge symmetry breaking, Higgs VEV expansion,
@@ -18,11 +20,12 @@ Not ported (the declarative API has no binding for these C++ calls):
 from collections.abc import Callable
 from fractions import Fraction
 
-from pymarty.group_theory import SU, U
-from pymarty.modeling import FlavorGroup, GaugeGroup, Model
 from pymarty.modeling.models._symbols import constant
 from pymarty.modeling.models.sm import break_sm_flavor
 from pymarty.modeling.models.yukawas import add_yukawas, replace_yukawas
+
+from pymarty.group_theory import SU, U
+from pymarty.modeling import FlavorGroup, GaugeGroup, Model
 from pymarty.symbolic import (
     Expr,
     I,
@@ -38,7 +41,9 @@ FLAVOR = "SM_flavor"
 
 
 class THDM(Model):
-    """Ported part of the two Higgs doublet model, type II (src/marty/models/thdm.cpp).
+    """Ported part of the two Higgs doublet model, type II.
+
+    Source: builtin_models/cpp/marty/models/thdm.cpp.
 
     With ``finalize=False`` the model is left open for further additions.
     """

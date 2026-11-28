@@ -5,6 +5,7 @@ import stat
 from pathlib import Path
 
 import pytest
+from pymarty.modeling.models.qed import QED
 
 from pymarty.calculation import (
     Amplitude,
@@ -15,7 +16,6 @@ from pymarty.calculation import (
     outgoing,
 )
 from pymarty.errors import MartyStateError, MartyTypeError, MartyValueError
-from pymarty.modeling.models.qed import QED
 from pymarty.visualization import export_json, grafed, latex, render_png, save, show
 
 PSI = "\\psi"

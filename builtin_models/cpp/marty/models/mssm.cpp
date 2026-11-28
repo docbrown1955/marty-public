@@ -14,13 +14,13 @@
 // along with MARTY. If not, see <https://www.gnu.org/licenses/>.
 
 #include "mssm.h"
-#include "../core/ckm.h"
-#include "../core/diracology.h"
-#include "../core/fermionicField.h"
-#include "../core/ghostField.h"
-#include "../core/mrtInterface.h"
-#include "../core/scalarField.h"
-#include "../core/vectorField.h"
+#include "marty/core/ckm.h"
+#include "marty/core/diracology.h"
+#include "marty/core/fermionicField.h"
+#include "marty/core/ghostField.h"
+#include "marty/core/mrtInterface.h"
+#include "marty/core/scalarField.h"
+#include "marty/core/vectorField.h"
 #include "sm.h"
 
 namespace mty {

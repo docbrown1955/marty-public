@@ -14,7 +14,7 @@
 // along with MARTY. If not, see <https://www.gnu.org/licenses/>.
 
 #include "ckm.h"
-#include "../models/sm.h"
+#include "marty/models/sm.h"
 namespace mty {
 
 csl::Tensor buildCKM(const csl::Space *flavorSpace)

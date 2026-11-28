@@ -7,9 +7,10 @@ content. The dark Higgs mechanism is then simulated by replacing the broken
 fields, and the Goldstone bosons are promoted before the spectrum is generated.
 """
 
+from pymarty.modeling.models._symbols import constant
+
 from pymarty.group_theory import SU
 from pymarty.modeling import FlavorGroup, GaugeGroup, Model, renamed_indices
-from pymarty.modeling.models._symbols import constant
 from pymarty.symbolic import I, sqrt
 
 FLAVOR = "dark_flavor"

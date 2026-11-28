@@ -1,7 +1,6 @@
 """Checks of the partial pymarty two Higgs doublet model port against C++ THDM."""
 
 import pytest
-
 from pymarty.modeling.models._symbols import constant as shared_constant
 from pymarty.modeling.models.thdm import THDM
 

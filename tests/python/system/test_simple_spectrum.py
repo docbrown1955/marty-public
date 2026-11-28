@@ -1,4 +1,5 @@
-"""Port of tests/system/src/simpleSpectrum.cpp and libsrc/example_simplespectrum.cpp.
+"""Port of tests/cpp/system/src/simpleSpectrum.cpp
+and libsrc/example_simplespectrum.cpp.
 
 The toy model with a dark SU(2) group is generated as a spectrum library. Its
 six masses, computed with the parameters of the C++ program, are compared with
@@ -8,10 +9,10 @@ the reference file at 1e-10.
 from pathlib import Path
 
 import pytest
+from pymarty.modeling.models.simple_spectrum import SimpleSpectrum
 
 from pymarty import config, simulation
 from pymarty._pymarty import simulation as _simulation
-from pymarty.modeling.models.simple_spectrum import SimpleSpectrum
 from pymarty.testing import compare
 
 REFERENCE_DIR = Path(__file__).parents[3] / "tests/cpp/system/data/output"

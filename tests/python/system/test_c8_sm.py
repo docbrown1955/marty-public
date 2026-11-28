@@ -1,4 +1,4 @@
-"""Port of tests/system/src/C8_SM.cpp: the b -> s g chromomagnetic coefficient.
+"""Port of tests/cpp/system/src/C8_SM.cpp: the b -> s g chromomagnetic coefficient.
 
 The one-loop gluon amplitude in unitary gauge is reduced to the Wilson
 coefficients of the chromomagnetic operators, with the same prefactor as the
@@ -11,6 +11,7 @@ import dataclasses
 from pathlib import Path
 
 import pytest
+from pymarty.modeling.models.sm import SM, ckm_matrix
 
 from pymarty import simulation, symbolic
 from pymarty.calculation import (
@@ -25,7 +26,6 @@ from pymarty.calculation import (
     wilson_coefficients,
 )
 from pymarty.modeling import GaugeChoice
-from pymarty.modeling.models.sm import SM, ckm_matrix
 from pymarty.symbolic import Expr, constant
 from pymarty.testing import compare
 

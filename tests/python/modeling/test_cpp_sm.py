@@ -1,10 +1,10 @@
 """Checks of the partial pymarty Standard Model port against the C++ SM model."""
 
 import pytest
-
 from pymarty.modeling.models.sm import SM
 
-# Particle names of the C++ SM model (src/marty/models/sm.cpp), as printed by the core.
+# Particle names of the C++ SM model (builtin_models/cpp/marty/models/sm.cpp),
+# as printed by the core.
 CPP_SM_PARTICLES = {
     "A", "G", "G0", "Gp", "W", "Z", "b", "b_L", "b_R", "c", "c_A", "c_G", "c_L",
     "c_R", "c_Wm", "c_Wp", "c_Z", "d", "d_L", "d_R", "e", "e_L", "e_R", "h", "mu",

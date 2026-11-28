@@ -10,6 +10,7 @@ import math
 from pathlib import Path
 
 import pytest
+from pymarty.modeling.models.zmumu import Zmumu
 
 from pymarty import simulation
 from pymarty.calculation import (
@@ -23,7 +24,6 @@ from pymarty.calculation import (
     outgoing,
     right,
 )
-from pymarty.modeling.models.zmumu import Zmumu
 from pymarty.testing import compare
 
 REFERENCE_DIR = Path(__file__).parents[3] / "tests/cpp/system/data/output"

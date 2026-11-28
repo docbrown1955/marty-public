@@ -1,7 +1,8 @@
-"""Port of tests/system/src/testModelWidth.cpp and libsrc/example_modelwidthlib.cpp.
+"""Port of tests/cpp/system/src/testModelWidth.cpp and libsrc/example_modelwidthlib.cpp.
 
 The tree-level SM widths are generated as one library and evaluated at the
-default parameters of src/marty/models/sm.h, with the Wolfenstein CKM matrix
+default parameters of builtin_models/cpp/marty/models/sm.h, with the
+Wolfenstein CKM matrix
 (useWolfensteinCKM = true). The twelve widths are compared with
 data/output/modelwidthlib.txt at 1e-5.
 """
@@ -11,18 +12,18 @@ import math
 from pathlib import Path
 
 import pytest
+from pymarty.modeling.models.sm import SM
 
 from pymarty import config
 from pymarty._pymarty import simulation as _simulation
 from pymarty.calculation import Order
-from pymarty.modeling.models.sm import SM
 from pymarty.simulation import Library
 from pymarty.testing import compare
 
 REFERENCE = Path(__file__).parents[3] / "tests/cpp/system/data/output/modelwidthlib.txt"
 TOLERANCE = 1e-5
 
-# Order of f_G in tests/system/libs/modelwidthLib/src/cpp/group_g.cpp.
+# Order of f_G in tests/cpp/system/libs/modelwidthLib/src/cpp/group_g.cpp.
 WIDTH_ORDER = [
     "Gamma_W",
     "Gamma_h",

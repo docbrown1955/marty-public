@@ -16,8 +16,8 @@
 #include "lhaBuiltIn.h"
 #include "../lha/lha.h"
 #include "../lha/lhaData.h"
-#include "../models/mssm.h"
-#include "../models/sm.h"
+#include "marty/models/mssm.h"
+#include "marty/models/sm.h"
 #include "mrtError.h"
 
 #include <fstream>

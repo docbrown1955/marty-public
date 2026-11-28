@@ -2,7 +2,7 @@
 
 CSL algorithms such as ``AnyOfLeafs`` or ``FindIfNode`` take C++ callbacks, which
 pybind11 does not expose. The functions below are written in Python with the same
-traversal order and depth semantics as the CSL versions. ``tests/api`` and
+traversal order and depth semantics as the CSL versions. ``tests/cpp/api`` and
 ``python/tests/symbolic/test_algorithms.py`` check them against the same expressions.
 
 A negative ``depth`` (the default) means no limit. ``depth=0`` looks at the root only.

@@ -14,8 +14,8 @@
 // along with MARTY. If not, see <https://www.gnu.org/licenses/>.
 
 #include "pmssm.h"
-#include "../core/ckm.h"
-#include "../core/mrtInterface.h"
+#include "marty/core/ckm.h"
+#include "marty/core/mrtInterface.h"
 #include "sm.h"
 
 namespace mty {

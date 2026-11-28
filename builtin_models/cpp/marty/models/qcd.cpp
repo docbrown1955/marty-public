@@ -14,7 +14,7 @@
 // along with MARTY. If not, see <https://www.gnu.org/licenses/>.
 
 #include "qcd.h"
-#include "../core/mrtInterface.h"
+#include "marty/core/mrtInterface.h"
 
 namespace mty {
 

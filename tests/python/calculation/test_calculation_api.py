@@ -1,6 +1,8 @@
 """Python tests for the tree-level calculation API, ``pymarty.calculation``."""
 
 import pytest
+from pymarty.modeling.models.qcd import QCD
+from pymarty.modeling.models.qed import QED
 
 from pymarty._pymarty import calculation as core
 from pymarty.calculation import (
@@ -29,8 +31,6 @@ from pymarty.errors import (
 )
 from pymarty.group_theory import U
 from pymarty.modeling import GaugeGroup, Model
-from pymarty.modeling.models.qcd import QCD
-from pymarty.modeling.models.qed import QED
 from pymarty.symbolic import Expr, constant
 
 PSI = "\\psi"

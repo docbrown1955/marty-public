@@ -1,4 +1,4 @@
-"""Port of tests/system/src/widthsSM.cpp: squared amplitudes behind the SM widths.
+"""Port of tests/cpp/system/src/widthsSM.cpp: squared amplitudes behind the SM widths.
 
 The squared amplitudes are generated as one library, built and loaded. The
 widths are evaluated on the 1 -> 2 kinematics of libsrc/example_widths_lib.cpp
@@ -10,6 +10,7 @@ import math
 from pathlib import Path
 
 import pytest
+from pymarty.modeling.models.sm import SM
 
 from pymarty import config
 from pymarty._pymarty import simulation as _simulation
@@ -24,7 +25,6 @@ from pymarty.calculation import (
     incoming,
     outgoing,
 )
-from pymarty.modeling.models.sm import SM
 from pymarty.simulation import Library
 from pymarty.symbolic import Expr
 from pymarty.testing import compare

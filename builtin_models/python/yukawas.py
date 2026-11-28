@@ -5,9 +5,10 @@
 and overrides the replacement, as ``GTHDM_Model::replaceYukawas`` does in C++.
 """
 
-from pymarty.modeling import Model
 from pymarty.modeling.models._symbols import constant
 from pymarty.modeling.models.sm import ckm_matrix
+
+from pymarty.modeling import Model
 from pymarty.symbolic import (
     ComplexProperty,
     Expr,
@@ -89,11 +90,11 @@ def replace_yukawas(model: Model, yukawas: dict[str, Tensor]) -> None:
     v = constant("v")
 
     def z2_coefs(charge: int) -> tuple[Expr, Expr]:
-        # Z2_coef in src/marty/models/thdm.cpp
+        # Z2_coef in builtin_models/cpp/marty/models/thdm.cpp
         return (Expr(0), Expr(1)) if charge == 1 else (Expr(1), Expr(0))
 
     def z2_mass_coef(charge: int) -> Expr:
-        # Z2_mass_coef in src/marty/models/thdm.cpp
+        # Z2_mass_coef in builtin_models/cpp/marty/models/thdm.cpp
         return sqrt(2) / (v2 if charge == 1 else v1)
 
     # Type II charges (Z2_charges<2>): u = 1, d = -1, e = -1

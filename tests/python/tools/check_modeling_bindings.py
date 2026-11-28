@@ -6,7 +6,8 @@ The C++ names are read from the headers, and each one is mapped to its snake
 case Python name, or to the alias in ALIASES. Run it from the repository root
 with the build tree on PYTHONPATH::
 
-    PYTHONPATH=<build>/python <venv>/bin/python tests/python/tools/check_modeling_bindings.py
+    PYTHONPATH=<build>/python <venv>/bin/python \
+        tests/python/tools/check_modeling_bindings.py
 
 The script exits with status 1 if a method has no binding or no docstring.
 """

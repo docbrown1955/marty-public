@@ -1,4 +1,4 @@
-"""Comparison of numerical result files, ported from tests/system/src/comparedata.h.
+"""Comparison of numerical result files, ported from tests/cpp/system/src/comparedata.h.
 
 A result file holds one data line per point, each made of whitespace-separated
 numbers. A value is compared to the reference value with the relative

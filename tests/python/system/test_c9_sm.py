@@ -1,4 +1,4 @@
-"""Port of tests/system/src/C9_SM.cpp: the b -> s mu mu semileptonic coefficient.
+"""Port of tests/cpp/system/src/C9_SM.cpp: the b -> s mu mu semileptonic coefficient.
 
 Three one-loop amplitudes give the Wilson coefficients C9_BZ (no photon), C9_A
 (photon only) and C9_Tot (all diagrams), in quadruple precision. The box and Z
@@ -13,6 +13,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from pymarty.modeling.models._symbols import constant
+from pymarty.modeling.models.sm import SM, ckm_matrix
 
 from pymarty import config, simulation, symbolic
 from pymarty.calculation import (
@@ -30,8 +32,6 @@ from pymarty.calculation import (
     set_options,
     wilson_coefficients,
 )
-from pymarty.modeling.models._symbols import constant
-from pymarty.modeling.models.sm import SM, ckm_matrix
 from pymarty.symbolic import Expr
 from pymarty.testing import compare
 

@@ -23,7 +23,7 @@
 #ifndef HEP_QED_H_INCLUDED
 #define HEP_QED_H_INCLUDED
 
-#include "../core/model.h"
+#include "marty/core/model.h"
 
 namespace mty {
 

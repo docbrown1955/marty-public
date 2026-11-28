@@ -1,4 +1,4 @@
-"""Port of tests/system/src/EWGauge.cpp and libsrc/example_ewgauge.cpp.
+"""Port of tests/cpp/system/src/EWGauge.cpp and libsrc/example_ewgauge.cpp.
 
 Tree-level W Z -> W Z squared amplitudes: the total, the no-Higgs, the
 triple-gauge (W or Gp mediated) and the quartic subsets. The four functions are
@@ -12,6 +12,7 @@ import math
 from pathlib import Path
 
 import pytest
+from pymarty.modeling.models.sm import SM
 
 from pymarty import config
 from pymarty._pymarty import simulation as _simulation
@@ -23,7 +24,6 @@ from pymarty.calculation import (
     outgoing,
 )
 from pymarty.errors import MartyNotImplementedError
-from pymarty.modeling.models.sm import SM
 from pymarty.simulation.library import Library
 from pymarty.symbolic import Expr
 from pymarty.testing import compare

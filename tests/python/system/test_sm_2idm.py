@@ -1,4 +1,4 @@
-"""Port of tests/system/src/SM_2IDM.cpp: one-loop mu -> e Z amplitude of the 2IDM.
+"""Port of tests/cpp/system/src/SM_2IDM.cpp: one-loop mu -> e Z amplitude of the 2IDM.
 
 The symbolic amplitude is checked. The C++ test has no squared amplitude and no
 numerical reference (it only checks that the binary is built). The slow test
@@ -11,6 +11,7 @@ chosen by the test, not taken from the C++ example.
 """
 
 import pytest
+from pymarty.modeling.models.sm_2idm import SM2IDM
 
 from pymarty import config
 from pymarty._pymarty import simulation as _simulation
@@ -23,7 +24,6 @@ from pymarty.calculation import (
     outgoing,
     set_options,
 )
-from pymarty.modeling.models.sm_2idm import SM2IDM
 from pymarty.simulation import Library
 
 

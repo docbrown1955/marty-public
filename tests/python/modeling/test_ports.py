@@ -9,9 +9,10 @@ and compute amplitudes; those steps are not ported.
 
 from fractions import Fraction
 
+from pymarty.modeling.models.sm import SM
+
 from pymarty.group_theory import SU, U
 from pymarty.modeling import FlavorGroup, GaugeGroup, Model
-from pymarty.modeling.models.sm import SM
 from pymarty.symbolic import Expr, I, Minkowski, constant, cos, sin, sqrt
 
 # Particle names printed by examples/gettingStarted.cpp (first half)

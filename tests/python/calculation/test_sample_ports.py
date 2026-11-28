@@ -4,6 +4,8 @@ Each test mirrors one sample: the model is built with the Python modeling
 API and the diagram content is checked against the C++ run.
 """
 
+from pymarty.modeling.models.sm import SM
+
 from pymarty.calculation import (
     Order,
     anti,
@@ -21,12 +23,11 @@ from pymarty.modeling import (
     dirac_P_L,
     dirac_P_R,
 )
-from pymarty.modeling.models.sm import SM
 from pymarty.symbolic import constant
 
 
 def _zmumu() -> Model:
-    # Port of tests/system/src/Zmumu.cpp: a Z boson coupling e and mu through
+    # Port of tests/cpp/system/src/Zmumu.cpp: a Z boson coupling e and mu through
     # P_L / P_R, next to the U(1) photon-like boson of the gauge group Y.
     model = Model(gauge=[GaugeGroup(U(1), name="Y")])
     electron = model.add_dirac_fermion("e", gauge_rep={"Y": -1})
@@ -106,7 +107,7 @@ def test_qcd_triplet_scattering_keeps_the_gluon_diagram() -> None:
 
 
 def test_gg_to_tt_tree_has_three_diagrams_and_ghost_channels_are_separate() -> None:
-    # Port of tests/system/src/gg_to_tt.cpp (tree level, ghosts included).
+    # Port of tests/cpp/system/src/gg_to_tt.cpp (tree level, ghosts included).
     model = SM()
     gg = compute_amplitude(
         model,

@@ -1,7 +1,6 @@
 """Checks of the partial pymarty generic 2HDM port against the C++ GTHDM model."""
 
 import pytest
-
 from pymarty.modeling.models.gthdm import GTHDM
 
 CPP_GTHDM_PARTICLES = {

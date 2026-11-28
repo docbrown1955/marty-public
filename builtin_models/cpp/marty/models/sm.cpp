@@ -14,12 +14,12 @@
 // along with MARTY. If not, see <https://www.gnu.org/licenses/>.
 
 #include "sm.h"
-#include "../core/ckm.h"
-#include "../core/diracology.h"
-#include "../core/fermionicField.h"
-#include "../core/ghostField.h"
-#include "../core/group.h"
-#include "../core/mrtInterface.h"
+#include "marty/core/ckm.h"
+#include "marty/core/diracology.h"
+#include "marty/core/fermionicField.h"
+#include "marty/core/ghostField.h"
+#include "marty/core/group.h"
+#include "marty/core/mrtInterface.h"
 
 using namespace mty::sm_input;
 using namespace csl;

@@ -1,7 +1,7 @@
 """Python duplicates of the CSL callback algorithms, checked against C++.
 
-The golden file `tests/api/data/symbolic/algorithms.txt` is written by
-`symbolic_algorithms.x` (`tests/api/src/symbolic_algorithms.cpp`), which runs
+The golden file `tests/cpp/api/data/symbolic/algorithms.txt` is written by
+`symbolic_algorithms.x` (`tests/cpp/api/src/symbolic_algorithms.cpp`), which runs
 the CSL algorithms directly. Each line is `<case>\\t<value>`, where the value is
 `True`, `False`, a count, a LaTeX string, or `None`. The cases below are built
 in the same order and with the same predicates as in the C++ file.
@@ -30,6 +30,7 @@ from pymarty.symbolic_algorithms import (
 GOLDEN_PATH = (
     Path(__file__).resolve().parents[3]
     / "tests"
+    / "cpp"
     / "api"
     / "data"
     / "symbolic"

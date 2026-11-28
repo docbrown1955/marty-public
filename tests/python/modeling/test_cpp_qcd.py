@@ -1,5 +1,4 @@
 import pytest
-
 from pymarty.modeling.models.qcd import QCD
 
 # Reference output of the C++ QCD_Model (qcd.cpp), obtained from a scratch program.

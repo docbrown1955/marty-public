@@ -1,5 +1,5 @@
 """Python counterparts of the ``marty_gamma_api`` cases of the C++ integration
-suite (``tests/integration/src/gammaAPI.cpp``)."""
+suite (``tests/cpp/integration/src/gammaAPI.cpp``)."""
 
 import itertools
 from fractions import Fraction

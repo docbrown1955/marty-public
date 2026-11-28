@@ -14,8 +14,8 @@
 // along with MARTY. If not, see <https://www.gnu.org/licenses/>.
 
 #include "qed.h"
-#include "../core/fermionicField.h"
-#include "../core/quantumFieldTheory.h"
+#include "marty/core/fermionicField.h"
+#include "marty/core/quantumFieldTheory.h"
 #include "sm.h"
 
 namespace mty {

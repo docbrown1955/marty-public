@@ -26,7 +26,7 @@ def test_latex_of_coefficient_with_abs_and_denominator() -> None:
 @pytest.mark.unit
 @pytest.mark.parity("SymbolicApi.LatexMatchesExistingCslOutput")
 def test_latex_matches_existing_csl_output() -> None:
-    # Expected strings: tests/units/csl/test_latex.cpp, as in the C++ test.
+    # Expected strings: tests/cpp/units/csl/test_latex.cpp, as in the C++ test.
     a = symbolic.variable("a")
     b = symbolic.variable("b")
     c = symbolic.variable("c")

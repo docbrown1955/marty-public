@@ -5,9 +5,10 @@ right-handed couplings ``aL`` and ``aR``, which gives the e+e- -> mu+mu-
 squared amplitude through Z exchange.
 """
 
+from pymarty.modeling.models._symbols import constant
+
 from pymarty.group_theory import U
 from pymarty.modeling import GaugeGroup, Model, dirac_gamma, dirac_P_L, dirac_P_R
-from pymarty.modeling.models._symbols import constant
 
 MU_NAME = "mu ; \\mu"
 

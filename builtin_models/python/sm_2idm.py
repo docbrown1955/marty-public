@@ -7,10 +7,11 @@ phase 6.
 
 from fractions import Fraction
 
-from pymarty.group_theory import SU, U
-from pymarty.modeling import FlavorGroup, GaugeGroup, Model, dirac_C, renamed_indices
 from pymarty.modeling.models._symbols import constant
 from pymarty.modeling.models.sm import ckm_matrix
+
+from pymarty.group_theory import SU, U
+from pymarty.modeling import FlavorGroup, GaugeGroup, Model, dirac_C, renamed_indices
 from pymarty.symbolic import (
     ComplexProperty,
     I,

@@ -22,7 +22,7 @@
  */
 #pragma once
 
-#include "../core/model.h"
+#include "marty/core/model.h"
 
 namespace mty {
 

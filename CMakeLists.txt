@@ -106,7 +106,7 @@ if (UNIX AND (CMAKE_CXX_COMPILER_ID STREQUAL "Clang"))
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -stdlib=libstdc++")
 endif()
 
-include_directories(${CMAKE_CURRENT_SOURCE_DIR}/src)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/builtin_models/cpp)
 
 add_subdirectory(third-party)
 add_subdirectory(src)
@@ -124,6 +124,9 @@ install(DIRECTORY src/
     DESTINATION include
     FILES_MATCHING PATTERN *.h
     PATTERN cpp_binding EXCLUDE)
+install(DIRECTORY builtin_models/cpp/marty
+    DESTINATION include
+    FILES_MATCHING PATTERN *.h)
 install(FILES ${PROJECT_BINARY_DIR}/libooptools.so ${PROJECT_BINARY_DIR}/libooptools-quad.so
     DESTINATION lib)
 install(FILES ${PROJECT_BINARY_DIR}/libooptools-static.a ${PROJECT_BINARY_DIR}/libooptools-quad-static.a

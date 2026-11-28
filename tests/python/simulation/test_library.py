@@ -6,6 +6,8 @@ import math
 from pathlib import Path
 
 import pytest
+from pymarty.modeling.models.sm import SM
+from pymarty.modeling.models.zmumu import Zmumu
 
 from pymarty import config, simulation
 from pymarty._pymarty import simulation as _simulation
@@ -18,8 +20,6 @@ from pymarty.calculation import (
     outgoing,
 )
 from pymarty.errors import MartyStateError, MartyValueError
-from pymarty.modeling.models.sm import SM
-from pymarty.modeling.models.zmumu import Zmumu
 from pymarty.symbolic import ComplexProperty, constant
 
 

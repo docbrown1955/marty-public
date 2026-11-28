@@ -1,4 +1,6 @@
-"""Partial pure-pymarty port of the C++ Standard Model (src/marty/models/sm.cpp).
+"""Partial pure-pymarty port of the C++ Standard Model.
+
+Source: builtin_models/cpp/marty/models/sm.cpp.
 
 Follows the C++ order: gauge groups, fermions, Higgs potential, Yukawas,
 gauge symmetry breaking with the C++ renamings, the W +- replacements, the
@@ -12,9 +14,10 @@ gauge-fixing terms.
 
 from fractions import Fraction
 
+from pymarty.modeling.models._symbols import constant
+
 from pymarty.group_theory import SU, U
 from pymarty.modeling import FlavorGroup, GaugeGroup, Model
-from pymarty.modeling.models._symbols import constant
 from pymarty.symbolic import (
     ComplexProperty,
     Expr,
@@ -75,7 +78,7 @@ def break_sm_flavor(model: Model) -> None:
 
 
 class SM(Model):
-    """Partially ported Standard Model (src/marty/models/sm.cpp).
+    """Partially ported Standard Model (builtin_models/cpp/marty/models/sm.cpp).
 
     With ``finalize=False`` the model is left open for further additions.
     """

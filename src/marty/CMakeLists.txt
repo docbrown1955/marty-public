@@ -1,5 +1,5 @@
 add_subdirectory(core)
-add_subdirectory(models)
+add_subdirectory(${CMAKE_SOURCE_DIR}/builtin_models/cpp/marty/models ${CMAKE_CURRENT_BINARY_DIR}/models)
 add_subdirectory(sgl)
 add_subdirectory(ufo)
 add_subdirectory(lha)

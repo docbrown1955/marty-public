@@ -1,4 +1,6 @@
-"""QCD with two colour-triplet quarks, ported from src/marty/models/qcd.cpp."""
+"""QCD with two colour-triplet quarks.
+
+Ported from builtin_models/cpp/marty/models/qcd.cpp."""
 
 from pymarty.group_theory import SU
 from pymarty.modeling import GaugeGroup, Model

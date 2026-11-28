@@ -47,4 +47,6 @@ def test_every_module_has_a_usage_example() -> None:
         for name in MODULES_WITH_EXAMPLE
         if name in installed_modules() and not (EXAMPLES / f"{name}.py").is_file()
     ]
-    assert not missing, f"modules without usage_examples/python/usage/<module>.py: {missing}"
+    assert not missing, (
+        f"modules without usage_examples/python/usage/<module>.py: {missing}"
+    )

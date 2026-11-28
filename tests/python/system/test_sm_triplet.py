@@ -1,4 +1,4 @@
-"""Port of tests/system/src/SM_triplet.cpp: amplitudes of the scalar-triplet model.
+"""Port of tests/cpp/system/src/SM_triplet.cpp: amplitudes of the scalar-triplet model.
 
 The symbolic amplitudes and squared amplitudes are checked on every process.
 The C++ test has no numerical reference (it only checks that the binary is
@@ -12,6 +12,7 @@ taken from the C++ example.
 """
 
 import pytest
+from pymarty.modeling.models.sm_triplet import SMTriplet
 
 from pymarty import config
 from pymarty._pymarty import simulation as _simulation
@@ -24,7 +25,6 @@ from pymarty.calculation import (
     incoming,
     outgoing,
 )
-from pymarty.modeling.models.sm_triplet import SMTriplet
 from pymarty.simulation import Library
 from pymarty.symbolic import Expr
 

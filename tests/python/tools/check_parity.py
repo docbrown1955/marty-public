@@ -51,6 +51,8 @@ def cpp_tests(root: Path, extra_sources: list[str]) -> set[str]:
 def python_markers(tests_dir: Path) -> dict[str, list[Path]]:
     markers: dict[str, list[Path]] = {}
     for source in sorted(tests_dir.rglob("*.py")):
+        if "tools" in source.relative_to(tests_dir).parts:
+            continue
         for ident in PARITY_MARKER.findall(source.read_text()):
             markers.setdefault(ident, []).append(source)
     return markers

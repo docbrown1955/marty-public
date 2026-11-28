@@ -23,7 +23,7 @@
 #ifndef DEFINITION_PMSSM_H_INCLUDED
 #define DEFINITION_PMSSM_H_INCLUDED
 
-#include "../../core/marty.h"
+#include "marty/core/marty.h"
 #include "pmssm_data.h"
 
 namespace mty {
