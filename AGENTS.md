@@ -58,11 +58,11 @@ or [tests/README.md](tests/README.md).
 - Tests are slow, especially the system tests (very slow in Debug builds). Run only the tests
   relevant to your change (for example a single target such as `test_latex.x`, or
   `ctest -R <name>`), and avoid the full suite unless it is really needed.
-- Never run the `system` label (`ctest -L system`, or an unfiltered `ctest`) and never schedule it in
-  CI: the maintainer runs it by hand from time to time. Use `ctest -LE system` for the quick set, and
-  run a single named system test with `ctest -R <name>` only when debugging it, and list the system
-  tests a change affects in the PR description instead.
-- Forbidden: `ctest -L system`, and unfiltered `ctest`.
+- Every test carries a label: `cpp` or `python` for the language, and `units`, `integration`, `api` or
+  `system` for the scope. Use `ctest -LE system -j 12` for the quick set. Run the `system` label
+  (`ctest -L system`) only when the user agrees, or when your change touches the tests themselves or core
+  functionality that can change their results. Otherwise run a single named system test with
+  `ctest -R <name>`, and list the system tests a change affects in the PR description.
 - Test programs compare numbers against reference files in `tests/cpp/system/data/output/`. Do not
   edit reference data to make a test pass unless the physics change is intended and explained.
 - Do not edit generated or third-party content: `build/`, `third-party/LoopTools-2.16/`, and the
@@ -82,7 +82,7 @@ or [tests/README.md](tests/README.md).
 - Build: configure with `-DMARTY_BUILD_PYTHON=ON -DPython_EXECUTABLE=<venv python>` (venv with pytest),
   then `cmake --build . --target _pymarty -j`. Source builds only; wheels are not published.
 - Tests (from the build directory): `ctest -LE system -j 12` runs the quick set (all `cpp`, `python`,
-  `units`, `integration`, `api` tests except the slow ones). The Python tests are one CTest entry per
+  `units`, `integration`, `api` tests except the slow ones). Use `ctest -L python -LE system` for the Python quick set only. The Python tests are one CTest entry per
   file, defined in `tests/python/CMakeLists.txt`. Labels: `python;api` for quick files, `python;system`
   for `tests/python/system/` and for the `-m slow` half of files that mix both. Direct pytest from the
   repository root: `PYTHONPATH=<build>/python <venv>/bin/python -m pytest tests/python -m "not slow"`.
