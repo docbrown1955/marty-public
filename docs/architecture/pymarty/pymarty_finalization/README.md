@@ -44,3 +44,28 @@ cooperative cancellation, inline diagrams). They are done only if the answers in
   - [04-spec-f2-examples.md](./04-spec-f2-examples.md), [05-spec-f3-api.md](./05-spec-f3-api.md),
     [06-spec-f4-docs.md](./06-spec-f4-docs.md), [07-spec-f5-delivery.md](./07-spec-f5-delivery.md),
     [08-spec-f6-gaps.md](./08-spec-f6-gaps.md): DRAFT. Not frozen. Each is revised after the previous gate.
+
+## Progress log
+
+- 2026-11-28, F1 moves: done (`178a14e4`, `8fa7e27f`, `3071d486`, `d5c74cd9`, `023b05ad`, `7c68081a`).
+  - Python tests are defined in `tests/python/CMakeLists.txt`, one CTest entry per pytest file, labelled
+    `python` plus `api` or `system`. Files with `mark.slow` are split into a not-slow entry and a `.slow` entry.
+  - C++ tests carry the `cpp` label. Every test has a language label (`cpp`/`python`) and a scope label
+    (`units`, `integration`, `api`, `system`). See [AGENTS.md](../../../../AGENTS.md).
+- LoopTools: a rename of the vendored outputs to `liblooptools*` was reverted (`ee0925e2`). `-looptools`
+  links `libooptools.so` correctly. The vendored code is unchanged.
+- Test-run fixes:
+  - `97f57567`: c9 relied on `set_mu`. The `simulation::Generator` constructor now adds the LoopTools includes
+    (`src/marty/api/simulation/simulation.cpp`).
+  - `9c6fc250`: the `system` label is run only when agreed or when a change touches the tests or core
+    functionality, not on every run.
+  - `c8b35f2f`: system tests passed the joined `library_path` straight to `add_library_path`, so the
+    Makefile got colon-separated `-L` entries and `-looptools` failed to link. Fixed by splitting on
+    `os.pathsep`. Also fixed a missing `add_function` in the quad test.
+- Verified 2026-11-28: `ctest -L system -j 12` gives 63 of 63, and `ctest -LE system -j 12` gives 427 of 427.
+- Gotchas for future runs:
+  - A scikit-build editable install in `.venv` overrides `PYTHONPATH` and imports a stale copy. Uninstall it.
+  - After changing Python detection, clear the stale cache with `cmake -U '*Python*' -U '_Python*' -U 'pybind11*'`,
+    then pass `-DPython_EXECUTABLE=<venv python>`.
+- Next: the F2 (usage examples) spec `04-spec-f2-examples.md` is still DRAFT. It needs review and an approval gate
+  before any implementation.
