@@ -25,58 +25,20 @@ True
 Fraction(1, 6)
 """
 
-from collections.abc import Mapping
+from pymarty.group_theory.groups import E6, E7, E8, F4, G2, SO, SU, Sp, U
+from pymarty.group_theory.objects import Decomposition, Group, Irrep
 
-from pymarty._pymarty import group_theory as _core
-
-Group = _core.Group
-Irrep = _core.Irrep
-Decomposition = _core.Decomposition
-
-# A Decomposition is a read-only mapping from irreps to multiplicities.
-Mapping.register(Decomposition)
-
-
-def SU(n: int) -> Group:
-    """Special unitary group SU(n), with n >= 2."""
-    return _core.Group.su(n)
-
-
-def SO(n: int) -> Group:
-    """Special orthogonal group SO(n), with n >= 4."""
-    return _core.Group.so(n)
-
-
-def Sp(n: int) -> Group:
-    """Symplectic group Sp(n), with n the fundamental dimension (even, >= 4)."""
-    return _core.Group.sp(n)
-
-
-def E6() -> Group:
-    """Exceptional group E6."""
-    return _core.Group.e6()
-
-
-def E7() -> Group:
-    """Exceptional group E7."""
-    return _core.Group.e7()
-
-
-def E8() -> Group:
-    """Exceptional group E8."""
-    return _core.Group.e8()
-
-
-def F4() -> Group:
-    """Exceptional group F4."""
-    return _core.Group.f4()
-
-
-def G2() -> Group:
-    """Exceptional group G2."""
-    return _core.Group.g2()
-
-
-def U(n: int) -> Group:
-    """Abelian group U(n). Only U(1) is supported, so n must be 1."""
-    return _core.Group.u(n)
+__all__ = [
+    "Decomposition",
+    "E6",
+    "E7",
+    "E8",
+    "F4",
+    "G2",
+    "Group",
+    "Irrep",
+    "SO",
+    "SU",
+    "Sp",
+    "U",
+]

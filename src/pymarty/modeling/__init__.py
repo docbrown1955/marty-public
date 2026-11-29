@@ -18,22 +18,18 @@ explicitly. They are named apart from ``pymarty.diracology`` chain builders.
 See ``usage_examples/python/modeling.py`` for a complete model.
 """
 
-from pymarty._pymarty import modeling as _core
-
-GaugeChoice = _core.GaugeChoice
-GaugeGroup = _core.GaugeGroup
-FlavorGroup = _core.FlavorGroup
-Model = _core.Model
-Particle = _core.Particle
-
-dirac_gamma = _core.dirac_gamma
-dirac_gamma5 = _core.dirac_gamma5
-dirac_sigma = _core.dirac_sigma
-dirac_P_L = _core.dirac_P_L
-dirac_P_R = _core.dirac_P_R
-dirac_C = _core.dirac_C
-renamed_indices = _core.renamed_indices
-
+from pymarty.modeling.dirac import (
+    dirac_C,
+    dirac_gamma,
+    dirac_gamma5,
+    dirac_P_L,
+    dirac_P_R,
+    dirac_sigma,
+)
+from pymarty.modeling.gauge import FlavorGroup, GaugeChoice, GaugeGroup
+from pymarty.modeling.indices import renamed_indices
+from pymarty.modeling.model import Model
+from pymarty.modeling.particle import Particle
 
 __all__ = [
     "FlavorGroup",

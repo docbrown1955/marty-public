@@ -24,106 +24,27 @@ True
 True
 """
 
-from typing import NamedTuple
-
-from pymarty._pymarty import diracology as _core
-
-DiracExpr = _core.DiracExpr
-FierzBasis = _core.FierzBasis
-D = _core.D
-I = _core.I  # noqa: E741  (the imaginary unit, named as in the C++ API)
-g = _core.g
-eps = _core.eps
-gamma = _core.gamma
-gamma5 = _core.gamma5
-P_L = _core.P_L
-P_R = _core.P_R
-C = _core.C
-current = _core.current
-trace = _core.trace
-
-
-class FierzResult(NamedTuple):
-    """Result of a Fierz rearrangement of two currents.
-
-    ``rhs`` is the rearranged product and ``lhs`` the product of the two
-    currents before rearrangement.
-    """
-
-    rhs: DiracExpr
-    lhs: DiracExpr
-
-
-def single_fierz(
-    chain1: DiracExpr,
-    chain2: DiracExpr,
-    basis: FierzBasis = FierzBasis.CHIRAL,
-) -> FierzResult:
-    """Single Fierz rearrangement of two currents.
-
-    >>> from pymarty.diracology import FierzBasis, current, gamma, single_fierz
-    >>> left = current([gamma(0)], 1, 2)
-    >>> right = current([gamma(0)], 3, 4)
-    >>> single_fierz(left, right, FierzBasis.STANDARD).lhs == left * right
-    True
-    """
-    return FierzResult(*_core.single_fierz(chain1, chain2, basis))
-
-
-def double_fierz(
-    chain1: DiracExpr,
-    chain2: DiracExpr,
-    basis: FierzBasis = FierzBasis.CHIRAL,
-) -> FierzResult:
-    """Double Fierz rearrangement of two currents, with the same result as
-    :func:`single_fierz`.
-
-    >>> from pymarty.diracology import current, double_fierz, gamma
-    >>> left = current([gamma(0)], 1, 2)
-    >>> right = current([gamma(0)], 3, 4)
-    >>> double_fierz(left, right).lhs == left * right
-    True
-    """
-    return FierzResult(*_core.double_fierz(chain1, chain2, basis))
-
-
-def symbolic_dimension(*, keep: bool) -> _core.SymbolicDimension:
-    """Context manager setting the dimension convention for a block.
-
-    ``keep=True`` keeps evanescent operators symbolic; ``keep=False`` evaluates
-    epsilon contractions in 4 dimensions. The metric trace ``g(mu, mu)`` stays ``D``.
-    The previous convention is restored on exit, also on exception.
-
-    >>> from pymarty.diracology import g, symbolic_dimension
-    >>> with symbolic_dimension(keep=False):
-    ...     g(0, 0) == 4
-    True
-    """
-    return _core.SymbolicDimension(keep)
-
-
-def epsilon_index_ordering(*, order: bool) -> _core.EpsilonIndexOrdering:
-    """Context manager setting whether epsilon indices are ordered in products.
-
-    The option is global, as in the C++ API (``sgl::option::orderEspilonIndices``).
-    It is needed to reproduce the Chisholm identities, where the reference
-    expressions are written with ``order=False``. The previous setting is
-    restored on exit, also on exception.
-
-    >>> from pymarty.diracology import epsilon_index_ordering
-    >>> with epsilon_index_ordering(order=False):
-    ...     pass
-    """
-    return _core.EpsilonIndexOrdering(order)
-
-
-def set_symbolic_dimension(*, keep_symbolic: bool) -> None:
-    """Sets the dimension convention until it is changed again.
-
-    Prefer :func:`symbolic_dimension`, which restores the previous convention.
-    """
-    _core.set_symbolic_dimension(keep_symbolic)
-
+from pymarty.diracology.chains import (
+    P_L,
+    P_R,
+    C,
+    D,
+    DiracExpr,
+    FierzBasis,
+    I,
+    current,
+    eps,
+    g,
+    gamma,
+    gamma5,
+    trace,
+)
+from pymarty.diracology.fierz import FierzResult, double_fierz, single_fierz
+from pymarty.diracology.options import (
+    epsilon_index_ordering,
+    set_symbolic_dimension,
+    symbolic_dimension,
+)
 
 __all__ = [
     "C",

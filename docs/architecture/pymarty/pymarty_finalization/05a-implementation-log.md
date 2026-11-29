@@ -44,6 +44,25 @@ Spec: [05a-spec-f3a-moves.md](./05a-spec-f3a-moves.md). Status: implemented; sys
   provides `show`). `__init__.py` re-exports them.
 - No behaviour change: the public names, signatures and docstrings are unchanged. Only the module they live in changed.
 
+## Package `__init__.py` split
+
+The rule is that a package `__init__.py` only re-exports. Implementation and extension re-exports are in per-topic modules.
+
+- `symbolic/`: `constants.py` (`I`, `e`, `pi`, `infinity`), `expr.py` (`Expr`, types, `variable`, `constant`),
+  `indices.py` (`Index`, `Space`, predefined spaces), `tensors.py` (`Tensor`, fields, built-in tensors),
+  `functions.py` (elementary functions), and the existing `algorithms.py`.
+- `diracology/`: `chains.py` (`DiracExpr` and chain builders), `fierz.py` (`FierzResult`, `single_fierz`,
+  `double_fierz`), `options.py` (`symbolic_dimension`, `epsilon_index_ordering`, `set_symbolic_dimension`).
+- `group_theory/`: `objects.py` (`Group`, `Irrep`, `Decomposition`, and the `Mapping` registration), `groups.py`
+  (`SU`, `SO`, `Sp`, `E6`, `E7`, `E8`, `F4`, `G2`, `U`).
+- `modeling/`: `gauge.py` (`GaugeChoice`, `GaugeGroup`, `FlavorGroup`), `particle.py`, `model.py`, `dirac.py`
+  (`dirac_*` tensors), `indices.py` (`renamed_indices`).
+- Stubs `symbolic/__init__.pyi`, `diracology/__init__.pyi` and `group_theory/__init__.pyi` are removed: the
+  extension stub `_pymarty.pyi` already types the core, and the modules are annotated.
+- `group_theory/__init__.py` gets an `__all__`, as the other packages have.
+- Checks: every name in each `__all__` resolves; affected Python tests 460 passed, quick CTest 427 of 427,
+  ruff check and format pass on the gate paths. The system set was not rerun (layout only, no result change).
+
 ## Deviations from the spec
 
 - Spec section 2 step 3 merged `errors.py` into the globals file. Not done, see above.

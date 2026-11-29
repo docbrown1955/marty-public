@@ -59,6 +59,8 @@ cooperative cancellation, inline diagrams). They are done only if the answers in
   - Quick set 427 of 427, system set 63 of 63 after the content commit.
   - Deviation: `errors.py` is not merged into the globals file (public path `pymarty.errors` kept). The globals file
     is `_globals.py`, because `_pymarty.py` would be shadowed by the compiled extension.
+  - Follow-up commit: `__init__.py` files of `symbolic`, `diracology`, `group_theory` and `modeling` are re-export
+    only, and each class or function group has its own module. Quick set 427 of 427.
   - Next: F2 (usage examples), then F3b (API rework).
 - LoopTools: a rename of the vendored outputs to `liblooptools*` was reverted (`ee0925e2`). `-looptools`
   links `libooptools.so` correctly. The vendored code is unchanged.
