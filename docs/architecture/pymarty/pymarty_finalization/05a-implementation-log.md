@@ -95,3 +95,15 @@ Checks:
 - `mypy --strict --explicit-package-bases src/pymarty tests/python` still reports about 108 errors in 28 test files
   (untyped test helpers and `models.*` imports that only exist in the build copy). Those are test-tree issues, not the
   package. Fixing them is a follow-up.
+
+## F2 start: Python getting started notebook
+
+- Added `usage_examples/python/getting_started.ipynb`, following `usage_examples/cpp/gettingStarted.cpp` and the
+  numerical step of `docs/gettingStarted.html`.
+- Steps: model, Higgs mechanism, `finalize()`, Feynman rules, `u ubar -> d dbar` amplitude, squared amplitude,
+  `simulation.generate` / `build` / `load`, numerical evaluation (asserted to 1e-6 of `0.201037`).
+- Python API notes: `replace` takes indexed particles (`W_1(mu)`); the calculation needs `finalize()` (not only
+  `refresh()`); `reg_prop=0.0` is required by the generated function; `Show()` (GRAFED) is replaced by `display()`.
+- Run with `MARTY_INCLUDE_PATH=<repo>/src` and `MARTY_LIBRARY_PATH=<build>:<build>/src/marty:<build>/src/csl`,
+  as the test suite does. Executed headless with `nbclient` in a fresh kernel: passes.
+- Outputs are cleared in the committed notebook.

@@ -61,6 +61,7 @@ cooperative cancellation, inline diagrams). They are done only if the answers in
     is `_globals.py`, because `_pymarty.py` would be shadowed by the compiled extension.
   - Follow-up commit: `__init__.py` files of `symbolic`, `diracology`, `group_theory` and `modeling` are re-export
     only, and each class or function group has its own module. Quick set 427 of 427.
+  - F3a closed by the user after the per-class layout was approved (one `.py`/`.pyi` pair per class or function group).
   - Next: F2 (usage examples), then F3b (API rework).
 - LoopTools: a rename of the vendored outputs to `liblooptools*` was reverted (`ee0925e2`). `-looptools`
   links `libooptools.so` correctly. The vendored code is unchanged.
@@ -77,8 +78,10 @@ cooperative cancellation, inline diagrams). They are done only if the answers in
   - A scikit-build editable install in `.venv` overrides `PYTHONPATH` and imports a stale copy. Uninstall it.
   - After changing Python detection, clear the stale cache with `cmake -U '*Python*' -U '_Python*' -U 'pybind11*'`,
     then pass `-DPython_EXECUTABLE=<venv python>`.
-- Next: the F2 (usage examples) spec `04-spec-f2-examples.md` is still DRAFT. It needs review and an approval gate
-  before any implementation.
+- F2 (usage examples) started: `usage_examples/python/getting_started.ipynb` mirrors `gettingStarted.cpp` and the
+  website's numerical step, and runs top to bottom (squared amplitude `0.2010369`, website `0.201037`). Outputs are
+  cleared in the committed notebook (G1 choice, see [04-spec-f2-examples.md](./04-spec-f2-examples.md)). The C++
+  example is unchanged. Waiting for the user's review before the other examples.
 - Pending amendments (recorded, not started):
   - Remove the duplicate `usage/` folder in the Python usage examples.
   - Apply the pymarty API restructuring from [USER_FEEDBACK.md](../USER_FEEDBACK.md).
