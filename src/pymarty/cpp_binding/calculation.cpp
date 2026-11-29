@@ -23,6 +23,7 @@
 #include "marty/api/modeling/modeling.h"
 #include "marty/api/visualization/visualization.h"
 
+#include <pybind11/iostream.h>
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 
@@ -174,6 +175,7 @@ void bindCalculation(py::module_ &m)
         "compute_feynman_rules",
         [](Model const &model) { return model.feynmanRules(); },
         py::arg("model"),
+        py::call_guard<py::scoped_ostream_redirect>(),
         "Feynman rules of the model.");
 
     mod.def("compute_amplitude",
@@ -187,6 +189,7 @@ void bindCalculation(py::module_ &m)
             py::arg("forbid")        = std::vector<py::object>{},
             py::arg("disable")       = std::vector<py::object>{},
             py::arg("fermion_order") = std::vector<int>{},
+            py::call_guard<py::scoped_ostream_redirect>(),
             "Amplitude of the legs at the given order, with the options.");
 
     mod.def(
@@ -212,6 +215,7 @@ void bindCalculation(py::module_ &m)
         py::arg("forbid")        = std::vector<py::object>{},
         py::arg("disable")       = std::vector<py::object>{},
         py::arg("fermion_order") = std::vector<int>{},
+        py::call_guard<py::scoped_ostream_redirect>(),
         "Total decay width of the particle, summed over its two-body decays.");
     mod.def(
         "compute_squared_amplitude",
@@ -220,6 +224,7 @@ void bindCalculation(py::module_ &m)
         },
         py::arg("model"),
         py::arg("amplitude"),
+        py::call_guard<py::scoped_ostream_redirect>(),
         "Squared amplitude, summed over spins and polarizations.");
     mod.def(
         "compute_squared_amplitude",
@@ -229,6 +234,7 @@ void bindCalculation(py::module_ &m)
         py::arg("model"),
         py::arg("left"),
         py::arg("right"),
+        py::call_guard<py::scoped_ostream_redirect>(),
         "Interference term of two amplitudes, summed over spins and "
         "polarizations.");
 
@@ -267,6 +273,7 @@ void bindCalculation(py::module_ &m)
         py::arg("amplitude"),
         py::arg("operator_coefficient"),
         py::arg("dedicated_matching") = false,
+        py::call_guard<py::scoped_ostream_redirect>(),
         "Wilson coefficients of an amplitude, with the given overall factor "
         "of every operator.");
     mod.def(
@@ -346,10 +353,16 @@ void bindCalculation(py::module_ &m)
             py::arg("path"),
             "Writes the diagram file of the amplitude, readable by the owner "
             "only.");
-    vis.def("diagrams_latex",
-            &mty::api::visualization::diagramsLatex,
+    vis.def("amplitude_latex",
+            &mty::api::visualization::amplitudeLatex,
             py::arg("amplitude"),
-            "Standalone LaTeX document drawing every diagram.");
+            py::arg("per_diagram") = false,
+            "Standalone LaTeX document of the amplitude: the full equation "
+            "and every diagram, or each diagram with its expression.");
+    vis.def("model_latex",
+            &mty::api::visualization::modelLatex,
+            py::arg("model"),
+            "Standalone LaTeX document of the model.");
     vis.def("rules_latex",
             &mty::api::visualization::rulesLatex,
             py::arg("rules"),

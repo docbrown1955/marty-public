@@ -21,6 +21,7 @@
 #include "marty/core/gaugedGroup.h"
 #include "symbolic_bridge.h"
 
+#include <pybind11/iostream.h>
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 
@@ -722,6 +723,7 @@ void bindModeling(py::module_ &m)
              "particle, which replaces the Weyl one.")
         .def("refresh",
              &modeling::Model::refresh,
+             py::call_guard<py::scoped_ostream_redirect>(),
              "Recomputes the derived quantities of the model (the Lagrangian "
              "substitutions are applied). Call it before collect_terms.")
         .def("collect_terms",

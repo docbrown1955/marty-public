@@ -107,3 +107,31 @@ Checks:
 - Run with `MARTY_INCLUDE_PATH=<repo>/src` and `MARTY_LIBRARY_PATH=<build>:<build>/src/marty:<build>/src/csl`,
   as the test suite does. Executed headless with `nbclient` in a fresh kernel: passes.
 - Outputs are cleared in the committed notebook.
+
+## F2 polish: getting started notebook output
+
+- Progress bars: `src/csl/progressBar.h` writes to `std::cout`, bypassing Jupyter's `sys.stdout`. The call guards in
+  `src/pymarty/cpp_binding/{calculation,modeling,simulation}.cpp` use `py::scoped_ostream_redirect`, so progress output
+  appears before the results of each cell.
+- LaTeX core: `src/marty/core/mrtInterface.{h,cpp}` gained `LatexExpression`, `LatexModel`, `LatexAmplitude` and
+  `LatexAmplitudeDiagrams` (full amplitude, or one diagram per expression). Expressions are written with abbreviations
+  expanded. Exposed through `Model::latex()` and `src/marty/api/visualization/visualization.{h,cpp}`
+  (`modelLatex`, `amplitudeLatex`, `renderPng`).
+- Field-strength LaTeX name: `FieldStrength` is built inside the `VectorBoson` constructor before the boson's latex name
+  is set, so its latex name stayed `F_W_1` and TeX rejected `{F_W_1}_{\mu\nu}` as a double subscript. The constructor
+  now sets `F_{<parent latex>}` (`src/marty/core/vectorField.cpp`).
+- Python display: `src/pymarty/visualization/display.py` (`display(obj, *, latex=None, per_diagram=False)`). In a
+  notebook, models, amplitudes and rules render as PNG (LaTeX, then dvipng). `Expr` renders as MathJax. Outside a
+  notebook, `display` prints the text form, like the C++ `Display()`. `per_diagram` applies to amplitudes only.
+  The render helpers are in `src/pymarty/visualization/render.py`.
+- Environment: the LaTeX failure on the user's container is probably a stale devcontainer image. The `.devcontainer`
+  Dockerfiles already install `texlive` and `dvipng`, so a rebuild is needed.
+
+Checks:
+
+- Notebook executed end to end in a fresh kernel. Models, rules, amplitudes and the squared amplitude show LaTeX output
+  with no fallback warning. The numerical result is `0.201037`.
+- Quick Python suite: 503 passed, 0 failed (includes the two new display tests).
+- `ruff check` and `ruff format --check` pass on `src/pymarty tests/python`.
+- `mypy --strict` reports no errors in the files changed here. The 80 errors elsewhere are outside this change.
+- `clang-format` reports the touched C++ files as unformatted, but their HEAD versions are also unformatted. Left as is.

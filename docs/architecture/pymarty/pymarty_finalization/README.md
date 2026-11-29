@@ -82,6 +82,10 @@ cooperative cancellation, inline diagrams). They are done only if the answers in
   website's numerical step, and runs top to bottom (squared amplitude `0.2010369`, website `0.201037`). Outputs are
   cleared in the committed notebook (G1 choice, see [04-spec-f2-examples.md](./04-spec-f2-examples.md)). The C++
   example is unchanged. Waiting for the user's review before the other examples.
+- F2 polish (getting started): progress bars now print before results; model, amplitude (full and per-diagram) and
+  rules render as LaTeX (PNG) in notebooks through `pymarty.visualization.display`; the field-strength LaTeX name bug
+  (double subscript) is fixed. Details in [05a-implementation-log.md](./05a-implementation-log.md).
+  Waiting for the user's review of the notebook.
 - Pending amendments (recorded, not started):
   - Remove the duplicate `usage/` folder in the Python usage examples.
   - Apply the pymarty API restructuring from [USER_FEEDBACK.md](../USER_FEEDBACK.md).

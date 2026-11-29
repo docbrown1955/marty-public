@@ -1033,6 +1033,14 @@ std::string Model::describe() const
     });
 }
 
+std::string Model::latex() const
+{
+    return guarded([&] {
+        Session session(m_state->core.get());
+        return mty::LatexModel(*m_state->core);
+    });
+}
+
 csl::Index diracIndex(std::string const &name)
 {
     return guarded([&] { return mty::DiracIndex(name); });

@@ -5,8 +5,9 @@ example to display them in a notebook.
 """
 
 from pymarty.visualization import grafed
+from pymarty.visualization.display import display
 from pymarty.visualization.export import export_json, save
 from pymarty.visualization.grafed import show
 from pymarty.visualization.render import latex, render_png
 
-__all__ = ["export_json", "grafed", "latex", "render_png", "save", "show"]
+__all__ = ["display", "export_json", "grafed", "latex", "render_png", "save", "show"]

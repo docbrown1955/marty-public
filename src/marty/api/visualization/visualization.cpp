@@ -19,6 +19,7 @@
 #include "../common/session.h"
 #include "marty/core/amplitude.h"
 #include "marty/core/drawer.h"
+#include "marty/core/mrtInterface.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -163,20 +164,27 @@ void saveDiagrams(modeling::Amplitude const &amplitude,
 static std::string standaloneDocument(std::string const &blocks)
 {
     return "\\documentclass[preview,border=5pt]{standalone}\n"
+           "\\usepackage{amsmath}\n"
            "\\usepackage{tikz-feynman}\n"
            "\\begin{document}\n"
            + blocks + "\\end{document}\n";
 }
 
-std::string diagramsLatex(modeling::Amplitude const &amplitude)
+std::string amplitudeLatex(modeling::Amplitude const &amplitude,
+                           bool                       perDiagram)
 {
     std::string blocks;
     guarded([&] {
         Session session;
-        for (auto const &graph : amplitude.raw().obtainGraphs())
-            blocks += mty::Drawer::buildLatex(graph) + "\\vspace{1em}\n";
+        blocks = perDiagram ? mty::LatexAmplitudeDiagrams(amplitude.raw())
+                            : mty::LatexAmplitude(amplitude.raw());
     });
     return standaloneDocument(blocks);
+}
+
+std::string modelLatex(modeling::Model const &model)
+{
+    return standaloneDocument(model.latex());
 }
 
 std::string rulesLatex(modeling::FeynmanRules const &rules)

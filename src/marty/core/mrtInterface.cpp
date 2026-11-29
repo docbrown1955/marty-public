@@ -249,11 +249,67 @@ void Show(std::vector<FeynmanRule> const &rules)
     Show(graphs, false);
 }
 
+namespace {
+
+std::string EscapeLatexText(std::string const &text)
+{
+    std::string out;
+    for (char c : text) {
+        switch (c) {
+        case '\\':
+            out += "\\textbackslash{}";
+            break;
+        case '~':
+            out += "\\textasciitilde{}";
+            break;
+        case '^':
+            out += "\\textasciicircum{}";
+            break;
+        case '_':
+        case '&':
+        case '%':
+        case '$':
+        case '#':
+        case '{':
+        case '}':
+            out += '\\';
+            out += c;
+            break;
+        default:
+            out += c;
+        }
+    }
+    return out;
+}
+
+// Aligned equation "lhs = term_1 + term_2 + ...", one term per line.
+std::string LatexAlignedSum(std::string const            &lhs,
+                            std::vector<csl::Expr> const &terms)
+{
+    std::ostringstream out;
+    out << "\\begin{align*}\n";
+    if (terms.empty())
+        out << lhs << " &= 0\n";
+    for (size_t i = 0; i != terms.size(); ++i) {
+        out << (i == 0 ? lhs + " &= " : std::string("&+ "))
+            << LatexExpression(terms[i]) << (i + 1 == terms.size() ? "\n" : " \\\\\n");
+    }
+    out << "\\end{align*}\n";
+    return out.str();
+}
+
+} // namespace
+
+std::string LatexExpression(csl::Expr const &expr)
+{
+    return csl::DeepRefreshed(csl::DeepHardFactored(
+               csl::Evaluated(expr, csl::eval::abbreviation)))
+        ->printLaTeX(0);
+}
+
 std::string LatexFeynmanRuleValue(FeynmanRule const &rule)
 {
-    return csl::DeepRefreshed(csl::DeepHardFactored(csl::Evaluated(
-                                  rule.getExpr(), csl::eval::abbreviation)))
-        ->printLaTeX(0);
+    return LatexExpression(rule.getExpr());
 }
 
 std::string LatexFeynmanRule(FeynmanRule const &rule)
@@ -278,6 +334,70 @@ std::string LatexFeynmanRules(std::vector<FeynmanRule> const &rules)
             out << field.printLaTeX(0);
         }
         out << "$\n" << LatexFeynmanRule(rule_copy) << "\n";
+    }
+    return out.str();
+}
+
+std::string LatexModel(ModelData const &model)
+{
+    std::ostringstream out;
+    out << "\\section*{Gauge}\n";
+    if (model.getGauge()) {
+        std::ostringstream gauge;
+        gauge << *model.getGauge();
+        out << "\\texttt{" << EscapeLatexText(gauge.str()) << "}\n";
+    }
+
+    auto const &particles = model.getParticles();
+    out << "\\section*{Particles (" << particles.size() << ")}\n";
+    out << "\\begin{tabular}{llll}\n\\hline\n"
+        << "Name & Mass & Spin & Gauge irrep \\\\\n\\hline\n";
+    for (auto const &part : particles) {
+        std::ostringstream irrep;
+        irrep << part->getGaugeIrrep();
+        out << EscapeLatexText(std::string(part->getName()));
+        if (not part->isSelfConjugate())
+            out << "$^{*}$";
+        out << " & $" << LatexExpression(part->getMass()) << "$ & $"
+            << LatexExpression(csl::int_s(part->getSpinDimension() - 1) / 2)
+            << "$ & " << EscapeLatexText(irrep.str()) << " \\\\\n";
+    }
+    out << "\\hline\n\\end{tabular}\n";
+
+    csl::Expr lagrangian = model.getLagrangian().getExpression();
+    std::vector<csl::Expr> terms;
+    if (lagrangian->getType() == csl::Type::Sum)
+        terms = lagrangian->getVectorArgument();
+    else
+        terms.push_back(lagrangian);
+    out << "\\section*{Lagrangian (" << model.getLagrangian().fullSize()
+        << " terms)}\n";
+    out << LatexAlignedSum("\\mathcal{L}", terms);
+    return out.str();
+}
+
+std::string LatexAmplitude(mty::Amplitude const &amplitude)
+{
+    std::ostringstream out;
+    out << LatexAlignedSum("\\mathcal{M}", amplitude.obtainExpressions());
+    auto graphs = amplitude.obtainGraphs();
+    for (size_t i = 0; i != graphs.size(); ++i) {
+        out << "\\begin{center}\n$\\vcenter{\\hbox{"
+            << Drawer::buildLatex(graphs[i]) << "}}$\n\\end{center}\n";
+    }
+    return out.str();
+}
+
+std::string LatexAmplitudeDiagrams(mty::Amplitude const &amplitude)
+{
+    std::ostringstream out;
+    auto graphs      = amplitude.obtainGraphs();
+    auto expressions = amplitude.obtainExpressions();
+    for (size_t i = 0; i != graphs.size(); ++i) {
+        out << "Diagram $" << i + 1 << "$\n\\begin{center}\n"
+            << "$\\vcenter{\\hbox{" << Drawer::buildLatex(graphs[i])
+            << "}}\\quad= " << LatexExpression(expressions[i]) << "$\n"
+            << "\\end{center}\n";
     }
     return out.str();
 }

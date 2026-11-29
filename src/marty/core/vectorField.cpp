@@ -522,6 +522,7 @@ FieldStrength::FieldStrength(VectorBoson *t_vectorParent)
 {
     relatives.clear();
     setName("F_" + t_vectorParent->getName());
+    setLatexName("F_{" + t_vectorParent->getLatexName() + "}");
     space.push_back(Lorentz->getVectorSpace(spin));
     // const size_t n = space.size();
     // addAntiSymmetry(n-2, n-1);

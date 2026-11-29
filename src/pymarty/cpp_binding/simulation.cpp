@@ -21,6 +21,7 @@
 #include "csl/api/expr.h"
 #include "marty/api/modeling/modeling.h"
 
+#include <pybind11/iostream.h>
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 
@@ -73,6 +74,7 @@ and compiled in ``library_directory``. The library is ``lib<name>.so`` in
              &Generator::computeModelWidths,
              py::arg("model"),
              py::arg("order"),
+             py::call_guard<py::scoped_ostream_redirect>(),
              "Computes the widths of the particles of the model at the given "
              "order, before add_spectrum.")
         .def("set_quadruple_precision",

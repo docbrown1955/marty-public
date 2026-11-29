@@ -16,7 +16,15 @@ from pymarty.calculation import (
     outgoing,
 )
 from pymarty.errors import MartyStateError, MartyTypeError, MartyValueError
-from pymarty.visualization import export_json, grafed, latex, render_png, save, show
+from pymarty.visualization import (
+    display,
+    export_json,
+    grafed,
+    latex,
+    render_png,
+    save,
+    show,
+)
 
 PSI = "\\psi"
 
@@ -56,6 +64,18 @@ def test_latex_is_a_standalone_tikz_document(compton: Amplitude) -> None:
 def test_feynman_rules_have_a_latex_document() -> None:
     document = latex(compute_feynman_rules(QED()))
     assert "\\documentclass" in document
+
+
+def test_display_without_latex_prints_the_text_form(
+    compton: Amplitude, capsys: pytest.CaptureFixture[str]
+) -> None:
+    display(compton, latex=False)
+    assert capsys.readouterr().out.strip() == compton.display().strip()
+
+
+def test_display_per_diagram_is_for_amplitudes_only() -> None:
+    with pytest.raises(MartyTypeError):
+        display(QED(), per_diagram=True)
 
 
 def test_export_refuses_non_amplitudes() -> None:

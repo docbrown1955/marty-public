@@ -41,9 +41,15 @@ std::string diagramsJson(modeling::Amplitude const &amplitude);
 void saveDiagrams(modeling::Amplitude const &amplitude,
                   std::string const         &path);
 
-/// Standalone LaTeX document drawing every diagram of the amplitude
-/// (tikz-feynman).
-std::string diagramsLatex(modeling::Amplitude const &amplitude);
+/// Standalone LaTeX document of the amplitude: the full equation followed by
+/// every diagram, or, when \b perDiagram is set, each diagram with its
+/// expression (tikz-feynman).
+std::string amplitudeLatex(modeling::Amplitude const &amplitude,
+                           bool                       perDiagram);
+
+/// Standalone LaTeX document of the model (gauge group, particles and
+/// Lagrangian).
+std::string modelLatex(modeling::Model const &model);
 
 /// Standalone LaTeX document with one block per Feynman rule (tikz-feynman).
 std::string rulesLatex(modeling::FeynmanRules const &rules);

@@ -418,6 +418,9 @@ class Model {
     /// Space-separated particle names, for printing.
     std::string describe() const;
 
+    /// LaTeX blocks of the gauge group, particle table and Lagrangian.
+    std::string latex() const;
+
     friend mty::Model &coreModel(Model const &model);
 
   private:

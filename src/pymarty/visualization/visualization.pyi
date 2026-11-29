@@ -1,5 +1,6 @@
 from pymarty.calculation._native import NativeAmplitude
 from pymarty.calculation.feynman_rules import FeynmanRules
+from pymarty.modeling.model import Model
 
 class visualization:
     @staticmethod
@@ -7,7 +8,11 @@ class visualization:
     @staticmethod
     def save_diagrams(amplitude: NativeAmplitude, path: str) -> None: ...
     @staticmethod
-    def diagrams_latex(amplitude: NativeAmplitude) -> str: ...
+    def amplitude_latex(
+        amplitude: NativeAmplitude, per_diagram: bool = False
+    ) -> str: ...
+    @staticmethod
+    def model_latex(model: Model) -> str: ...
     @staticmethod
     def rules_latex(rules: FeynmanRules) -> str: ...
     @staticmethod
