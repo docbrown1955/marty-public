@@ -36,9 +36,9 @@ To be recorded in [02-questions.md](./02-questions.md) before G1:
   to existing names that are inconsistent with the conventions in [01-inventory.md](./01-inventory.md) section C.
   Each rename is listed in `05a-renames.md` before the change, with the old name kept as an alias until F3b
   (deprecation policy from F5).
-- **Usage examples folder:** `usage_examples/python/usage/` holds the per-module examples that
-  `tests/python/test_usage_examples.py:51` checks. The user asked to remove this duplicate. Removing it means
-  moving those checks to the new location, which is part of F2 (examples merge). Open point 2.
+- **Usage examples folder (user decision):** `usage_examples/python/usage/` is flattened. Its per-module
+  examples move up into `usage_examples/python/`, and the `usage/` folder and its `__pycache__` are removed.
+  `tests/python/test_usage_examples.py:51` is updated to the flat path. The content change belongs to F2.
 - **Spelling:** the USER_FEEDBACK path `usage_exampels/python/` is a typo for `usage_examples/python/`. Use the
   correct spelling.
 
@@ -57,7 +57,8 @@ To be recorded in [02-questions.md](./02-questions.md) before G1:
    and `symbolic.py` must agree.
 6. Update `src/pymarty/CMakeLists.txt` and `tests/python/CMakeLists.txt` for the new file paths. The Python test
    wiring stays in `tests/python/CMakeLists.txt`.
-7. Remove `usage_examples/python/usage/` after its checks are moved (only if open point 2 is confirmed).
+7. Flatten `usage_examples/python/usage/` into `usage_examples/python/` with `git mv`, remove the `usage/`
+   folder and its `__pycache__`, and point `tests/python/test_usage_examples.py` at the flat path.
 8. Apply the renames from `05a-renames.md`, with aliases.
 
 ## 3. Verification
@@ -90,8 +91,7 @@ To be recorded in [02-questions.md](./02-questions.md) before G1:
 ## Open points
 
 1. Resolved: placement rules in section 1 (user decision).
-2. Still open: confirm that `usage_examples/python/usage/` is the duplicate to remove, and where the checks of
-   `tests/python/test_usage_examples.py` should point after the removal.
+2. Resolved: `usage_examples/python/usage/` is flattened into `usage_examples/python/` (user decision).
 
 ## Amendments
 
