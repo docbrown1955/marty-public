@@ -95,4 +95,7 @@ To be recorded in [02-questions.md](./02-questions.md) before G1:
 
 ## Amendments
 
-(none)
+- Amendment 1 (implementation): `errors.py` is not merged into the globals file. Public exceptions stay at
+  `pymarty.errors`, which is a re-export, and the C++ registration names stay unchanged. The globals file is
+  `_globals.py`, since `_pymarty.py` would be shadowed by the compiled extension. Details in
+  [05a-implementation-log.md](./05a-implementation-log.md).

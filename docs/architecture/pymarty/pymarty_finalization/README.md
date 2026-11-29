@@ -54,6 +54,12 @@ cooperative cancellation, inline diagrams). They are done only if the answers in
     `python` plus `api` or `system`. Files with `mark.slow` are split into a not-slow entry and a `.slow` entry.
   - C++ tests carry the `cpp` label. Every test has a language label (`cpp`/`python`) and a scope label
     (`units`, `integration`, `api`, `system`). See [AGENTS.md](../../../../AGENTS.md).
+- 2026-11-28, F3a layout: done (`2b81ec2d` move, `62aeb374` paths and usage flatten, content commit
+  splitting `calculation/` and `visualization/`). Details in [05a-implementation-log.md](./05a-implementation-log.md).
+  - Quick set 427 of 427, system set 63 of 63 after the content commit.
+  - Deviation: `errors.py` is not merged into the globals file (public path `pymarty.errors` kept). The globals file
+    is `_globals.py`, because `_pymarty.py` would be shadowed by the compiled extension.
+  - Next: F2 (usage examples), then F3b (API rework).
 - LoopTools: a rename of the vendored outputs to `liblooptools*` was reverted (`ee0925e2`). `-looptools`
   links `libooptools.so` correctly. The vendored code is unchanged.
 - Test-run fixes:
