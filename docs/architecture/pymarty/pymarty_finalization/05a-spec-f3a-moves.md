@@ -18,13 +18,18 @@ Source: [USER_FEEDBACK.md](../USER_FEEDBACK.md) "Repository layout" and "Usage e
 
 To be recorded in [02-questions.md](./02-questions.md) before G1:
 
-- **Target layout:** the USER_FEEDBACK tree under `src/pymarty/`: `__init__.py`, `_pymarty.py`, and one package
-  per module (`symbolic/`, `group_theory/`, `diracology/`, `calculation/`, `simulation/`), each with `__init__.py`
-  and `_<name>.py`. The USER_FEEDBACK name `_diracology_.py` has a stray trailing underscore. Use `_diracology.py`.
-- **Modules not in the USER_FEEDBACK tree:** `modeling`, `visualization`, `testing`, `config.py`, `errors.py`,
-  `symbolic_algorithms.py`. Proposed: `modeling/` stays a package. `config.py` and `errors.py` move into
-  `_pymarty.py` or stay top-level, since USER_FEEDBACK asks for "global objects" in `_pymarty.py`. Needs user
-  confirmation (open point 1).
+- **Layout rules (user decision):**
+  - `src/pymarty/_pymarty.py` holds the simple global items: errors, config, version and global helpers.
+    `config.py` and `errors.py` are merged into it.
+  - Every other module is a package with its own folder: `symbolic/`, `group_theory/`, `diracology/`,
+    `calculation/`, `simulation/`, `modeling/`, `visualization/`, `testing/`.
+  - Inside a package, classes or related groups of functions live in separate files without a leading
+    underscore (for example `simulation/library.py`, `simulation/lha.py`). Do not use a single `_<module>.py`
+    for a whole package.
+  - Every public symbol of a package is re-exported from that package's `__init__.py`.
+  - `symbolic_algorithms.py` moves into `symbolic/`, and is imported in `symbolic/__init__.py`.
+  - The USER_FEEDBACK names `_diracology_.py` and `_calculation_.py` are not used, since the rule above replaces them.
+  - Open point 1 is resolved by this rule.
 - **Module shape:** this spec moves each module into its package. It does not remove the namespace classes; they
   stay until F3b, so existing import paths keep working during F2.
 - **Renames:** only renames that the new layout requires (file and module names). Method renames are limited
@@ -42,7 +47,9 @@ To be recorded in [02-questions.md](./02-questions.md) before G1:
 1. Inventory the current tree and record it in `05a-implementation-log.md` (file list, module names, import
    paths used by tests, notebooks and examples). Verify with `git ls-files src/pymarty tests/python usage_examples`.
 2. Write `05a-renames.md`: each rename, old name, new name, callers (`grep` result), alias kept. Human check.
-3. Move `src/pymarty/*.py` into the packages of section 1. Use `git mv` so history follows the files.
+3. Move `src/pymarty/*.py` into the packages of section 1, applying the layout rules (merge `config.py` and
+   `errors.py` into `_pymarty.py`; split multi-class files into separate non-underscore files). Use `git mv`
+   so history follows the files.
 4. Update every import path in `src/pymarty`, `tests/python`, `usage_examples/python` and the notebooks.
    `src/pymarty/__init__.py` keeps exporting the same names as before.
 5. Update the stub files (`_pymarty.pyi`, `symbolic.pyi`, `diracology.pyi`, `group_theory.pyi`,
@@ -82,10 +89,8 @@ To be recorded in [02-questions.md](./02-questions.md) before G1:
 
 ## Open points
 
-1. Confirm the placement of `modeling`, `config.py`, `errors.py`, `visualization/`, `testing/`,
-   `symbolic_algorithms.py`, `simulation/lha.py` and `simulation/library.py` (the USER_FEEDBACK tree does
-   not list them).
-2. Confirm that `usage_examples/python/usage/` is the duplicate to remove, and where the checks of
+1. Resolved: placement rules in section 1 (user decision).
+2. Still open: confirm that `usage_examples/python/usage/` is the duplicate to remove, and where the checks of
    `tests/python/test_usage_examples.py` should point after the removal.
 
 ## Amendments
