@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from pymarty._pymarty import calculation as _core
-from pymarty.calculation import Amplitude
+from pymarty.calculation.amplitude import Amplitude
 from pymarty.errors import MartyTypeError
+from pymarty.visualization.visualization import visualization as _viz
 
 
 def _amplitude_native(amplitude: Amplitude) -> Any:
@@ -19,9 +19,9 @@ def _amplitude_native(amplitude: Amplitude) -> Any:
 
 def export_json(amplitude: Amplitude) -> str:
     """Diagram file of an amplitude, in the format read by GRAFED."""
-    return _core.visualization.diagrams_json(_amplitude_native(amplitude))
+    return _viz.diagrams_json(_amplitude_native(amplitude))
 
 
 def save(amplitude: Amplitude, path: str) -> None:
     """Writes the diagram file of an amplitude to ``path``, owner-readable only."""
-    _core.visualization.save_diagrams(_amplitude_native(amplitude), str(path))
+    _viz.save_diagrams(_amplitude_native(amplitude), str(path))

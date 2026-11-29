@@ -29,8 +29,6 @@ from pymarty.diracology.chains import (
     P_R,
     C,
     D,
-    DiracExpr,
-    FierzBasis,
     I,
     current,
     eps,
@@ -39,7 +37,10 @@ from pymarty.diracology.chains import (
     gamma5,
     trace,
 )
-from pymarty.diracology.fierz import FierzResult, double_fierz, single_fierz
+from pymarty.diracology.dirac_expr import DiracExpr
+from pymarty.diracology.fierz import double_fierz, single_fierz
+from pymarty.diracology.fierz_basis import FierzBasis
+from pymarty.diracology.fierz_result import FierzResult
 from pymarty.diracology.options import (
     epsilon_index_ordering,
     set_symbolic_dimension,

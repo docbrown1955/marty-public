@@ -25,8 +25,10 @@ True
 Fraction(1, 6)
 """
 
+from pymarty.group_theory.decomposition import Decomposition
+from pymarty.group_theory.group import Group
 from pymarty.group_theory.groups import E6, E7, E8, F4, G2, SO, SU, Sp, U
-from pymarty.group_theory.objects import Decomposition, Group, Irrep
+from pymarty.group_theory.irrep import Irrep
 
 __all__ = [
     "Decomposition",

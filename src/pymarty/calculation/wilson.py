@@ -4,12 +4,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from pymarty._pymarty import Expr
-from pymarty._pymarty import calculation as _core
+from pymarty.calculation import _native
 from pymarty.calculation._checks import _check_finalized
-from pymarty.calculation.amplitudes import Amplitude
-
-WilsonSet = _core.WilsonSet
+from pymarty.calculation.amplitude import Amplitude
+from pymarty.calculation.wilson_set import WilsonSet
+from pymarty.symbolic.expr import Expr
 
 
 def wilson_coefficients(
@@ -35,7 +34,7 @@ def wilson_coefficients(
     """
     _check_finalized(model)
     factor = operator_coefficient if operator_coefficient is not None else Expr(1)
-    return _core.wilson_coefficients(
+    return _native.wilson_coefficients(
         model, amplitude._native, factor, dedicated_matching
     )
 
@@ -48,7 +47,7 @@ def chromo_magnetic_operator(
     ``coupling`` is one of S, P, L, R, V, A, VL, VR, T, TA, TL or TR.
     """
     _check_finalized(model)
-    return _core.chromo_magnetic_operator(model, wilsons, coupling)
+    return _native.chromo_magnetic_operator(model, wilsons, coupling)
 
 
 def chromo_magnetic_coefficient(model: Any, wilsons: WilsonSet, coupling: str) -> Expr:
@@ -60,7 +59,7 @@ def chromo_magnetic_coefficient(model: Any, wilsons: WilsonSet, coupling: str) -
     ``chromo_magnetic_operator``, which loses the operator prefactors.
     """
     _check_finalized(model)
-    return _core.chromo_magnetic_coefficient(model, wilsons, coupling)
+    return _native.chromo_magnetic_coefficient(model, wilsons, coupling)
 
 
 def dimension6_coefficient(
@@ -87,6 +86,6 @@ def dimension6_coefficient(
     'dimension6_coefficient'
     """
     _check_finalized(model)
-    return _core.dimension6_coefficient(
+    return _native.dimension6_coefficient(
         model, wilsons, left, right, color_group, color_coupling
     )

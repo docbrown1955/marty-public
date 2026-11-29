@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from pymarty._pymarty import calculation as _core
-from pymarty.calculation import Amplitude, FeynmanRules
+from pymarty.calculation.amplitude import Amplitude
+from pymarty.calculation.feynman_rules import FeynmanRules
 from pymarty.errors import MartyTypeError
+from pymarty.visualization.visualization import visualization as _viz
 
 
 def _native(obj: Amplitude | FeynmanRules) -> Any:
@@ -25,8 +26,8 @@ def latex(obj: Amplitude | FeynmanRules) -> str:
     For Feynman rules, the document holds one block per rule.
     """
     if isinstance(obj, FeynmanRules):
-        return _core.visualization.rules_latex(obj)
-    return _core.visualization.diagrams_latex(_native(obj))
+        return _viz.rules_latex(obj)
+    return _viz.diagrams_latex(_native(obj))
 
 
 def render_png(obj: Amplitude | FeynmanRules) -> bytes:
@@ -35,4 +36,4 @@ def render_png(obj: Amplitude | FeynmanRules) -> bytes:
     Requires ``latex`` and ``dvipng`` on the PATH. Raises ``MartyStateError``
     when one of them is missing or LaTeX fails.
     """
-    return _core.visualization.render_png(latex(obj))
+    return _viz.render_png(latex(obj))

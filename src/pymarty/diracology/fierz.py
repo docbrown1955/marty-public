@@ -1,20 +1,9 @@
 """Fierz rearrangements of two Dirac currents."""
 
-from typing import NamedTuple
-
 from pymarty._pymarty import diracology as _core
-from pymarty.diracology.chains import DiracExpr, FierzBasis
-
-
-class FierzResult(NamedTuple):
-    """Result of a Fierz rearrangement of two currents.
-
-    ``rhs`` is the rearranged product and ``lhs`` the product of the two
-    currents before rearrangement.
-    """
-
-    rhs: DiracExpr
-    lhs: DiracExpr
+from pymarty.diracology.dirac_expr import DiracExpr
+from pymarty.diracology.fierz_basis import FierzBasis
+from pymarty.diracology.fierz_result import FierzResult
 
 
 def single_fierz(

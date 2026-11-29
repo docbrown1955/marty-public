@@ -1,9 +1,11 @@
 """Global conventions of the Dirac algebra: dimension and epsilon ordering."""
 
 from pymarty._pymarty import diracology as _core
+from pymarty.diracology.epsilon_index_ordering import EpsilonIndexOrdering
+from pymarty.diracology.symbolic_dimension import SymbolicDimension
 
 
-def symbolic_dimension(*, keep: bool) -> _core.SymbolicDimension:
+def symbolic_dimension(*, keep: bool) -> SymbolicDimension:
     """Context manager setting the dimension convention for a block.
 
     ``keep=True`` keeps evanescent operators symbolic; ``keep=False`` evaluates
@@ -15,10 +17,10 @@ def symbolic_dimension(*, keep: bool) -> _core.SymbolicDimension:
     ...     g(0, 0) == 4
     True
     """
-    return _core.SymbolicDimension(keep)
+    return SymbolicDimension(keep)
 
 
-def epsilon_index_ordering(*, order: bool) -> _core.EpsilonIndexOrdering:
+def epsilon_index_ordering(*, order: bool) -> EpsilonIndexOrdering:
     """Context manager setting whether epsilon indices are ordered in products.
 
     The option is global, as in the C++ API (``sgl::option::orderEspilonIndices``).
@@ -30,7 +32,7 @@ def epsilon_index_ordering(*, order: bool) -> _core.EpsilonIndexOrdering:
     >>> with epsilon_index_ordering(order=False):
     ...     pass
     """
-    return _core.EpsilonIndexOrdering(order)
+    return EpsilonIndexOrdering(order)
 
 
 def set_symbolic_dimension(*, keep_symbolic: bool) -> None:

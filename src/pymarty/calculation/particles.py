@@ -2,43 +2,22 @@
 
 from __future__ import annotations
 
-import dataclasses
 from collections.abc import Sequence
 from typing import Any
 
-from pymarty._pymarty import modeling as _modeling
+from pymarty.calculation.field import Field
+from pymarty.calculation.insertion import Insertion
+from pymarty.calculation.particle_filter import ParticleFilter
 from pymarty.errors import MartyTypeError
+from pymarty.modeling.particle import Particle
 
 ParticleRef = Any
-
-
-@dataclasses.dataclass(frozen=True)
-class Field:
-    """A particle, optionally antiparticle or Weyl component, to be inserted.
-
-    Build it with ``anti``, ``left`` or ``right`` rather than directly.
-    """
-
-    particle: ParticleRef
-    antiparticle: bool = False
-    chirality: str = "dirac"
-
-
-@dataclasses.dataclass(frozen=True)
-class Insertion:
-    """External leg of an amplitude: a field, incoming or outgoing.
-
-    Build it with ``incoming`` or ``outgoing``.
-    """
-
-    field: Field
-    incoming: bool
 
 
 def _as_field(value: object) -> Field:
     if isinstance(value, Field):
         return value
-    if isinstance(value, (str, _modeling.Particle)):
+    if isinstance(value, (str, Particle)):
         return Field(value)
     raise MartyTypeError(
         "an insertion takes a particle name, a modeling.Particle or a Field, "
@@ -94,19 +73,6 @@ def right(particle: ParticleRef) -> Field:
     'right'
     """
     return Field(particle, chirality="right")
-
-
-@dataclasses.dataclass(frozen=True)
-class ParticleFilter:
-    """Filter on the particles of the diagrams or of the interactions.
-
-    ``kind`` is ``"force"`` (diagrams must contain the particles), ``"forbid"``
-    (diagrams must not contain them) or ``"disable"`` (interactions with them
-    are removed before the diagrams are built).
-    """
-
-    kind: str
-    particles: tuple[ParticleRef, ...]
 
 
 def force_particle(*particles: ParticleRef) -> ParticleFilter:

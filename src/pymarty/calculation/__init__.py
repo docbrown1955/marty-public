@@ -8,23 +8,21 @@ applies a Python predicate to the diagrams of an amplitude. ``set_options``
 sets the global MARTY flags for the duration of a ``with`` block.
 """
 
+from pymarty.calculation.amplitude import Amplitude
 from pymarty.calculation.amplitudes import (
-    Amplitude,
-    Diagram,
     compute_amplitude,
     compute_squared_amplitude,
     select_diagrams,
 )
-from pymarty.calculation.feynman_rules import (
-    FeynmanRules,
-    Order,
-    compute_feynman_rules,
-)
-from pymarty.calculation.options import FeynOptions, set_options
+from pymarty.calculation.diagram import Diagram
+from pymarty.calculation.feyn_options import FeynOptions
+from pymarty.calculation.feynman_rules import FeynmanRules
+from pymarty.calculation.field import Field
+from pymarty.calculation.insertion import Insertion
+from pymarty.calculation.options import set_options
+from pymarty.calculation.order import Order
+from pymarty.calculation.particle_filter import ParticleFilter
 from pymarty.calculation.particles import (
-    Field,
-    Insertion,
-    ParticleFilter,
     ParticleRef,
     anti,
     disable_particles,
@@ -35,14 +33,15 @@ from pymarty.calculation.particles import (
     outgoing,
     right,
 )
+from pymarty.calculation.rules import compute_feynman_rules
 from pymarty.calculation.width import compute_width
 from pymarty.calculation.wilson import (
-    WilsonSet,
     chromo_magnetic_coefficient,
     chromo_magnetic_operator,
     dimension6_coefficient,
     wilson_coefficients,
 )
+from pymarty.calculation.wilson_set import WilsonSet
 
 __all__ = [
     "Amplitude",

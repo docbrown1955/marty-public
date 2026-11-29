@@ -1,0 +1,16 @@
+from pymarty.symbolic.expr import Expr
+from pymarty.symbolic.index import Index
+from pymarty.symbolic.primary_type import PrimaryType
+from pymarty.symbolic.space import Space
+from pymarty.symbolic.tensor import Tensor
+
+class TensorField:
+    @property
+    def name(self) -> str: ...
+    @property
+    def point_space(self) -> Space: ...
+    @property
+    def index_spaces(self) -> list[Space]: ...
+    @property
+    def primary_type(self) -> PrimaryType: ...
+    def __call__(self, *args: Index | Tensor) -> Expr: ...

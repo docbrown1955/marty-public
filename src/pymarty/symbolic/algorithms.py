@@ -14,7 +14,8 @@ import operator
 from collections.abc import Callable, Iterable, Sequence
 from functools import reduce
 
-from pymarty._pymarty import Expr, ExprType
+from pymarty.symbolic.expr import Expr
+from pymarty.symbolic.expr_type import ExprType
 
 __all__ = [
     "all_of_leafs",

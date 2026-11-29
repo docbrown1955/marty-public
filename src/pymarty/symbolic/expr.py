@@ -1,27 +1,5 @@
-"""Expressions, their types and the functions that build them."""
+"""Expressions and the factories that build symbols and constants."""
 
-from pymarty._pymarty import (
-    ComplexProperty,
-    EvalMode,
-    Expr,
-    ExprType,
-    PrimaryType,
-    argument,
-    constant,
-    make_abbreviation,
-    modulus,
-    variable,
-)
+from pymarty._pymarty import Expr, constant, make_abbreviation, variable
 
-__all__ = [
-    "ComplexProperty",
-    "EvalMode",
-    "Expr",
-    "ExprType",
-    "PrimaryType",
-    "argument",
-    "constant",
-    "make_abbreviation",
-    "modulus",
-    "variable",
-]
+__all__ = ["Expr", "constant", "make_abbreviation", "variable"]

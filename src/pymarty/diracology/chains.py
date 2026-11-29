@@ -2,8 +2,6 @@
 
 from pymarty._pymarty import diracology as _core
 
-DiracExpr = _core.DiracExpr
-FierzBasis = _core.FierzBasis
 D = _core.D
 I = _core.I  # noqa: E741  (the imaginary unit, named as in the C++ API)
 g = _core.g

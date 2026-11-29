@@ -37,23 +37,16 @@ from pymarty.symbolic.algorithms import (
     visit_first_of_leaf,
     visit_first_of_node,
 )
+from pymarty.symbolic.complex_property import ComplexProperty
 from pymarty.symbolic.constants import I, e, infinity, pi
-from pymarty.symbolic.expr import (
-    ComplexProperty,
-    EvalMode,
-    Expr,
-    ExprType,
-    PrimaryType,
-    argument,
-    constant,
-    make_abbreviation,
-    modulus,
-    variable,
-)
+from pymarty.symbolic.eval_mode import EvalMode
+from pymarty.symbolic.expr import Expr, constant, make_abbreviation, variable
+from pymarty.symbolic.expr_type import ExprType
 from pymarty.symbolic.functions import (
     abs,
     acos,
     acosh,
+    argument,
     asin,
     asinh,
     atan,
@@ -62,33 +55,27 @@ from pymarty.symbolic.functions import (
     cosh,
     exp,
     log,
+    modulus,
     sin,
     sinh,
     sqrt,
     tan,
     tanh,
 )
-from pymarty.symbolic.indices import (
-    DEFAULT_INDEX_NAMES,
-    Euclid_R2,
-    Euclid_R3,
-    Euclid_R4,
-    Index,
-    IndexType,
-    Minkowski,
-    Space,
-)
+from pymarty.symbolic.index import DEFAULT_INDEX_NAMES, Index
+from pymarty.symbolic.index_type import IndexType
+from pymarty.symbolic.primary_type import PrimaryType
+from pymarty.symbolic.space import Euclid_R2, Euclid_R3, Euclid_R4, Minkowski, Space
+from pymarty.symbolic.tensor import Tensor
+from pymarty.symbolic.tensor_derivative import TensorDerivative, tensor_derivative
+from pymarty.symbolic.tensor_field import TensorField
 from pymarty.symbolic.tensors import (
-    Tensor,
-    TensorDerivative,
-    TensorField,
     delta,
     diagonal_tensor,
     epsilon,
     matrix_tensor,
     metric,
     tensor,
-    tensor_derivative,
     tensor_field,
     unitary_tensor,
 )

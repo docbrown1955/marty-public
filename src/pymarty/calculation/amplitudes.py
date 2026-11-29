@@ -1,79 +1,19 @@
-"""Amplitudes, their diagrams, and squared amplitudes."""
+"""Amplitudes of external legs and their squared amplitudes."""
 
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from pymarty._pymarty import Expr
-from pymarty._pymarty import calculation as _core
+from pymarty.calculation import _native
 from pymarty.calculation._checks import _check_finalized, _check_particle_names
-from pymarty.calculation.feynman_rules import Order
-from pymarty.calculation.options import FeynOptions
-from pymarty.calculation.particles import Insertion, _particles_of
-
-
-class Diagram:
-    """One Feynman diagram of an amplitude.
-
-    ``particles`` is the tuple of the particle names it contains and
-    ``expression`` its symbolic value.
-    """
-
-    def __init__(self, native: _core.Amplitude, index: int) -> None:
-        self._native = native
-        self._index = index
-
-    @property
-    def index(self) -> int:
-        """Position of the diagram in its amplitude."""
-        return self._index
-
-    @property
-    def particles(self) -> tuple[str, ...]:
-        """Names of the particles of the diagram, each listed once."""
-        return tuple(self._native.diagram_particles(self._index))
-
-    @property
-    def mediators(self) -> tuple[str, ...]:
-        """Names of the mediator particles of the diagram, each listed once."""
-        return tuple(self._native.diagram_mediators(self._index))
-
-    @property
-    def expression(self) -> Expr:
-        """Symbolic value of the diagram."""
-        return self._native.diagram_expression(self._index)
-
-
-class Amplitude:
-    """Amplitude of external legs: a sum of Feynman diagrams.
-
-    Returned by ``compute_amplitude``. Its diagrams are read with ``diagrams``.
-    """
-
-    def __init__(self, native: _core.Amplitude) -> None:
-        self._native = native
-
-    @property
-    def diagrams(self) -> tuple[Diagram, ...]:
-        """Diagrams of the amplitude, in order."""
-        return tuple(
-            Diagram(self._native, index)
-            for index in range(self._native.diagram_count())
-        )
-
-    def filter(self, predicate: Callable[[Diagram], bool]) -> Amplitude:
-        """Copy of the amplitude keeping only the diagrams where the predicate holds.
-
-        The amplitude itself is not changed. Use it to build subsets, then
-        pass them to ``compute_squared_amplitude``.
-        """
-        keep = [diagram.index for diagram in self.diagrams if predicate(diagram)]
-        return Amplitude(self._native.select(keep))
-
-    def display(self) -> str:
-        """Printed form of every diagram expression, one per line."""
-        return self._native.display()
+from pymarty.calculation.amplitude import Amplitude
+from pymarty.calculation.diagram import Diagram
+from pymarty.calculation.feyn_options import FeynOptions
+from pymarty.calculation.insertion import Insertion
+from pymarty.calculation.order import Order
+from pymarty.calculation.particles import _particles_of
+from pymarty.symbolic.expr import Expr
 
 
 def compute_amplitude(
@@ -109,7 +49,7 @@ def compute_amplitude(
         )
         for item in insertions
     ]
-    native = _core.compute_amplitude(
+    native = _native.compute_amplitude(
         model,
         order,
         legs,
@@ -137,8 +77,8 @@ def compute_squared_amplitude(
     """
     _check_finalized(model)
     if other is None:
-        return _core.compute_squared_amplitude(model, amplitude._native)
-    return _core.compute_squared_amplitude(model, amplitude._native, other._native)
+        return _native.compute_squared_amplitude(model, amplitude._native)
+    return _native.compute_squared_amplitude(model, amplitude._native, other._native)
 
 
 def select_diagrams(

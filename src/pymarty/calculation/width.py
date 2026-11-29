@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from pymarty._pymarty import Expr
-from pymarty._pymarty import calculation as _core
+from pymarty.calculation import _native
 from pymarty.calculation._checks import _check_finalized, _check_particle_names
-from pymarty.calculation.feynman_rules import Order
-from pymarty.calculation.options import FeynOptions
+from pymarty.calculation.feyn_options import FeynOptions
+from pymarty.calculation.order import Order
 from pymarty.calculation.particles import ParticleRef, _particles_of
+from pymarty.symbolic.expr import Expr
 
 
 def compute_width(
@@ -33,7 +33,7 @@ def compute_width(
         model,
         [particle] + [p for item in options.filters for p in item.particles],
     )
-    return _core.compute_width(
+    return _native.compute_width(
         model,
         order,
         particle,

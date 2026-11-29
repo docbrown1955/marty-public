@@ -70,7 +70,28 @@ The rule is that a package `__init__.py` only re-exports. Implementation and ext
   are moved. No `calculation` or `visualization` stubs exist.
 - Method renames (spec step 8): none. The API rework is F3b.
 
+## Per-class module split (stub removal)
+
+Decision (option A): the typed API lives in one `.py`/`.pyi` pair per class or group of related functions. The `.py`
+is the runtime alias over the extension (`_pymarty`), and the `.pyi` is what type checkers read. The C++ bindings are
+unchanged. This is the result of the user's rule that no module-specific object stays in `_pymarty.pyi`.
+
+- `_pymarty.pyi` is reduced to `__version__` and `_debug`. `_debug` is the one exception, kept as the test hook.
+- Namespaces (`modeling`, `calculation`, `simulation`, `diracology`, `group_theory`, `symbolic`) are split into per-class
+  files, for example `group_theory/group.py`, `symbolic/expr.py`, `modeling/model.py`, `calculation/amplitudes.py`.
+- Globals: `errors.py|.pyi` and `_globals.py|.pyi` (`Config`, `resolve`).
+- `calculation/_native.py|.pyi` wraps the raw extension calls with typed signatures.
+- Stale build copies (`objects.py`, `gauge.py`, `symbolic/indices.py`, ...) are not removed by the build. Only a
+  `cmake .` reconfigure refreshes `build/python/pymarty` (`src/pymarty/CMakeLists.txt` uses `configure_file`).
+
+Checks:
+
+- `mypy --strict pymarty` (run from `src/`): no issues in 71 source files.
+- `ruff check` and `ruff format --check` over `src/pymarty`, `tests/python`, `builtin_models/python`: pass.
+- `ctest -L python -LE system`: 41 of 41 pass. `ctest -L system -R pymarty.pytest`: 13 of 13 pass.
+
 ## Not verified
 
-- `mypy --strict` baseline: the error count with the build tree on the path was 74 errors in 19 files, and it was
-  not compared against an earlier baseline. The remaining errors are outside the moved modules.
+- `mypy --strict --explicit-package-bases src/pymarty tests/python` still reports about 108 errors in 28 test files
+  (untyped test helpers and `models.*` imports that only exist in the build copy). Those are test-tree issues, not the
+  package. Fixing them is a follow-up.

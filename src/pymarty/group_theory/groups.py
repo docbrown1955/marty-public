@@ -1,6 +1,6 @@
 """Constructors of the simple gauge groups."""
 
-from pymarty.group_theory.objects import Group
+from pymarty.group_theory.group import Group
 
 
 def SU(n: int) -> Group:

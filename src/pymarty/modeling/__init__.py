@@ -26,7 +26,9 @@ from pymarty.modeling.dirac import (
     dirac_P_R,
     dirac_sigma,
 )
-from pymarty.modeling.gauge import FlavorGroup, GaugeChoice, GaugeGroup
+from pymarty.modeling.flavor_group import FlavorGroup
+from pymarty.modeling.gauge_choice import GaugeChoice
+from pymarty.modeling.gauge_group import GaugeGroup
 from pymarty.modeling.indices import renamed_indices
 from pymarty.modeling.model import Model
 from pymarty.modeling.particle import Particle

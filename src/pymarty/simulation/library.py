@@ -14,9 +14,9 @@ from pathlib import Path
 from types import ModuleType
 
 from pymarty import _globals
-from pymarty._pymarty import Expr
-from pymarty._pymarty import simulation as _simulation
 from pymarty.errors import MartyStateError
+from pymarty.simulation.generator import Generator
+from pymarty.symbolic.expr import Expr
 
 __all__ = ["Library", "generate"]
 
@@ -28,7 +28,7 @@ class Library:
     :meth:`load` to import the ctypes binding.
     """
 
-    def __init__(self, name: str, generator: _simulation.Generator) -> None:
+    def __init__(self, name: str, generator: Generator) -> None:
         self._name = name
         self._generator = generator
         self._built = False
@@ -101,7 +101,7 @@ def generate(
             precision. Raises ``NotImplementedError`` when MARTY was built
             without it (see ``Config.quad_available``).
     """
-    generator = _simulation.Generator(name, str(Path(path)))
+    generator = Generator(name, str(Path(path)))
     resolved = _globals.resolve(include_path=include_path)
     generator.add_include_path(resolved.include_path)
     for library_dir in filter(None, resolved.library_path.split(os.pathsep)):
