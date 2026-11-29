@@ -13,7 +13,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from types import ModuleType
 
-from pymarty import config
+from pymarty import _globals
 from pymarty._pymarty import Expr
 from pymarty._pymarty import simulation as _simulation
 from pymarty.errors import MartyStateError
@@ -50,8 +50,8 @@ class Library:
         return self.directory / "build" / "lib" / f"lib{self._name}.so"
 
     def build(self, n_jobs: int = 1) -> None:
-        """Compile the library with the ``make`` found by :mod:`pymarty.config`."""
-        make = config.resolve().make
+        """Compile the library with the ``make`` found by :mod:`pymarty._globals`."""
+        make = _globals.resolve().make
         self._generator.build(n_jobs, make)
         self._built = True
         self._module = None
@@ -96,13 +96,13 @@ def generate(
         functions: Function name to expression, built with ``pymarty.symbolic``.
         path: Directory that receives the library directory.
         include_path: MARTY include directory. Defaults to the value resolved
-            by :func:`pymarty.config.resolve`.
+            by :func:`pymarty._globals.resolve`.
         quadruple_precision: Compute inside the C library in quadruple
             precision. Raises ``NotImplementedError`` when MARTY was built
             without it (see ``Config.quad_available``).
     """
     generator = _simulation.Generator(name, str(Path(path)))
-    resolved = config.resolve(include_path=include_path)
+    resolved = _globals.resolve(include_path=include_path)
     generator.add_include_path(resolved.include_path)
     for library_dir in filter(None, resolved.library_path.split(os.pathsep)):
         generator.add_library_path(library_dir)

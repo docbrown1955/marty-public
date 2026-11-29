@@ -24,7 +24,7 @@ from pymarty.symbolic import (
     tensor,
     tensor_field,
 )
-from pymarty.symbolic_algorithms import (
+from pymarty.symbolic.algorithms import (
     distribute_if,
     find_if_node,
 )

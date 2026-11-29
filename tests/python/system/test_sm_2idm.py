@@ -15,7 +15,7 @@ import os
 import pytest
 from pymarty.modeling.models.sm_2idm import SM2IDM
 
-from pymarty import config
+from pymarty import _globals
 from pymarty._pymarty import simulation as _simulation
 from pymarty.calculation import (
     Order,
@@ -70,8 +70,8 @@ def test_mu_to_e_z_squared_generate_build_and_load(
         ),
     )
     generator = _simulation.Generator("sm_2idm", str(tmp_path_factory.mktemp("sm2IDM")))
-    generator.add_include_path(config.resolve().include_path)
-    for library_dir in filter(None, config.resolve().library_path.split(os.pathsep)):
+    generator.add_include_path(_globals.resolve().include_path)
+    for library_dir in filter(None, _globals.resolve().library_path.split(os.pathsep)):
         generator.add_library_path(library_dir)
     generator.add_function("squared_mu_e_z", squared)
     generator.add_function("squared_hh_e_e", tree)

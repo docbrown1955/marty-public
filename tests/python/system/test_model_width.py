@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 from pymarty.modeling.models.sm import SM
 
-from pymarty import config
+from pymarty import _globals
 from pymarty._pymarty import simulation as _simulation
 from pymarty.calculation import Order
 from pymarty.simulation import Library
@@ -83,7 +83,7 @@ def _sm_inputs() -> dict[str, float | complex]:
 
 @pytest.fixture(scope="module")
 def width_library(tmp_path_factory) -> Library:
-    resolved = config.resolve()
+    resolved = _globals.resolve()
     if not resolved.library_path:
         pytest.skip("no LoopTools library path configured")
     model = SM()

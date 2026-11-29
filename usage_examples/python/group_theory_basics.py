@@ -4,7 +4,7 @@ Phase 3 exit artifact. For each constructible group family it prints the
 dimension of the fundamental and adjoint irreps, and checks them against the
 known values. It then shows the SU(5) and E6 products that the group theory
 tests use as references. The full SU(3) walk-through (products, Casimir and
-Dynkin index in MARTY's normalisation) is in ``usage/group_theory.py``.
+Dynkin index in MARTY's normalisation) is in ``group_theory.py``.
 
 Run it with ``python group_theory_basics.py``.
 """

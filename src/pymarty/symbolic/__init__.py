@@ -76,7 +76,7 @@ from pymarty._pymarty import (
     unitary_tensor,
     variable,
 )
-from pymarty.symbolic_algorithms import (
+from pymarty.symbolic.algorithms import (
     all_of_leafs,
     all_of_nodes,
     any_of_leafs,

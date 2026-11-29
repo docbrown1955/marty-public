@@ -10,7 +10,7 @@ import pytest
 from pymarty.modeling.models.sm import SM
 from pymarty.modeling.models.zmumu import Zmumu
 
-from pymarty import config, simulation
+from pymarty import _globals, simulation
 from pymarty._pymarty import simulation as _simulation
 from pymarty.calculation import (
     Order,
@@ -85,8 +85,8 @@ def _load_binding(generator, name: str):
 
 def _sm_generator(tmp_path, name: str):
     generator = _simulation.Generator(name, str(tmp_path))
-    generator.add_include_path(config.resolve().include_path)
-    for library_dir in filter(None, config.resolve().library_path.split(os.pathsep)):
+    generator.add_include_path(_globals.resolve().include_path)
+    for library_dir in filter(None, _globals.resolve().library_path.split(os.pathsep)):
         generator.add_library_path(library_dir)
     return generator
 
@@ -115,7 +115,7 @@ def test_spectrum_can_be_added_only_once(tmp_path) -> None:
 @pytest.mark.needs_compiler
 @pytest.mark.slow
 def test_model_widths_build_and_evaluate(tmp_path) -> None:
-    library_path = config.resolve().library_path
+    library_path = _globals.resolve().library_path
     if not library_path:
         pytest.skip("no LoopTools library path configured")
 
@@ -126,7 +126,7 @@ def test_model_widths_build_and_evaluate(tmp_path) -> None:
     generator.compute_model_widths(model, Order.TREE)
     generator.add_spectrum(model)
     generator.print_sources()
-    generator.build(2, config.resolve().make)
+    generator.build(2, _globals.resolve().make)
 
     binding = _load_binding(generator, "sm_widths")
     parameters = inspect.signature(binding.Gamma_Z).parameters
@@ -139,7 +139,7 @@ def test_model_widths_build_and_evaluate(tmp_path) -> None:
 @pytest.mark.slow
 @pytest.mark.quad
 @pytest.mark.skipif(
-    not config.Config.quad_available,
+    not _globals.Config.quad_available,
     reason="MARTY was built without quadruple precision",
 )
 def test_quadruple_option_is_written_to_makefile(tmp_path) -> None:
@@ -160,6 +160,6 @@ def test_quadruple_option_is_written_to_makefile(tmp_path) -> None:
     quad_dir = Path(quad_gen.library_directory)
     assert "QUAD ?= 1" in (quad_dir / "Makefile").read_text()
 
-    quad_gen.build(2, config.resolve().make)
+    quad_gen.build(2, _globals.resolve().make)
     binding = _load_binding(quad_gen, "toy_quad")
     assert binding.f(x=2.0, y=3.0) == pytest.approx(10.0)

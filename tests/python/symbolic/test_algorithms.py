@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 from pymarty.symbolic import Expr, ExprType, sin, variable
-from pymarty.symbolic_algorithms import (
+from pymarty.symbolic.algorithms import (
     all_of_leafs,
     all_of_nodes,
     any_of_leafs,

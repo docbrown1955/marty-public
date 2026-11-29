@@ -50,7 +50,7 @@ markers = [
     "unit: binding fidelity tests (L2)",
     "parity(id): counterpart of the C++ API test <Module>Api.<Behaviour>",
     "example: Python port of an examples/*.cpp program",
-    "usage_example: human-readable usage example of a module (usage_examples/python/usage)",
+    "usage_example: human-readable usage example of a module (usage_examples/python)",
     "slow: slow test, run nightly",
     "loops: needs LoopTools",
     "needs_compiler: needs a C++ compiler at run time",

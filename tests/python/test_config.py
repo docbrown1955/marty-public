@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 import pymarty
-from pymarty import config, errors
+from pymarty import _globals, errors
 
 
 def make_package_data(root: Path) -> Path:
@@ -54,9 +54,9 @@ def test_marty_cxx_beats_cxx_beats_path_search(
     monkeypatch.setenv("PATH", str(tmp_path / "bin"))
     monkeypatch.setenv("CXX", "other-g++")
     monkeypatch.setenv("MARTY_CXX", "marty-g++")
-    assert config.resolve().cxx == str(marty)
+    assert _globals.resolve().cxx == str(marty)
     monkeypatch.delenv("MARTY_CXX")
-    assert config.resolve().cxx == str(other)
+    assert _globals.resolve().cxx == str(other)
 
 
 @pytest.mark.unit
@@ -68,10 +68,10 @@ def test_missing_compiler_raises_build_error(
     monkeypatch.delenv("MARTY_CXX", raising=False)
     monkeypatch.delenv("CXX", raising=False)
     with pytest.raises(errors.MartyBuildError):
-        _ = config.resolve().cxx
+        _ = _globals.resolve().cxx
     monkeypatch.setenv("MARTY_CXX", "no-such-compiler")
     with pytest.raises(errors.MartyBuildError, match="no-such-compiler"):
-        _ = config.resolve().cxx
+        _ = _globals.resolve().cxx
 
 
 @pytest.mark.unit
@@ -85,8 +85,8 @@ def test_hostile_names_are_data(
     monkeypatch.setenv("PATH", str(tmp_path / "bin"))
     monkeypatch.delenv("CXX", raising=False)
     monkeypatch.setenv("MARTY_CXX", hostile)
-    assert config.resolve().cxx == str(program)
+    assert _globals.resolve().cxx == str(program)
     monkeypatch.setenv("MARTY_CXX", "x; touch PWNED")
     with pytest.raises(errors.MartyBuildError):
-        _ = config.resolve().cxx
+        _ = _globals.resolve().cxx
     assert not (tmp_path / "PWNED").exists()

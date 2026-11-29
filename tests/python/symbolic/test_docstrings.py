@@ -8,13 +8,13 @@ from typing import Any
 
 import pytest
 
-from pymarty import config, errors, symbolic
+from pymarty import _globals, errors, symbolic
 
 
 def _documented_objects() -> Iterator[tuple[str, Any]]:
     """Yield (name, object) pairs whose docstring contains a doctest example."""
     seen: set[int] = set()
-    for module in (symbolic, errors, config):
+    for module in (symbolic, errors, _globals):
         yield module.__name__, module
         for name, obj in vars(module).items():
             if name.startswith("_") or id(obj) in seen:
@@ -54,7 +54,7 @@ def test_documented_examples_exist() -> None:
 def test_docstring_examples_pass(name: str, obj: Any) -> None:
     globs: dict[str, Any] = {"symbolic": symbolic}
     globs.update({n: getattr(symbolic, n) for n in symbolic.__all__})
-    globs.update({"errors": errors, "config": config})
+    globs.update({"errors": errors, "config": _globals})
     parser = doctest.DocTestParser()
     test = parser.get_doctest(obj.__doc__ or "", globs, name, None, 0)
     runner = doctest.DocTestRunner(verbose=False)

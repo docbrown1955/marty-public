@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 from pymarty.modeling.models.simple_spectrum import SimpleSpectrum
 
-from pymarty import config, simulation
+from pymarty import _globals, simulation
 from pymarty._pymarty import simulation as _simulation
 from pymarty.testing import compare
 
@@ -32,8 +32,8 @@ PARAMS = {
 def spectrum_binding(tmp_path_factory):
     path = tmp_path_factory.mktemp("simplespectrum")
     generator = _simulation.Generator("simpleSpectrum", str(path))
-    generator.add_include_path(config.resolve().include_path)
-    for library_dir in filter(None, config.resolve().library_path.split(os.pathsep)):
+    generator.add_include_path(_globals.resolve().include_path)
+    for library_dir in filter(None, _globals.resolve().library_path.split(os.pathsep)):
         generator.add_library_path(library_dir)
     generator.add_spectrum(SimpleSpectrum())
     # The generator writes the binding and library files in lower case.

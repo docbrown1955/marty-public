@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 from pymarty.modeling.models.sm import SM
 
-from pymarty import config
+from pymarty import _globals
 from pymarty._pymarty import simulation as _simulation
 from pymarty.calculation import (
     Order,
@@ -80,8 +80,8 @@ def ewgauge_library(model: SM, tmp_path_factory):
     generator = _simulation.Generator(
         "ewgauge", str(tmp_path_factory.mktemp("ewgauge"))
     )
-    generator.add_include_path(config.resolve().include_path)
-    for library_dir in filter(None, config.resolve().library_path.split(os.pathsep)):
+    generator.add_include_path(_globals.resolve().include_path)
+    for library_dir in filter(None, _globals.resolve().library_path.split(os.pathsep)):
         generator.add_library_path(library_dir)
     try:
         generator.set_quadruple_precision(True)

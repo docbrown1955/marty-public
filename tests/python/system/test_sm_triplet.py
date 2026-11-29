@@ -16,7 +16,7 @@ import os
 import pytest
 from pymarty.modeling.models.sm_triplet import SMTriplet
 
-from pymarty import config
+from pymarty import _globals
 from pymarty._pymarty import simulation as _simulation
 from pymarty.calculation import (
     Insertion,
@@ -90,8 +90,8 @@ def test_squared_amplitudes_generate_build_and_load(
     generator = _simulation.Generator(
         "sm_triplet", str(tmp_path_factory.mktemp("smTriplet"))
     )
-    generator.add_include_path(config.resolve().include_path)
-    for library_dir in filter(None, config.resolve().library_path.split(os.pathsep)):
+    generator.add_include_path(_globals.resolve().include_path)
+    for library_dir in filter(None, _globals.resolve().library_path.split(os.pathsep)):
         generator.add_library_path(library_dir)
     for name, expr in {**squared, "squared_tree_N1": tree}.items():
         generator.add_function(name, expr)

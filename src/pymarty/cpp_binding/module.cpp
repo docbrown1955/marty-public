@@ -334,7 +334,7 @@ PYBIND11_MODULE(_pymarty, m)
 An empty argument is discovered at run time. The order is: the argument, then
 the environment (MARTY_INCLUDE_PATH, MARTY_LIBRARY_PATH, MARTY_CXX then CXX,
 MARTY_GRAFED), then the package data, then the system locations. Programs
-are looked up in PATH. Use pymarty.config.resolve() to build one from the
+are looked up in PATH. Use pymarty._globals.resolve() to build one from the
 current environment.)doc")
         .def(
             py::init([](std::string const &includePath,

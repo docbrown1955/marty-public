@@ -18,7 +18,8 @@ The package is built from source; see the README for the build steps.
 import importlib
 from types import ModuleType
 
-from pymarty import config, diracology, errors, group_theory
+from pymarty import _globals as config
+from pymarty import diracology, errors, group_theory
 from pymarty._pymarty import __version__
 
 _LAZY_SUBMODULES = ("modeling", "calculation", "simulation", "visualization")

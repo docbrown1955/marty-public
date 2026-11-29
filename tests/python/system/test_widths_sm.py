@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 from pymarty.modeling.models.sm import SM
 
-from pymarty import config
+from pymarty import _globals
 from pymarty._pymarty import simulation as _simulation
 from pymarty.calculation import (
     FeynOptions,
@@ -153,8 +153,8 @@ def widths_library(tmp_path_factory) -> Library:
     generator = _simulation.Generator(
         "widthssm", str(tmp_path_factory.mktemp("widthsSM"))
     )
-    generator.add_include_path(config.resolve().include_path)
-    for library_dir in filter(None, config.resolve().library_path.split(os.pathsep)):
+    generator.add_include_path(_globals.resolve().include_path)
+    for library_dir in filter(None, _globals.resolve().library_path.split(os.pathsep)):
         generator.add_library_path(library_dir)
     for function_name, expr in functions.items():
         generator.add_function(function_name, expr)

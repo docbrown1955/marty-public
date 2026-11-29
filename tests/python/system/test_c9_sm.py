@@ -16,7 +16,7 @@ import pytest
 from pymarty.modeling.models._symbols import constant
 from pymarty.modeling.models.sm import SM, ckm_matrix
 
-from pymarty import config, simulation, symbolic
+from pymarty import _globals, simulation, symbolic
 from pymarty.calculation import (
     Amplitude,
     FeynOptions,
@@ -146,7 +146,7 @@ def c9_library(tmp_path_factory: pytest.TempPathFactory) -> Any:
 @pytest.mark.needs_compiler
 @pytest.mark.slow
 @pytest.mark.skipif(
-    not config.Config.quad_available,
+    not _globals.Config.quad_available,
     reason="MARTY was built without quadruple precision",
 )
 def test_c9_sm_m_t_scan_matches_reference(

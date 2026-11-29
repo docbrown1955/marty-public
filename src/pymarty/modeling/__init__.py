@@ -15,7 +15,7 @@ the mass and the gauge fixing of a particle.
 The Dirac tensors ``dirac_gamma``, ``dirac_gamma5``, ``dirac_sigma``,
 ``dirac_P_L``, ``dirac_P_R`` and ``dirac_C`` take Lorentz and Dirac indices
 explicitly. They are named apart from ``pymarty.diracology`` chain builders.
-See ``usage_examples/python/usage/modeling.py`` for a complete model.
+See ``usage_examples/python/modeling.py`` for a complete model.
 """
 
 from pymarty._pymarty import modeling as _core
