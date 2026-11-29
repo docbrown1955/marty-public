@@ -395,8 +395,9 @@ std::string LatexAmplitudeDiagrams(mty::Amplitude const &amplitude)
     auto expressions = amplitude.obtainExpressions();
     for (size_t i = 0; i != graphs.size(); ++i) {
         out << "Diagram $" << i + 1 << "$\n\\begin{center}\n"
-            << "$\\vcenter{\\hbox{" << Drawer::buildLatex(graphs[i])
-            << "}}\\quad= " << LatexExpression(expressions[i]) << "$\n"
+            << "\\adjustbox{max width=\\textwidth}{$\\vcenter{\\hbox{"
+            << Drawer::buildLatex(graphs[i])
+            << "}}\\quad= " << LatexExpression(expressions[i]) << "$}\n"
             << "\\end{center}\n";
     }
     return out.str();

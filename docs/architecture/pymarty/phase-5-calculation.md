@@ -187,7 +187,7 @@ Deviations and open points, decided during implementation:
 
 - JSON export and `save` exist for `Amplitude` only. `FeynmanRules` supports LaTeX and PNG export.
 - `show` raises `MartyStateError` when GRAFED is missing; there is no PNG fallback.
-- LaTeX and PNG rendering run `latex` and `dvipng` in a private temporary directory. The core
+- LaTeX and PNG rendering run `pdflatex` (with the `adjustbox` and `tikz-feynman` packages) and `gs` in a private temporary directory; the DVI route (`latex` + `dvipng`) cannot draw TikZ lines. The core
   `exportPDF`/`exportPNG` still use `system()` with fixed `/tmp` paths and are not changed here.
   The tikz-feynman render path is not verified in the current environment (`tikz-feynman.sty` absent).
 - `compute_squared_amplitude(model, amplitude, other=None)` replaces the C++ overloads.

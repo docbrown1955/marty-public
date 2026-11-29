@@ -36,7 +36,7 @@ def render_png(
 ) -> bytes:
     """PNG bytes of the LaTeX document of ``obj``, e.g. for ``IPython.display.Image``.
 
-    Requires ``latex`` and ``dvipng`` on the PATH. Raises ``MartyStateError``
+    Requires ``pdflatex`` and ``gs`` on the PATH. Raises ``MartyStateError``
     when one of them is missing or LaTeX fails.
     """
     return _viz.render_png(latex(obj, per_diagram=per_diagram))

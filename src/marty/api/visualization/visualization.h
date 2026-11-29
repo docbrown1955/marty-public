@@ -57,7 +57,7 @@ std::string rulesLatex(modeling::FeynmanRules const &rules);
 /**
  * @brief Renders a standalone LaTeX document to PNG bytes.
  *
- * Runs `latex` and `dvipng` in a private temporary directory that is removed
+ * Runs `pdflatex` and `gs` in a private temporary directory that is removed
  * afterwards. StateError when one of them is missing or LaTeX fails; the
  * message then carries the end of the LaTeX log.
  */

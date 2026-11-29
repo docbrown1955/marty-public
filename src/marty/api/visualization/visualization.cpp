@@ -165,6 +165,7 @@ static std::string standaloneDocument(std::string const &blocks)
 {
     return "\\documentclass[preview,border=5pt]{standalone}\n"
            "\\usepackage{amsmath}\n"
+           "\\usepackage{adjustbox}\n"
            "\\usepackage{tikz-feynman}\n"
            "\\begin{document}\n"
            + blocks + "\\end{document}\n";
@@ -194,10 +195,12 @@ std::string rulesLatex(modeling::FeynmanRules const &rules)
 
 std::string renderPng(std::string const &latexDocument)
 {
-    std::string latex  = findInPath("latex");
-    std::string dvipng = findInPath("dvipng");
-    if (latex.empty() || dvipng.empty())
-        throw StateError("Rendering diagrams needs 'latex' and 'dvipng' on "
+    // The DVI route cannot draw TikZ lines (dvipng ignores their PostScript
+    // specials), so the document is compiled to PDF and rasterized by gs.
+    std::string pdflatex = findInPath("pdflatex");
+    std::string gs       = findInPath("gs");
+    if (pdflatex.empty() || gs.empty())
+        throw StateError("Rendering diagrams needs 'pdflatex' and 'gs' on "
                          "the PATH, with "
                          "the LaTeX packages 'standalone' and "
                          "'tikz-feynman'.");
@@ -224,7 +227,7 @@ std::string renderPng(std::string const &latexDocument)
         std::ofstream out(tex);
         out << latexDocument;
     }
-    pid_t pid    = spawn({latex,
+    pid_t pid    = spawn({pdflatex,
                           "-interaction=nonstopmode",
                           "-halt-on-error",
                           "-output-directory=" + work,
@@ -236,20 +239,21 @@ std::string renderPng(std::string const &latexDocument)
                          + tail(work + "/latex.log", 2000));
 
     std::string png = work + "/diagrams.png";
-    pid             = spawn({dvipng,
-                             "-T",
-                             "tight",
-                             "-D",
-                             "200",
-                             "-bg",
-                             "Transparent",
-                             "-o",
-                             png,
-                             work + "/diagrams.dvi"},
-                work + "/dvipng.log");
+    pid             = spawn({gs,
+                             "-q",
+                             "-dSAFER",
+                             "-dBATCH",
+                             "-dNOPAUSE",
+                             "-sDEVICE=pngalpha",
+                             "-r200",
+                             "-dTextAlphaBits=4",
+                             "-dGraphicsAlphaBits=4",
+                             "-sOutputFile=" + png,
+                             work + "/diagrams.pdf"},
+                work + "/gs.log");
     if (waitProcess(pid) != 0)
-        throw StateError("dvipng failed to convert the diagrams:\n"
-                         + tail(work + "/dvipng.log", 2000));
+        throw StateError("gs failed to convert the diagrams:\n"
+                         + tail(work + "/gs.log", 2000));
     return readFile(png);
 }
 

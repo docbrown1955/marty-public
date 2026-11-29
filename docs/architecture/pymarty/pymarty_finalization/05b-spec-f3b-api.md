@@ -24,7 +24,7 @@ To be recorded in [02-questions.md](./02-questions.md) before G1 of F3b:
   public error type in `src/pymarty/errors.py` against one convention. The aliases kept by F3a are removed here
   or kept with a deprecation warning, per F5.
 - **Visualisation (answer Q6d):** the API states which functions need GRAFED, Qt 5 or LaTeX tools, and which
-  work without them. `visualization.latex()` needs no tool; `render_png` needs latex and dvipng; `show` and
+  work without them. `visualization.latex()` needs no tool; `render_png` needs pdflatex and gs; `show` and
   `grafed` need `grafed-gui`. The message and docstring of each case match this list.
 
 ## 2. Steps
