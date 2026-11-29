@@ -20,11 +20,12 @@ moved after the API polish, as requested. Each step is a separate PR and ends wi
 | Step | Work | Depends on | Gate |
 |------|------|-----------|------|
 | F1 | Restructure the layout (move only, no behaviour change): `src/pymarty`, `tests/python`, `usage_examples/`, `builtin_models/`, `dep/` to `third-party/` | none | all suites green after the move, same test counts |
-| F2 | Usage examples: fewer, richer examples; all examples as notebooks (Q5), every example run in CI, C++ and Python | F1 | human review of the examples |
-| F3 | API polish: remove namespace classes from the stubs, consistent structure, typing (`mypy --strict` clean), naming, error and output conventions, C++/Python duplication audit | F1, F2 | human review of the API surface |
-| F4 | Documentation: user guide (install, getting started, module pages from docstrings with executed examples) and a developer page listing remaining gaps | F3 | human review |
+| F3a | Layout moves and renames (move only, no behaviour change): per-module packages under `src/pymarty`, `usage_examples/python/usage/` duplicate removed, renames required by the layout | F1 | all suites green, same test counts, move commit reviewed |
+| F2 | Usage examples: fewer, richer examples; all examples as notebooks (Q5), every example run in CI, C++ and Python | F3a | human review of the examples |
+| F3b | API rework: remove namespace classes from the stubs, typing (`mypy --strict` clean), naming, error and output conventions, C++/Python duplication audit | F3a, F2 | human review of the API surface |
+| F4 | Documentation: user guide (install, getting started, module pages from docstrings with executed examples) and a developer page listing remaining gaps | F3b | human review |
 | F5 | Delivery: wheel matrix, `doctor`, versioning and deprecation policy, licences and notices, wheel test CI, release rehearsal, local development path | F1, F4 | release rehearsal log |
-| F6 | Gap filling: phase 7 remaining items, deferred ports (FItests, MSSM family, Bgenesis, freeQuarkAmplitudes, gm2SM, BsMixing, wilsons_GTHDM), inline diagrams, concurrency | F3 (API stable) | per-item acceptance from the phase documents |
+| F6 | Gap filling: phase 7 remaining items, deferred ports (FItests, MSSM family, Bgenesis, freeQuarkAmplitudes, gm2SM, BsMixing, wilsons_GTHDM), inline diagrams, concurrency | F3b (API stable) | per-item acceptance from the phase documents |
 
 Why F6 is last: gap filling adds public API (Wilson operators, LHA, MSSM, spectra). Doing it after F3
 means the new functions follow the polished conventions instead of being retrofitted.
@@ -41,8 +42,9 @@ cooperative cancellation, inline diagrams). They are done only if the answers in
 - [02-questions.md](./02-questions.md): decisions needed from the user before F1 to F5 are specified.
 - Specs, one per step, following [../process/README.md](../process/README.md):
   - [03-spec.md](./03-spec.md): F1, READY, awaiting G1 approval.
-  - [04-spec-f2-examples.md](./04-spec-f2-examples.md), [05-spec-f3-api.md](./05-spec-f3-api.md),
-    [06-spec-f4-docs.md](./06-spec-f4-docs.md), [07-spec-f5-delivery.md](./07-spec-f5-delivery.md),
+  - [05a-spec-f3a-moves.md](./05a-spec-f3a-moves.md): F3a, DRAFT, awaiting G1 approval.
+  - [05b-spec-f3b-api.md](./05b-spec-f3b-api.md): F3b, DRAFT, runs after F2.
+  - [04-spec-f2-examples.md](./04-spec-f2-examples.md), [06-spec-f4-docs.md](./06-spec-f4-docs.md), [07-spec-f5-delivery.md](./07-spec-f5-delivery.md),
     [08-spec-f6-gaps.md](./08-spec-f6-gaps.md): DRAFT. Not frozen. Each is revised after the previous gate.
 
 ## Progress log

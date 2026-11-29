@@ -1,7 +1,7 @@
 Status: DRAFT (not frozen; revised after the F3 gate)
 Updated: 2026-11-28
 Author: main agent (orchestrator)
-Depends on: F3 (API stable). F4 and F5 are not required, but the release is cut after F5.
+Depends on: F3b (API stable). F4 and F5 are not required, but the release is cut after F5.
 
 # F6 spec: gap filling
 

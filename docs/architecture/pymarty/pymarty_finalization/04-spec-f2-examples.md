@@ -1,7 +1,7 @@
 Status: DRAFT (not frozen; revised after the F1 gate)
 Updated: 2026-11-28
 Author: main agent (orchestrator)
-Depends on: F1 (paths in `usage_examples/`)
+Depends on: F1, F3a (final paths and names in `usage_examples/`). Runs before F3b.
 
 # F2 spec: usage examples
 
