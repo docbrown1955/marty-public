@@ -135,3 +135,6 @@ Checks:
 - `ruff check` and `ruff format --check` pass on `src/pymarty tests/python`.
 - `mypy --strict` reports no errors in the files changed here. The 80 errors elsewhere are outside this change.
 - `clang-format` reports the touched C++ files as unformatted, but their HEAD versions are also unformatted. Left as is.
+- Full C++ build (`cmake --build . -- -k`, GCC 11): `tests/cpp/api/src/test_visualization_api.cpp` still called the
+  removed `diagramsLatex`, so the build failed. It now calls `amplitudeLatex`, and the per-diagram case is covered.
+  The earlier "checked" status for this commit did not include this build.
