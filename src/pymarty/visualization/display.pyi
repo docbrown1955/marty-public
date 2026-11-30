@@ -8,4 +8,6 @@ def display(
     *,
     latex: bool | None = None,
     per_diagram: bool = False,
+    expand: bool = True,
+    relabel: bool = True,
 ) -> None: ...

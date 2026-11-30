@@ -259,7 +259,9 @@ string Sum::printLaTeX(int mode) const
             res += term->printLaTeX(1);
             continue;
         }
-        if (term->getNumericalFactor()->evaluateScalar() < 0)
+        auto factor = term->getNumericalFactor();
+        if (factor->getType() != Type::Complex
+            and factor->evaluateScalar() < 0)
             res += " - " + (-term)->printLaTeX(1);
         else
             res += " + " + term->printLaTeX(1);
@@ -1587,6 +1589,10 @@ string Prod::printLaTeX(int mode) const
             continue;
         }
         auto const &a = argument[p];
+        if (a->getType() == Type::Complex) {
+            numerators.push_back(LatexItem{a, "", LatexKind::Other});
+            continue;
+        }
         if (IsNumerical(a)) {
             if (a->getType() == Type::IntFraction) {
                 long long num = a->getNum();

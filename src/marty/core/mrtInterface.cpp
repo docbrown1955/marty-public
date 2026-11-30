@@ -282,7 +282,15 @@ std::string EscapeLatexText(std::string const &text)
     return out;
 }
 
+// LaTeX of one term, with its abbreviations expanded and its indices relabelled.
+std::string LatexTerm(csl::Expr const &term)
+{
+    return LatexExpression(csl::RelabelIndices(
+        csl::Evaluated(term, csl::eval::abbreviation)));
+}
+
 // Aligned equation "lhs = term_1 + term_2 + ...", one term per line.
+// Each term is printed with its indices relabelled on its own.
 std::string LatexAlignedSum(std::string const            &lhs,
                             std::vector<csl::Expr> const &terms)
 {
@@ -291,12 +299,19 @@ std::string LatexAlignedSum(std::string const            &lhs,
     if (terms.empty())
         out << lhs << " &= 0\n";
     for (size_t i = 0; i != terms.size(); ++i) {
-        out << (i == 0 ? lhs + " &= " : std::string("&+ "))
-            << LatexExpression(terms[i]) << (i + 1 == terms.size() ? "\n" : " \\\\\n");
+        auto const &term = terms[i];
+        if (i == 0)
+            out << lhs << " &= " << LatexTerm(term);
+        else if (term->getNumericalFactor()->evaluateScalar() < 0)
+            out << "&- " << LatexTerm(-term);
+        else
+            out << "&+ " << LatexTerm(term);
+        out << (i + 1 == terms.size() ? "\n" : " \\\\\n");
     }
     out << "\\end{align*}\n";
     return out.str();
 }
+
 
 } // namespace
 
@@ -316,8 +331,12 @@ std::string LatexFeynmanRule(FeynmanRule const &rule)
 {
     std::ostringstream out;
     out << "\\begin{center}\n";
+    auto legs = rule.getFieldProduct();
+    if (rule.getLegMomenta().size() == legs.size())
+        for (size_t i = 0; i != legs.size(); ++i)
+            legs[i].setPoint(rule.getLegMomenta()[i]);
     out << "$\\vcenter{\\hbox{\n"
-        << Drawer::buildLatex(rule.getDiagram())
+        << Drawer::buildLatex(rule.getDiagram(), &legs)
         << "}}\\quad= " << LatexFeynmanRuleValue(rule) << "$\n";
     out << "\\end{center}\n";
     return out.str();
@@ -365,17 +384,23 @@ std::string LatexModel(ModelData const &model)
     }
     out << "\\hline\n\\end{tabular}\n";
 
-    csl::Expr lagrangian = model.getLagrangian().getExpression();
-    std::vector<csl::Expr> terms;
-    if (lagrangian->getType() == csl::Type::Sum)
-        terms = lagrangian->getVectorArgument();
-    else
-        terms.push_back(lagrangian);
-    out << "\\section*{Lagrangian (" << model.getLagrangian().fullSize()
-        << " terms)}\n";
-    out << LatexAlignedSum("\\mathcal{L}", terms);
+    auto const &lagrangian = model.getLagrangian();
+    auto        toExprs    = [](std::vector<Lagrangian::TermType> const &terms) {
+        std::vector<csl::Expr> exprs;
+        for (auto const &term : terms)
+            exprs.push_back(term->getFullExpression());
+        return exprs;
+    };
+    out << "\\section*{Lagrangian (" << lagrangian.fullSize() << " terms)}\n";
+    out << LatexAlignedSum("\\mathcal{L}_{\\text{kin}}",
+                           toExprs(lagrangian.kinetic));
+    out << LatexAlignedSum("\\mathcal{L}_{\\text{mass}}",
+                           toExprs(lagrangian.mass));
+    out << LatexAlignedSum("\\mathcal{L}_{\\text{int}}",
+                           toExprs(lagrangian.interaction));
     return out.str();
 }
+
 
 std::string LatexAmplitude(mty::Amplitude const &amplitude)
 {
@@ -398,7 +423,7 @@ std::string LatexAmplitudeDiagrams(mty::Amplitude const &amplitude)
         out << "Diagram $" << i + 1 << "$\n\\begin{center}\n"
             << "\\adjustbox{max width=\\textwidth}{$\\vcenter{\\hbox{"
             << Drawer::buildLatex(graphs[i])
-            << "}}\\quad= " << LatexExpression(expressions[i]) << "$}\n"
+            << "}}\\quad= " << LatexTerm(expressions[i]) << "$}\n"
             << "\\end{center}\n";
     }
     return out.str();

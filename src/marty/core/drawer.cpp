@@ -27,17 +27,31 @@
 namespace mty {
 
 drawer::LatexLinker Drawer::buildDiagram(
-    std::shared_ptr<wick::Graph> const &graph, bool external, bool showMomenta)
+    std::shared_ptr<wick::Graph> const &graph,
+    bool                                external,
+    bool                                showMomenta,
+    std::vector<QuantumField> const    *externals)
 {
     csl::ScopedProperty idIndices(&csl::option::printIndexIds, false);
     auto                diagram = convertGraph(graph, true, external);
     std::vector<wick::Vertex> const &vertices = graph->getVertices();
     const size_t                     N        = vertices.size();
     drawer::LatexLinker              link(diagram);
+    // The external legs of the graph carry the points X_k, where X_k is the
+    // k-th insertion. When the externals of a Feynman rule are given, X_k is
+    // replaced by the momentum of the k-th insertion of that rule.
+    auto legMomentum = [&](QuantumField const &field) {
+        std::string point = field.getPoint()->getLatexName();
+        if (externals)
+            for (size_t k = 0; k != externals->size(); ++k)
+                if (point == "X_{" + std::to_string(k + 1) + "}")
+                    return std::string(
+                        (*externals)[k].getPoint()->getLatexName());
+        return point;
+    };
     for (size_t i = 0; i != N; ++i) {
         if (vertices[i][0]->field->isExternal()) {
-            std::string name = std::string(
-                vertices[i][0]->field->getPoint()->getLatexName());
+            std::string name = legMomentum(*vertices[i][0]->field);
             for (char &c : name)
                 if (c == 'X')
                     c = 'p';
@@ -212,9 +226,10 @@ void Drawer::saveToJSON(
     saveToJSON(fileName, buildDiagrams(graphs, showMomenta));
 }
 
-std::string Drawer::buildLatex(std::shared_ptr<wick::Graph> const &graph)
+std::string Drawer::buildLatex(std::shared_ptr<wick::Graph> const &graph,
+                               std::vector<QuantumField> const    *externals)
 {
-    auto               link = buildDiagram(graph, true, true);
+    auto               link = buildDiagram(graph, true, true, externals);
     std::ostringstream latex;
     latex << link;
     return latex.str();

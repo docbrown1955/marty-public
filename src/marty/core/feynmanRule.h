@@ -58,6 +58,7 @@ class FeynmanRule {
                                                      std::vector<csl::Tensor>::iterator &first,
                                                      std::vector<csl::Tensor>::iterator  last);
     TermType                        &getInteractionTerm();
+    std::vector<csl::Tensor> const  &getLegMomenta() const;
     TermType const                  &getInteractionTerm() const;
     std::shared_ptr<wick::Graph>    &getDiagram();
     std::shared_ptr<wick::Graph> const &getDiagram() const;
@@ -103,6 +104,7 @@ class FeynmanRule {
 
   private:
     std::vector<QuantumField>    fieldProduct;
+    std::vector<csl::Tensor>     legMomenta;
     TermType                     term;
     std::shared_ptr<wick::Graph> diagram;
     csl::Expr                    expr;

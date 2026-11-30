@@ -33,11 +33,21 @@ def _text(obj: Model | Amplitude | FeynmanRules | Expr) -> str:
     return str(obj)
 
 
+def _expr_latex(expr: Expr, *, expand: bool, relabel: bool) -> str:
+    if expand:
+        expr = expr.evaluate()
+    if relabel:
+        expr = expr.relabel_indices()
+    return expr.to_latex()
+
+
 def display(
     obj: Model | Amplitude | FeynmanRules | Expr,
     *,
     latex: bool | None = None,
     per_diagram: bool = False,
+    expand: bool = True,
+    relabel: bool = True,
 ) -> None:
     """Shows a model, an amplitude, Feynman rules or a symbolic expression.
 
@@ -45,8 +55,10 @@ def display(
     notebook. Models, amplitudes and rules are rendered as a PNG image, which
     needs a LaTeX installation; an expression is shown as a MathJax formula.
     ``per_diagram`` gives each diagram with its expression, for an amplitude.
+    For an expression, ``expand`` expands the abbreviations and ``relabel``
+    renames its indices, both by default.
     When LaTeX cannot be rendered, the text form is printed with a warning.
-    The text form ignores ``per_diagram``.
+    The text form ignores ``per_diagram``, ``expand`` and ``relabel``.
     """
     if per_diagram and not isinstance(obj, Amplitude):
         raise MartyTypeError("per_diagram applies to an Amplitude only")
@@ -62,7 +74,7 @@ def display(
             )
         else:
             if isinstance(obj, Expr):
-                show_image(Math(obj.to_latex()))
+                show_image(Math(_expr_latex(obj, expand=expand, relabel=relabel)))
                 return
             try:
                 png = render_png(obj, per_diagram=per_diagram)
