@@ -59,6 +59,13 @@ class AmplitudeInitializer {
 
     Amplitude getAmplitude(std::vector<std::vector<size_t>> const &terms);
 
+    /*!
+     * \brief Merges diagrams that only differ by the chirality of their
+     * internal Dirac fermions, summing their expressions.
+     */
+    static void
+    mergeChiralityEquivalentDiagrams(std::vector<FeynmanDiagram> &diagrams);
+
     void initMomentumVertices(std::vector<FeynmanRule> &      localRules,
                               std::map<csl::Tensor, size_t> & vertexIds,
                               std::vector<csl::Tensor> const &vertices,

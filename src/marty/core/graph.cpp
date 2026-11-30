@@ -1232,11 +1232,26 @@ bool Graph::compareFieldsDummyPoint(const QuantumField            *fieldA,
     }
 }
 
+/*!
+ * Parent used to compare two fields. With chiralityBlind, the two Weyl
+ * components of a DiracFermion share the DiracFermion as parent.
+ */
+static Parent_info comparedParent(const QuantumField *field,
+                                  bool                chiralityBlind)
+{
+    if (chiralityBlind) {
+        if (Particle dirac = field->getQuantumParent()->getDiracParent())
+            return dirac.get();
+    }
+    return field->getParent_info();
+}
+
 bool Graph::compareNodesWithConstraints(
     const Node                    *nodeA,
     const Node                    *nodeB,
     map<csl::Tensor, csl::Tensor> &constraints,
-    bool                           fieldBlind)
+    bool                           fieldBlind,
+    bool                           chiralityBlind)
 {
     // if (nodeA->field->getIndexStructureView().size() > 0
     //         or nodeB->field->getIndexStructureView().size() > 0)
@@ -1250,16 +1265,19 @@ bool Graph::compareNodesWithConstraints(
     if (not fieldBlind) {
         // Fields must have same parent and same externality to be compared,
         // we test first and try to swap. If nothing corresponds, it's false
-        if (not(fieldA1->getParent_info() == fieldB1->getParent_info()
-                and fieldA2->getParent_info() == fieldB2->getParent_info())
+        if (not(comparedParent(fieldA1, chiralityBlind)
+                    == comparedParent(fieldB1, chiralityBlind)
+                and comparedParent(fieldA2, chiralityBlind)
+                        == comparedParent(fieldB2, chiralityBlind))
             or not(fieldA1->isExternal() == fieldB1->isExternal()
                    and fieldA2->isExternal() == fieldB2->isExternal())) {
 
             swap(fieldB1, fieldB2);
             swapped = true;
-            if (not(fieldA1->getParent_info() == fieldB1->getParent_info()
-                    and fieldA2->getParent_info()
-                            == fieldB2->getParent_info())) {
+            if (not(comparedParent(fieldA1, chiralityBlind)
+                        == comparedParent(fieldB1, chiralityBlind)
+                    and comparedParent(fieldA2, chiralityBlind)
+                            == comparedParent(fieldB2, chiralityBlind))) {
                 return false;
             }
             if (not(fieldA1->isExternal() == fieldB1->isExternal()
@@ -1342,7 +1360,8 @@ void Graph::sortNodes(vector<shared_ptr<Node>> &nodes)
 
 bool Graph::compare(const Graph                        &other,
                     std::map<csl::Tensor, csl::Tensor> &constraints,
-                    bool                                fieldBlind) const
+                    bool                                fieldBlind,
+                    bool                                chiralityBlind) const
 {
     if (not isFullyConnected() or not other.isFullyConnected())
         return false;
@@ -1366,7 +1385,7 @@ bool Graph::compare(const Graph                        &other,
         for (size_t j = 0; j != indicesLeft.size(); ++j) {
             Node const *nodeB = otherNodes[indicesLeft[j]].get();
             if (compareNodesWithConstraints(
-                    node, nodeB, constraints, fieldBlind)) {
+                    node, nodeB, constraints, fieldBlind, chiralityBlind)) {
                 indicesLeft.erase(indicesLeft.begin() + j);
                 partnersMatched.push_back(node->partner.lock().get());
                 matched = true;
@@ -1384,6 +1403,12 @@ bool Graph::compare(const Graph &other, bool fieldBlind) const
 {
     std::map<csl::Tensor, csl::Tensor> constraints;
     return compare(other, constraints, fieldBlind);
+}
+
+bool Graph::compareUpToChirality(const Graph &other) const
+{
+    std::map<csl::Tensor, csl::Tensor> constraints;
+    return compare(other, constraints, false, true);
 }
 
 void Graph::contractHighMass(mty::QuantumFieldParent const *field)

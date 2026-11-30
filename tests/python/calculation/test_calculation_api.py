@@ -173,6 +173,19 @@ def test_scalar_qed_phi_phi_to_two_photons_has_three_tree_diagrams() -> None:
     assert all(d.particles.count("A") == 1 for d in amplitude.diagrams)
 
 
+def test_chirality_split_fermion_lines_do_not_duplicate_z_diagrams() -> None:
+    from pymarty.modeling.models.sm import SM
+
+    amplitude = compute_amplitude(
+        SM(),
+        Order.TREE,
+        [incoming("u"), incoming(anti("u")), outgoing("d"), outgoing(anti("d"))],
+    )
+    mediators = [d.mediators for d in amplitude.diagrams]
+    assert ("Z",) in mediators
+    assert len(mediators) == len(set(mediators))
+
+
 def test_width_of_massless_particle_is_zero(qed: QED) -> None:
     assert compute_width(qed, "A") == 0
 

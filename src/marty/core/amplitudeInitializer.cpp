@@ -80,7 +80,26 @@ Amplitude AmplitudeInitializer::getAmplitude(
     Amplitude res = (feynRuleMode) ? ruledCalculation(terms)
                                    : fullQuantumCalculation(terms);
     options.applyFilters(res.diagrams);
+    mergeChiralityEquivalentDiagrams(res.getDiagrams());
     return res;
+}
+
+void AmplitudeInitializer::mergeChiralityEquivalentDiagrams(
+    std::vector<FeynmanDiagram> &diagrams)
+{
+    for (size_t i = 0; i != diagrams.size(); ++i) {
+        for (size_t j = i + 1; j < diagrams.size();) {
+            if (diagrams[i].getDiagram()->compareUpToChirality(
+                    *diagrams[j].getDiagram())) {
+                diagrams[i].setExpression(diagrams[i].getExpression()
+                                          + diagrams[j].getExpression());
+                diagrams.erase(diagrams.begin() + j);
+            }
+            else {
+                ++j;
+            }
+        }
+    }
 }
 
 Amplitude AmplitudeInitializer::fullQuantumCalculation(
