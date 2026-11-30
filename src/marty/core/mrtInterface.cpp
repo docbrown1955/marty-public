@@ -352,7 +352,7 @@ std::string LatexFeynmanRules(std::vector<FeynmanRule> const &rules)
         for (auto field : rule_copy.getFieldProduct()) {
             out << field.printLaTeX(0);
         }
-        out << "$\n" << LatexFeynmanRule(rule_copy) << "\n";
+        out << "$ (all momenta incoming)\n" << LatexFeynmanRule(rule_copy) << "\n";
     }
     return out.str();
 }
@@ -406,7 +406,7 @@ std::string LatexModel(ModelData const &model)
 std::string LatexAmplitude(mty::Amplitude const &amplitude)
 {
     std::ostringstream out;
-    out << LatexAlignedSum("\\mathcal{M}", amplitude.obtainExpressions());
+    out << LatexAlignedSum("i\\mathcal{M}", amplitude.obtainExpressions());
     auto graphs = amplitude.obtainGraphs();
     for (size_t i = 0; i != graphs.size(); ++i) {
         out << "\\begin{center}\n$\\vcenter{\\hbox{"
