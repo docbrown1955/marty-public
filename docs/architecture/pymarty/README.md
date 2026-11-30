@@ -11,6 +11,7 @@ documents in `phase-N/` next to its plan document.
 | Document | Content |
 |----------|---------|
 | [api-conventions.md](api-conventions.md) | Rules for the C++ API layer and for the Python layer (duck typing, errors, state, ownership) |
+| [api-review.md](api-review.md) | Review of the implemented Python API: per-module findings, cross-module consistency, thinness, prioritised recommendations |
 | [python-porting-rules.md](python-porting-rules.md) | Ground rules for porting a C++/CSL feature to Python: thin layers, files to touch, tests first, Expr methods vs free functions, callback algorithms, accessor error model |
 | [unported-features.md](unported-features.md) | Living list of C++ features not yet exposed in Python, with status and phase |
 | [phase-1-symbolic-addendum.md](phase-1-symbolic-addendum.md) | Addendum to phase 1: relabel_indices, replace and index replacement, accessors, parent accessors, callback algorithms, eval mode |
