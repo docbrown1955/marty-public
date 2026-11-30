@@ -12,7 +12,7 @@ from pymarty.calculation import Amplitude, FeynmanRules
 from pymarty.errors import MartyStateError, MartyTypeError
 from pymarty.modeling import Model
 from pymarty.symbolic import Expr, EvalMode
-from pymarty.visualization import render_png
+from pymarty.visualization.render import render_png
 
 
 def _in_notebook() -> bool:
@@ -34,7 +34,7 @@ def _text(obj: Model | Amplitude | FeynmanRules | Expr) -> str:
 
 def _expr_latex(expr: Expr, *, expand: bool, relabel: bool) -> str:
     if expand:
-        expr = expr.evaluate(eval_mode=EvalMode.Abbreviation)
+        expr = expr.evaluate(mode=EvalMode.Abbreviation)
     if relabel:
         expr = expr.relabel_indices()
     return expr.to_latex()
