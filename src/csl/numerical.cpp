@@ -926,7 +926,7 @@ std::optional<Expr> Complex::getComplexConjugate() const
 {
     if (imag == CSL_0)
         return real;
-    return csl::make_shared<Complex, alloc_complex>(real, -imag);
+    return complex_s(real, -imag);
 }
 
 unique_Expr Complex::copy_unique() const
