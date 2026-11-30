@@ -284,11 +284,12 @@ void TDerivativeElement::printCode(int mode, std::ostream &out) const
 string TDerivativeElement::printLaTeX(int) const
 {
     ostringstream sout;
+    if (not empty) // print parenthesis before to have (\partial X) rather than \partial(X) which is less standard
+        sout << "(";
     auto          ownIndices = TensorFieldElement::getIndexStructure();
     sout << decorateExpression(
         "\\partial" + latexIndexScripts(ownIndices.getIndex())
         + getLatexPointSuffix());
-    sout << "(";
     if (not empty or operand != CSL_1)
         sout << operand->printLaTeX(1);
     if (not empty)
