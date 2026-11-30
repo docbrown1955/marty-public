@@ -1,5 +1,6 @@
 """Tests of pymarty.simulation: generation, build and load of standalone libraries."""
 
+import dataclasses
 import importlib.util
 import inspect
 import math
@@ -133,6 +134,33 @@ def test_model_widths_build_and_evaluate(tmp_path) -> None:
     value = binding.Gamma_Z(**{name: 1.0 for name in parameters})
     assert isinstance(value, complex)
     assert math.isfinite(value.real)
+
+
+@pytest.mark.needs_compiler
+@pytest.mark.slow
+def test_update_spectrum_sets_masses_in_place(tmp_path: Path) -> None:
+    library_path = _globals.resolve().library_path
+    if not library_path:
+        pytest.skip("no LoopTools library path configured")
+
+    model = SM()
+    generator = _sm_generator(tmp_path, "sm_update")
+    for library_dir in filter(None, library_path.split(os.pathsep)):
+        generator.add_library_path(library_dir)
+    generator.compute_model_widths(model, Order.TREE)
+    generator.add_spectrum(model)
+    generator.print_sources()
+    generator.build(2, _globals.resolve().make)
+
+    binding = _load_binding(generator, "sm_update")
+    params = binding.Params(**{f.name: 1.0 for f in dataclasses.fields(binding.Params)})
+    binding.updateSpectrum(params)
+    assert math.isfinite(params.Gamma_Z)
+    assert params.Gamma_Z != 1.0
+
+    params.m_e = None
+    with pytest.raises(ValueError, match="'m_e' is not set"):
+        binding.updateSpectrum(params)
 
 
 @pytest.mark.needs_compiler
