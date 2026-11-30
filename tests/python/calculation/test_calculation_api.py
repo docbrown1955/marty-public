@@ -184,6 +184,8 @@ def test_chirality_split_fermion_lines_do_not_duplicate_z_diagrams() -> None:
     mediators = [d.mediators for d in amplitude.diagrams]
     assert ("Z",) in mediators
     assert len(mediators) == len(set(mediators))
+    z_diagram = next(d for d in amplitude.diagrams if d.mediators == ("Z",))
+    assert sorted(z_diagram.particles) == ["Z", "d", "u"]
 
 
 def test_width_of_massless_particle_is_zero(qed: QED) -> None:

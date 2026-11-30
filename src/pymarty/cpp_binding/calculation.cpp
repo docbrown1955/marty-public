@@ -356,9 +356,14 @@ void bindCalculation(py::module_ &m)
     vis.def("amplitude_latex",
             &mty::api::visualization::amplitudeLatex,
             py::arg("amplitude"),
-            py::arg("per_diagram") = false,
-            "Standalone LaTeX document of the amplitude: the full equation "
-            "and every diagram, or each diagram with its expression.");
+            "Standalone LaTeX document of the amplitude: every diagram, each "
+            "one followed by its expression.");
+    vis.def("diagram_latex",
+            &mty::api::visualization::diagramLatex,
+            py::arg("amplitude"),
+            py::arg("index"),
+            "Standalone LaTeX document of one diagram of the amplitude and its "
+            "expression.");
     vis.def("model_latex",
             &mty::api::visualization::modelLatex,
             py::arg("model"),

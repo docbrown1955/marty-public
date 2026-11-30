@@ -122,6 +122,14 @@ class FeynmanDiagram {
     }
 
     /**
+     * @brief Replaces external Weyl fermions by their Dirac parents.
+     * @details Used when chirality-equivalent diagrams are merged: the
+     * merged expression sums over chiralities, so external legs are
+     * labelled by the Dirac fermion.
+     */
+    void replaceExternalByDiracParents();
+
+    /**
      * @brief Returns the diagram's graph as a reference.
      *
      * @return #diagram

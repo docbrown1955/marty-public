@@ -9,7 +9,8 @@ from __future__ import annotations
 import warnings
 
 from pymarty.calculation import Amplitude, FeynmanRules
-from pymarty.errors import MartyStateError, MartyTypeError
+from pymarty.calculation.diagram import Diagram
+from pymarty.errors import MartyStateError
 from pymarty.modeling import Model
 from pymarty.symbolic import Expr, EvalMode
 from pymarty.visualization.render import render_png
@@ -24,11 +25,13 @@ def _in_notebook() -> bool:
     return shell is not None and "IPKernelApp" in shell.config
 
 
-def _text(obj: Model | Amplitude | FeynmanRules | Expr) -> str:
+def _text(obj: Model | Amplitude | Diagram | FeynmanRules | Expr) -> str:
     if isinstance(obj, FeynmanRules):
         return "\n".join(f"({index}) : {obj.str(index)}" for index in range(len(obj)))
     if isinstance(obj, Amplitude):
         return obj.display()
+    if isinstance(obj, Diagram):
+        return str(obj.expression)
     return str(obj)
 
 
@@ -41,26 +44,24 @@ def _expr_latex(expr: Expr, *, expand: bool, relabel: bool) -> str:
 
 
 def display(
-    obj: Model | Amplitude | FeynmanRules | Expr,
+    obj: Model | Amplitude | Diagram | FeynmanRules | Expr,
     *,
     latex: bool | None = None,
-    per_diagram: bool = False,
     expand: bool = True,
     relabel: bool = True,
 ) -> None:
-    """Shows a model, an amplitude, Feynman rules or a symbolic expression.
+    """Shows a model, an amplitude, a diagram, Feynman rules or an expression.
 
     ``latex`` shows the LaTeX rendering, and defaults to True inside a
-    notebook. Models, amplitudes and rules are rendered as a PNG image, which
-    needs a LaTeX installation; an expression is shown as a MathJax formula.
-    ``per_diagram`` gives each diagram with its expression, for an amplitude.
+    notebook. Models, amplitudes, diagrams and rules are rendered as a PNG
+    image, which needs a LaTeX installation; an expression is shown as a
+    MathJax formula. An amplitude shows every diagram, each with its
+    expression; a diagram, such as ``amplitude[0]``, shows only that one.
     For an expression, ``expand`` expands the abbreviations and ``relabel``
     renames its indices, both by default.
     When LaTeX cannot be rendered, the text form is printed with a warning.
-    The text form ignores ``per_diagram``, ``expand`` and ``relabel``.
+    The text form ignores ``expand`` and ``relabel``.
     """
-    if per_diagram and not isinstance(obj, Amplitude):
-        raise MartyTypeError("per_diagram applies to an Amplitude only")
     if latex is None:
         latex = _in_notebook()
     if latex:
@@ -76,7 +77,7 @@ def display(
                 show_image(Math(_expr_latex(obj, expand=expand, relabel=relabel)))
                 return
             try:
-                png = render_png(obj, per_diagram=per_diagram)
+                png = render_png(obj)
             except MartyStateError as error:
                 warnings.warn(
                     f"LaTeX rendering unavailable, printing the text form: {error}",

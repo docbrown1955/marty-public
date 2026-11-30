@@ -171,14 +171,25 @@ static std::string standaloneDocument(std::string const &blocks)
            + blocks + "\\end{document}\n";
 }
 
-std::string amplitudeLatex(modeling::Amplitude const &amplitude,
-                           bool                       perDiagram)
+std::string amplitudeLatex(modeling::Amplitude const &amplitude)
 {
     std::string blocks;
     guarded([&] {
         Session session;
-        blocks = perDiagram ? mty::LatexAmplitudeDiagrams(amplitude.raw())
-                            : mty::LatexAmplitude(amplitude.raw());
+        blocks = mty::LatexAmplitudeDiagrams(amplitude.raw());
+    });
+    return standaloneDocument(blocks);
+}
+
+std::string diagramLatex(modeling::Amplitude const &amplitude, size_t index)
+{
+    std::string blocks;
+    guarded([&] {
+        Session session;
+        if (index >= amplitude.raw().obtainGraphs().size())
+            throw LookupError("diagram index " + std::to_string(index)
+                              + " out of range");
+        blocks = mty::LatexAmplitudeDiagram(amplitude.raw(), index);
     });
     return standaloneDocument(blocks);
 }

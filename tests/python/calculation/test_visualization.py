@@ -88,9 +88,30 @@ def test_display_without_latex_prints_the_text_form(
     assert capsys.readouterr().out.strip() == compton.display().strip()
 
 
-def test_display_per_diagram_is_for_amplitudes_only() -> None:
-    with pytest.raises(MartyTypeError):
-        display(QED(), per_diagram=True)
+def test_amplitude_is_a_sequence_of_diagrams(compton: Amplitude) -> None:
+    assert len(compton) == len(compton.diagrams) > 1
+    assert compton[0].index == 0
+    with pytest.raises(IndexError):
+        compton[len(compton)]
+
+
+def test_latex_of_one_diagram_has_only_that_diagram(compton: Amplitude) -> None:
+    single = latex(compton[0])
+    assert "Diagram $1$" in single
+    assert "Diagram $2$" not in single
+    full = latex(compton)
+    assert "Diagram $2$" in full
+
+
+def test_display_of_one_diagram_without_latex_prints_its_expression(
+    compton: Amplitude, capsys: pytest.CaptureFixture[str]
+) -> None:
+    display(compton[0], latex=False)
+    assert capsys.readouterr().out.strip() == str(compton[0].expression).strip()
+
+
+def test_display_of_a_diagram_is_a_single_block_for_render(compton: Amplitude) -> None:
+    assert latex(compton[1]).count("\\begin{align*}") == 1
 
 
 def test_export_refuses_non_amplitudes() -> None:

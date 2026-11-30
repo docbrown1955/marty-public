@@ -325,6 +325,21 @@ PYBIND11_MODULE(_pymarty, m)
             std::cout << text << '\n' << std::flush;
         },
         py::arg("text"));
+    debug.def(
+        "set_progress_hook",
+        [](py::object hook) {
+            if (hook.is_none()) {
+                csl::ProgressBar::renderHook = nullptr;
+                return;
+            }
+            csl::ProgressBar::renderHook =
+                [hook](size_t id, std::string const &line, bool last) {
+                    hook(id, line, last);
+                };
+        },
+        py::arg("hook"),
+        "Routes the progress bars to a Python callable hook(id, line, last), "
+        "or back to the terminal when None.");
 
     py::class_<mty::api::Config>(
         m,

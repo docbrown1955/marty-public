@@ -289,29 +289,60 @@ std::string LatexTerm(csl::Expr const &term)
         csl::Evaluated(term, csl::eval::abbreviation)));
 }
 
-// Aligned equation "lhs = term_1 + term_2 + ...", one term per line.
-// Each term is printed with its indices relabelled on its own.
-std::string LatexAlignedSum(std::string const            &lhs,
-                            std::vector<csl::Expr> const &terms)
+// Rows "lhs &= term_1 \\ &+ term_2 \\ ..." of an aligned equation, one term
+// per row. Each term is printed with its indices relabelled on its own. The
+// rows carry no line break after the last one, so that several groups can be
+// stacked in the same aligned environment.
+std::string LatexAlignedRows(std::string const            &lhs,
+                             std::vector<csl::Expr> const &terms)
 {
     std::ostringstream out;
-    out << "\\begin{align*}\n";
     if (terms.empty())
-        out << lhs << " &= 0\n";
+        out << lhs << " &= 0";
     for (size_t i = 0; i != terms.size(); ++i) {
         auto const &term = terms[i];
         if (i == 0)
             out << lhs << " &= " << LatexTerm(term);
         else if (term->getNumericalFactor()->evaluateScalar() < 0)
-            out << "&- " << LatexTerm(-term);
+            out << " \\\\\n&- " << LatexTerm(-term);
         else
-            out << "&+ " << LatexTerm(term);
-        out << (i + 1 == terms.size() ? "\n" : " \\\\\n");
+            out << " \\\\\n&+ " << LatexTerm(term);
     }
-    out << "\\end{align*}\n";
     return out.str();
 }
 
+// One diagram of an amplitude: the diagram at its natural size, then its
+// expression with one term per line. Indices are relabelled on the whole
+// expression, so that free indices stay consistent across the terms.
+std::string LatexDiagramBlock(size_t                        index,
+                              std::shared_ptr<wick::Graph> const &graph,
+                              csl::Expr const              &expr)
+{
+    std::ostringstream out;
+    out << "Diagram $" << index + 1 << "$\n\\begin{center}\n$\\vcenter{\\hbox{"
+        << Drawer::buildLatex(graph) << "}}$\n\\end{center}\n";
+    csl::Expr whole = csl::RelabelIndices(
+        csl::Evaluated(expr, csl::eval::abbreviation));
+    std::vector<csl::Expr> terms = (whole->getType() == csl::Type::Sum)
+                                       ? whole->getVectorArgument()
+                                       : std::vector<csl::Expr>{whole};
+    std::string lhs = "i\\mathcal{M}_{" + std::to_string(index + 1) + "}";
+    out << "\\begin{align*}\n";
+    for (size_t i = 0; i != terms.size(); ++i) {
+        auto const &term = terms[i];
+        if (i == 0)
+            out << lhs << " &= " << LatexExpression(term);
+        else if (term->getNumericalFactor()->evaluateScalar() < 0)
+            out << "&- " << LatexExpression(-term);
+        else
+            out << "&+ " << LatexExpression(term);
+        out << (i + 1 == terms.size() ? "\n" : " \\\\\n");
+    }
+    if (terms.empty())
+        out << lhs << " &= 0\n";
+    out << "\\end{align*}\n";
+    return out.str();
+}
 
 } // namespace
 
@@ -393,41 +424,38 @@ std::string LatexModel(ModelData const &model)
         return exprs;
     };
     out << "\\section*{Lagrangian (" << lagrangian.fullSize() << " terms)}\n";
-    out << LatexAlignedSum("\\mathcal{L}_{\\text{kin}}",
-                           toExprs(lagrangian.kinetic));
-    out << LatexAlignedSum("\\mathcal{L}_{\\text{mass}}",
-                           toExprs(lagrangian.mass));
-    out << LatexAlignedSum("\\mathcal{L}_{\\text{int}}",
-                           toExprs(lagrangian.interaction));
+    // One aligned environment for the three parts, so that their equal signs
+    // share the same column.
+    out << "\\begin{align*}\n"
+        << LatexAlignedRows("\\mathcal{L}_{\\text{kin}}",
+                            toExprs(lagrangian.kinetic))
+        << " \\\\[0.6em]\n"
+        << LatexAlignedRows("\\mathcal{L}_{\\text{mass}}",
+                            toExprs(lagrangian.mass))
+        << " \\\\[0.6em]\n"
+        << LatexAlignedRows("\\mathcal{L}_{\\text{int}}",
+                            toExprs(lagrangian.interaction))
+        << "\n\\end{align*}\n";
     return out.str();
 }
 
-
-std::string LatexAmplitude(mty::Amplitude const &amplitude)
-{
-    std::ostringstream out;
-    out << LatexAlignedSum("i\\mathcal{M}", amplitude.obtainExpressions());
-    auto graphs = amplitude.obtainGraphs();
-    for (size_t i = 0; i != graphs.size(); ++i) {
-        out << "\\begin{center}\n$\\vcenter{\\hbox{"
-            << Drawer::buildLatex(graphs[i]) << "}}$\n\\end{center}\n";
-    }
-    return out.str();
-}
 
 std::string LatexAmplitudeDiagrams(mty::Amplitude const &amplitude)
 {
     std::ostringstream out;
     auto graphs      = amplitude.obtainGraphs();
     auto expressions = amplitude.obtainExpressions();
-    for (size_t i = 0; i != graphs.size(); ++i) {
-        out << "Diagram $" << i + 1 << "$\n\\begin{center}\n"
-            << "\\adjustbox{max width=\\textwidth}{$\\vcenter{\\hbox{"
-            << Drawer::buildLatex(graphs[i])
-            << "}}\\quad= " << LatexTerm(expressions[i]) << "$}\n"
-            << "\\end{center}\n";
-    }
+    for (size_t i = 0; i != graphs.size(); ++i)
+        out << LatexDiagramBlock(i, graphs[i], expressions[i]);
     return out.str();
+}
+
+std::string LatexAmplitudeDiagram(mty::Amplitude const &amplitude,
+                                  size_t                index)
+{
+    auto graphs      = amplitude.obtainGraphs();
+    auto expressions = amplitude.obtainExpressions();
+    return LatexDiagramBlock(index, graphs.at(index), expressions.at(index));
 }
 
 void Show(std::vector<std::shared_ptr<wick::Graph>> const &graphs,

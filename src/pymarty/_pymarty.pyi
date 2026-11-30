@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, Callable
 
 __version__: str
 
@@ -7,6 +7,8 @@ class _debug:
     def raise_error(kind: str, message: str) -> None: ...
     @staticmethod
     def print_cout(text: str) -> None: ...
+    @staticmethod
+    def set_progress_hook(hook: Callable[[int, str, bool], None] | None) -> None: ...
     @staticmethod
     def state_snapshot() -> dict[str, Any]: ...
     @staticmethod

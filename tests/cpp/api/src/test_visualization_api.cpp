@@ -46,18 +46,20 @@ TEST(VisualizationApi, ExplicitNonExecutableGrafedPathIsRejected)
 
 TEST(VisualizationApi, AmplitudeLatexIsStandaloneTikzDocument)
 {
-    auto latex = vis::amplitudeLatex(comptonAmplitude(), false);
+    auto latex = vis::amplitudeLatex(comptonAmplitude());
     EXPECT_NE(latex.find("\\documentclass"), std::string::npos);
     EXPECT_NE(latex.find("tikz"), std::string::npos);
     EXPECT_NE(latex.find("\\end{document}"), std::string::npos);
+    EXPECT_NE(latex.find("Diagram $2$"), std::string::npos);
 }
 
-TEST(VisualizationApi, PerDiagramLatexDiffersFromFullEquation)
+TEST(VisualizationApi, DiagramLatexHasOnlyThatDiagram)
 {
-    auto full       = vis::amplitudeLatex(comptonAmplitude(), false);
-    auto perDiagram = vis::amplitudeLatex(comptonAmplitude(), true);
-    EXPECT_NE(full, perDiagram);
-    EXPECT_NE(perDiagram.find("tikz"), std::string::npos);
+    auto single = vis::diagramLatex(comptonAmplitude(), 0);
+    EXPECT_NE(single.find("Diagram $1$"), std::string::npos);
+    EXPECT_EQ(single.find("Diagram $2$"), std::string::npos);
+    EXPECT_THROW(vis::diagramLatex(comptonAmplitude(), 1000),
+                 mty::api::LookupError);
 }
 
 TEST(VisualizationApi, SavedDiagramsAreOwnerReadWriteOnly)

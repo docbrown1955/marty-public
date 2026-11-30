@@ -530,16 +530,16 @@ std::string LatexExpression(csl::Expr const &expr);
 std::string LatexModel(mty::ModelData const &model);
 
 /*!
- * \brief LaTeX of the amplitude as one equation, the sum of the diagram
- * expressions, followed by every diagram.
- */
-std::string LatexAmplitude(mty::Amplitude const &amplitude);
-
-/*!
- * \brief LaTeX of the amplitude diagram by diagram: each diagram followed by
- * its expression.
+ * \brief LaTeX of every diagram of the amplitude, each one followed by its
+ * expression.
  */
 std::string LatexAmplitudeDiagrams(mty::Amplitude const &amplitude);
+
+/*!
+ * \brief LaTeX of one diagram of the amplitude, followed by its expression.
+ */
+std::string LatexAmplitudeDiagram(mty::Amplitude const &amplitude,
+                                  size_t                index);
 
 void        Show(std::vector<std::shared_ptr<wick::Graph>> const &diagrams,
                  bool                                             showMomenta = true);

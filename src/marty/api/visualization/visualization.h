@@ -41,11 +41,13 @@ std::string diagramsJson(modeling::Amplitude const &amplitude);
 void saveDiagrams(modeling::Amplitude const &amplitude,
                   std::string const         &path);
 
-/// Standalone LaTeX document of the amplitude: the full equation followed by
-/// every diagram, or, when \b perDiagram is set, each diagram with its
-/// expression (tikz-feynman).
-std::string amplitudeLatex(modeling::Amplitude const &amplitude,
-                           bool                       perDiagram);
+/// Standalone LaTeX document of the amplitude: every diagram, each one
+/// followed by its expression (tikz-feynman).
+std::string amplitudeLatex(modeling::Amplitude const &amplitude);
+
+/// Standalone LaTeX document of one diagram of the amplitude and its
+/// expression. Throws an IndexError when \b index is out of range.
+std::string diagramLatex(modeling::Amplitude const &amplitude, size_t index);
 
 /// Standalone LaTeX document of the model (gauge group, particles and
 /// Lagrangian).

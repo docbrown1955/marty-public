@@ -25,6 +25,14 @@ class Amplitude:
             for index in range(self._native.diagram_count())
         )
 
+    def __len__(self) -> int:
+        """Number of diagrams of the amplitude."""
+        return self._native.diagram_count()
+
+    def __getitem__(self, index: int) -> Diagram:
+        """Diagram at ``index``, in the order of ``diagrams``."""
+        return self.diagrams[index]
+
     def filter(self, predicate: Callable[[Diagram], bool]) -> Amplitude:
         """Copy of the amplitude keeping only the diagrams where the predicate holds.
 

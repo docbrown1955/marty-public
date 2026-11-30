@@ -19,7 +19,7 @@ import importlib
 from types import ModuleType
 
 from pymarty import _globals as config
-from pymarty import diracology, errors, group_theory
+from pymarty import _progress, diracology, errors, group_theory
 from pymarty._pymarty import __version__
 
 _LAZY_SUBMODULES = ("modeling", "calculation", "simulation", "visualization")
@@ -35,6 +35,9 @@ __all__ = [
     "simulation",
     "visualization",
 ]
+
+if _progress.is_notebook():
+    _progress.install()
 
 
 def __getattr__(name: str) -> ModuleType:

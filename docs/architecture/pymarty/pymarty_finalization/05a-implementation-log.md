@@ -120,10 +120,11 @@ Checks:
 - Field-strength LaTeX name: `FieldStrength` is built inside the `VectorBoson` constructor before the boson's latex name
   is set, so its latex name stayed `F_W_1` and TeX rejected `{F_W_1}_{\mu\nu}` as a double subscript. The constructor
   now sets `F_{<parent latex>}` (`src/marty/core/vectorField.cpp`).
-- Python display: `src/pymarty/visualization/display.py` (`display(obj, *, latex=None, per_diagram=False)`). In a
-  notebook, models, amplitudes and rules render as PNG (LaTeX, then dvipng). `Expr` renders as MathJax. Outside a
-  notebook, `display` prints the text form, like the C++ `Display()`. `per_diagram` applies to amplitudes only.
-  The render helpers are in `src/pymarty/visualization/render.py`.
+- Python display: `src/pymarty/visualization/display.py` (`display(obj, *, latex=None, expand=True, relabel=True)`). In a
+  notebook, models, amplitudes, diagrams and rules render as PNG (LaTeX, then dvipng). `Expr` renders as MathJax.
+  Outside a notebook, `display` prints the text form, like the C++ `Display()`. `display(amplitude)` shows every
+  diagram with its expression, and `display(amplitude[i])` shows a single diagram. The render helpers are in
+  `src/pymarty/visualization/render.py`.
 - Environment: the LaTeX failure on the user's container is probably a stale devcontainer image. The `.devcontainer`
   Dockerfiles already install `texlive` and `dvipng`, so a rebuild is needed.
 

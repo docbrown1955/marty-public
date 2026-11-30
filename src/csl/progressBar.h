@@ -24,7 +24,9 @@
 #define CSL_PROGRESS_BAR_H_INCLUDED
 
 #include "timeMonitor.h"
+#include <functional>
 #include <iostream>
+#include <sstream>
 #include <string>
 
 namespace csl {
@@ -78,30 +80,46 @@ class ProgressBar {
 
     void progress(size_t pos) const
     {
-        enableCursor(false);
-        size_t n = nChar(pos);
-        out << message << " ";
-        out << leftSide;
+        std::ostringstream text;
+        size_t             n = nChar(pos);
+        text << message << " ";
+        text << leftSide;
         for (size_t i = 0; i != sizeBar; ++i)
             if (i < n)
-                out << ((i + 1 == n) ? lastOnCharacter : onCharacter);
+                text << ((i + 1 == n) ? lastOnCharacter : onCharacter);
             else
-                out << offCharacter;
-        out << rightSide;
+                text << offCharacter;
+        text << rightSide;
         float percent = percentage(pos);
-        out << " " << int(percent) << '%';
+        text << " " << int(percent) << '%';
         if (timeMonitoring) {
-            out << " , Elapsed time : ";
-            monitor.print(out);
+            text << " , Elapsed time : ";
+            monitor.print(text);
             if (percent > 0 and percent < 100) {
-                out << " , Time left : ";
+                text << " , Time left : ";
                 double ratio = (100 - percent) * 1. / percent;
-                TimeMonitor::print(ratio * monitor.getTotalSec(), out);
+                TimeMonitor::print(ratio * monitor.getTotalSec(), text);
             }
         }
-        out << ((pos + 1 == max) ? '\n' : '\r');
+        bool last = pos + 1 == max;
+        if (renderHook) {
+            renderHook(reinterpret_cast<size_t>(this), text.str(), last);
+            return;
+        }
+        enableCursor(false);
+        out << text.str() << (last ? '\n' : '\r');
         enableCursor(true);
     }
+
+    /*!
+     * \brief Optional display of the progress bars, used instead of writing
+     * to \b out (e.g. a notebook, where a carriage return cannot overwrite
+     * the previous line). It receives an identifier of the bar, the line to
+     * show and whether this is the last update of the bar.
+     */
+    using RenderHook =
+        std::function<void(size_t id, std::string const &line, bool last)>;
+    static inline RenderHook renderHook = nullptr;
 
   protected:
     size_t nChar(size_t pos) const

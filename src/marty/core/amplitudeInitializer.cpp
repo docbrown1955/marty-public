@@ -93,6 +93,7 @@ void AmplitudeInitializer::mergeChiralityEquivalentDiagrams(
                     *diagrams[j].getDiagram())) {
                 diagrams[i].setExpression(diagrams[i].getExpression()
                                           + diagrams[j].getExpression());
+                diagrams[i].replaceExternalByDiracParents();
                 diagrams.erase(diagrams.begin() + j);
             }
             else {

@@ -851,21 +851,23 @@ void Complex::printCode(int, std::ostream &out) const
 std::string Complex::printLaTeX(int mode) const
 {
     ostringstream sout;
-    bool          hasImag = imag != CSL_0;
+    bool          hasImag    = imag != CSL_0;
+    bool          realIsZero = IsNumerical(real) and real->evaluateScalar() == 0;
     if (mode >= 2 and hasImag)
         sout << "\\left(";
-    sout << real->printLaTeX(1);
+    if (!(realIsZero and hasImag))
+        sout << real->printLaTeX(1);
     if (hasImag) {
         if (IsNumerical(imag) and imag->evaluateScalar() < 0) {
-            sout << " - ";
+            sout << (realIsZero ? "-" : " - ");
             sout << (-imag)->printLaTeX(2) << "i";
         }
         else if (IsNumerical(imag)) {
-            sout << " + ";
+            sout << (realIsZero ? "" : " + ");
             sout << imag->printLaTeX(2) << "i";
         }
         else {
-            sout << " + i\\,";
+            sout << (realIsZero ? "" : " + ") << "i\\,";
             sout << imag->printLaTeX(2);
         }
     }
@@ -977,6 +979,13 @@ Expr Complex::exponentiation_own(const Expr &expr) const
         CALL_SMERROR(CSLError::TypeError);
     if (expr->getType() == csl::Type::Complex)
         return csl::make_shared<Pow, alloc_pow>(copy(), expr);
+    if (IsInteger(expr) and expr->evaluateScalar() >= 0) {
+        auto  n   = static_cast<long long>(expr->evaluateScalar());
+        Expr  res = CSL_1;
+        for (long long i = 0; i < n; ++i)
+            res = res * copy();
+        return res;
+    }
     csl::Expr arg = getComplexArgument().value();
     csl::Expr mod = getComplexModulus().value();
     arg *= expr;
