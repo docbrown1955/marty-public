@@ -4,6 +4,7 @@ from types import ModuleType
 
 from pymarty.simulation.generator import Generator
 from pymarty.symbolic.expr import Expr
+from pymarty.simulation import Model
 
 class Library:
     def __init__(self, name: str, generator: Generator) -> None: ...
@@ -20,7 +21,9 @@ def generate(
     name: str,
     functions: Mapping[str, Expr],
     *,
+    model: Model | None = None,
     path: str | Path,
     include_path: str | None = None,
     quadruple_precision: bool = False,
+    generate_spectrum: bool = False, # Requires model to be not None
 ) -> Library: ...

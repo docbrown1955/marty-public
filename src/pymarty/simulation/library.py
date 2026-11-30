@@ -14,9 +14,10 @@ from pathlib import Path
 from types import ModuleType
 
 from pymarty import _globals
-from pymarty.errors import MartyStateError
+from pymarty.errors import MartyStateError, MartyValueError
 from pymarty.simulation.generator import Generator
-from pymarty.symbolic.expr import Expr
+from pymarty.modeling import Model
+from pymarty.symbolic import Expr
 
 __all__ = ["Library", "generate"]
 
@@ -81,9 +82,11 @@ def generate(
     name: str,
     functions: Mapping[str, Expr],
     *,
+    model: Model | None = None,
     path: str | Path,
     include_path: str | None = None,
     quadruple_precision: bool = False,
+    generate_spectrum: bool = False,
 ) -> Library:
     """Write the sources of a library computing ``functions``.
 
@@ -94,12 +97,15 @@ def generate(
     Args:
         name: C identifier used for the library and its functions.
         functions: Function name to expression, built with ``pymarty.symbolic``.
+        model: Model to use for spectrum generation. Required if ``generate_spectrum`` is True.
         path: Directory that receives the library directory.
         include_path: MARTY include directory. Defaults to the value resolved
             by :func:`pymarty._globals.resolve`.
         quadruple_precision: Compute inside the C library in quadruple
             precision. Raises ``NotImplementedError`` when MARTY was built
             without it (see ``Config.quad_available``).
+        generate_spectrum: Whether to generate the spectrum computation code.
+            Requires ``model`` to be provided.
     """
     generator = Generator(name, str(Path(path)))
     resolved = _globals.resolve(include_path=include_path)
@@ -110,5 +116,9 @@ def generate(
         generator.set_quadruple_precision(True)
     for function_name, expr in functions.items():
         generator.add_function(function_name, expr)
+    if generate_spectrum:
+        if model is None:
+            raise MartyValueError("model must be provided when generate_spectrum is True")
+        generator.add_spectrum(model)
     generator.print_sources()
     return Library(name, generator)
