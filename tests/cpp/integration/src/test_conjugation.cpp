@@ -42,7 +42,8 @@ auto createKinematics()
         for (size_t j = i + 1; j < N; ++j) {
             const int         num  = 10 * (i + 1) + j + 1;
             const std::string name = "s_" + std::to_string(num);
-            *iter++                = csl::constant_s(name);
+            const std::string latex_name = "s_{" + std::to_string(num) + "}";
+            *iter++                = csl::constant_s(name + ";" + latex_name);
         }
     }
 

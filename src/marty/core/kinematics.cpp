@@ -157,8 +157,10 @@ void Kinematics::initMomentaSquared(std::vector<size_t> const &indices)
                 continue;
             csl::Expr prod = momenta[i](mu) * momenta[j](+mu);
             if (prod->getIndexStructure().size() > 0) {
-                prod = csl::constant_s(
-                    "s_" + std::to_string(10 * (indices[i]) + indices[j]));
+                std::string number = std::to_string(10 * (indices[i]) + indices[j]);
+                std::string name = "s_" + number;
+                std::string latex_name = "s_{" + number + "}";
+                prod = csl::constant_s(name + ";" + latex_name);
                 addContraction(momenta[i], momenta[j], prod);
             }
             setSquaredMomentum(i, j, prod);

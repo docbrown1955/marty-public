@@ -142,7 +142,7 @@ InteractionTerm::createAndDispatch(csl::Expr const &expression)
     interac.reserve(expanded->size());
     while (!indicesLeft.empty()) {
         std::vector<csl::Expr> terms{expanded[indicesLeft[0]]};
-        for (size_t j = 1; j != indicesLeft.size(); ++j) {
+        for (size_t j = 1; j < indicesLeft.size(); ++j) {
             if (areSimilarContent(contents[indicesLeft[0]],
                                   contents[indicesLeft[j]])) {
                 terms.push_back(expanded[indicesLeft[j]]);
@@ -154,33 +154,6 @@ InteractionTerm::createAndDispatch(csl::Expr const &expression)
         interac.push_back(std::make_shared<InteractionTerm>(term, false));
         indicesLeft.erase(indicesLeft.begin());
     }
-    return interac;
-    std::vector<size_t> toRefresh;
-    interac.reserve(expanded->size());
-    for (auto &term : *expanded) {
-        TermType foo = std::make_shared<InteractionTerm>(term);
-        if (foo->content.empty())
-            continue;
-        bool found = false;
-        for (size_t i = 0; i != interac.size(); ++i)
-            if (foo->hasSameContent(*interac[i])) {
-                found = true;
-                interac[i]->term += term;
-                toRefresh.push_back(i);
-                break;
-            }
-        if (not found) {
-            interac.push_back(std::make_shared<InteractionTerm>(term));
-        }
-    }
-    // csl::Abbrev::enableGenericEvaluation("L_term");
-    // for (auto &i : interac)
-    //    i = std::make_shared<InteractionTerm>(
-    //            csl::Evaluated(i->getTerm())
-    //            );
-    for (size_t i : toRefresh)
-        interac[i] = std::make_shared<InteractionTerm>(interac[i]->getTerm());
-
     return interac;
 }
 
