@@ -87,6 +87,17 @@ def test_tensor_derivative_of_scalar_is_zero() -> None:
 
 
 @pytest.mark.unit
+def test_tensor_derivative_latex_hides_operand_indices() -> None:
+    euclid = symbolic.Euclid_R3
+    point = symbolic.tensor("X", [euclid])
+    field = symbolic.tensor_field("F", euclid, [euclid])
+    d = symbolic.tensor_derivative("d", euclid)
+    mu = euclid.index("mu")
+    nu = euclid.index("nu")
+    assert d(mu, point)(field(nu, point)).to_latex() == r"(\partial_{mu}F)"
+
+
+@pytest.mark.unit
 def test_tensor_derivative_element_rejects_foreign_index() -> None:
     euclid = symbolic.Euclid_R3
     point = symbolic.tensor("X", [euclid])

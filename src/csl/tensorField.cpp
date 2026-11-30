@@ -281,6 +281,23 @@ void TDerivativeElement::printCode(int mode, std::ostream &out) const
     out << ", " << empty << ")";
 }
 
+namespace {
+
+// LaTeX of the operand of a tensor derivative. Its own indices are not
+// printed, since only the index of the derivative is shown.
+std::string latexDerivativeOperand(Expr const &operand)
+{
+    auto type = operand->getType();
+    if (type != Type::TensorElement and type != Type::TensorFieldElement)
+        return operand->printLaTeX(1);
+    auto const &field = static_cast<TensorElement const &>(*operand);
+    std::string name  = latexScriptBase(field.getLatexDisplayName(),
+                                       field.isComplexConjugate());
+    return field.decorateExpression(name + field.getLatexPointSuffix());
+}
+
+} // namespace
+
 string TDerivativeElement::printLaTeX(int) const
 {
     ostringstream sout;
@@ -291,7 +308,7 @@ string TDerivativeElement::printLaTeX(int) const
         "\\partial" + latexIndexScripts(ownIndices.getIndex())
         + getLatexPointSuffix());
     if (not empty or operand != CSL_1)
-        sout << operand->printLaTeX(1);
+        sout << latexDerivativeOperand(operand);
     if (not empty)
         sout << ")";
 
