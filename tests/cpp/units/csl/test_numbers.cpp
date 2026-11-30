@@ -337,12 +337,11 @@ TEST(csl_numbers, operations1)
 
     csl::Expr res;
     res        = csl::Evaluated(csl::pow_s(csl::complex_s(1, 2), 4));
+    ASSERT_DOUBLE_EQ(csl::GetRealPart(res)->evaluateScalar(), -7.);
+    ASSERT_DOUBLE_EQ(csl::GetImaginaryPart(res)->evaluateScalar(), -24.);
+
     double mod = std::sqrt(1 * 1 + 2 * 2);
     double arg = std::atan2(2, 1);
-    ASSERT_DOUBLE_EQ(csl::GetRealPart(res)->evaluateScalar(),
-                     std::cos(4 * arg) * std::pow(mod, 4));
-    ASSERT_DOUBLE_EQ(csl::GetImaginaryPart(res)->evaluateScalar(),
-                     std::sin(4 * arg) * std::pow(mod, 4));
 
     res = csl::Evaluated(csl::pow_s(csl::complex_s(1, 2), 5.6));
     ASSERT_DOUBLE_EQ(csl::GetRealPart(res)->evaluateScalar(),
