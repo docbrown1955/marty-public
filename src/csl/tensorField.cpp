@@ -719,13 +719,10 @@ string TensorFieldElement::printLaTeX(int) const
 {
     auto        structure = getIndexStructure();
     auto const &indices   = structure.getIndex();
-    std::string name      = getLatexDisplayName();
-    if (not indices.empty()) {
-        if (name.find('_') != std::string::npos
-            or name.find('^') != std::string::npos)
-            name = "{" + name + "}";
+    std::string name      = latexScriptBase(
+        getLatexDisplayName(), not indices.empty() or isComplexConjugate());
+    if (not indices.empty())
         name += latexIndexScripts(indices);
-    }
     return decorateExpression(name + getLatexPointSuffix());
 }
 

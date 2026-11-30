@@ -374,7 +374,8 @@ std::string LatexModel(ModelData const &model)
     for (auto const &part : particles) {
         std::ostringstream irrep;
         irrep << part->getGaugeIrrep();
-        out << "$" << part->getLatexName();
+        out << "$" << csl::latexScriptBase(part->getLatexName(),
+                                            not part->isSelfConjugate());
         if (not part->isSelfConjugate())
             out << "^{*}";
         out << "$";
