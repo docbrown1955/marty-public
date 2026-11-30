@@ -31,6 +31,12 @@ namespace csl {
     class TensorField;
     class TDerivative;
 
+/*!
+ * \brief Sets whether the spacetime point "X" of fields is printed in LaTeX
+ * output (e.g. \f$\psi(X)\f$). It is hidden by default.
+ */
+void setLatexFieldPointVisible(bool visible);
+
 class TensorFieldParent: public TensorParent{
 
     public:

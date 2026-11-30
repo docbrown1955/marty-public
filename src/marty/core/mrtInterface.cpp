@@ -355,9 +355,10 @@ std::string LatexModel(ModelData const &model)
     for (auto const &part : particles) {
         std::ostringstream irrep;
         irrep << part->getGaugeIrrep();
-        out << EscapeLatexText(std::string(part->getName()));
+        out << "$" << part->getLatexName();
         if (not part->isSelfConjugate())
-            out << "$^{*}$";
+            out << "^{*}";
+        out << "$";
         out << " & $" << LatexExpression(part->getMass()) << "$ & $"
             << LatexExpression(csl::int_s(part->getSpinDimension() - 1) / 2)
             << "$ & " << EscapeLatexText(irrep.str()) << " \\\\\n";

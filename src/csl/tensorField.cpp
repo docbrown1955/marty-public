@@ -22,6 +22,15 @@ using namespace std;
 
 namespace csl {
 
+namespace {
+bool latexFieldPointVisible = false;
+}
+
+void setLatexFieldPointVisible(bool visible)
+{
+    latexFieldPointVisible = visible;
+}
+
 ///////////////////////////////////////////////////
 /*************************************************/
 // TensorFieldParent                             //
@@ -272,10 +281,13 @@ void TDerivativeElement::printCode(int mode, std::ostream &out) const
     out << ", " << empty << ")";
 }
 
-string TDerivativeElement::printLaTeX(int mode) const
+string TDerivativeElement::printLaTeX(int) const
 {
     ostringstream sout;
-    sout << TensorFieldElement::printLaTeX(max(1, mode));
+    auto          ownIndices = TensorFieldElement::getIndexStructure();
+    sout << decorateExpression(
+        "\\partial" + latexIndexScripts(ownIndices.getIndex())
+        + getLatexPointSuffix());
     sout << "(";
     if (not empty or operand != CSL_1)
         sout << operand->printLaTeX(1);
@@ -697,6 +709,8 @@ void TensorFieldElement::printCode(int, std::ostream &out) const
 
 string TensorFieldElement::getLatexPointSuffix() const
 {
+    if (not latexFieldPointVisible and point->getName() == "X")
+        return "";
     return "(" + point->getName() + ")";
 }
 

@@ -1,6 +1,7 @@
 """Tests for ``pymarty.visualization``: diagram export, LaTeX and GRAFED."""
 
 import os
+import re
 import stat
 from pathlib import Path
 
@@ -64,6 +65,20 @@ def test_latex_is_a_standalone_tikz_document(compton: Amplitude) -> None:
 def test_feynman_rules_have_a_latex_document() -> None:
     document = latex(compute_feynman_rules(QED()))
     assert "\\documentclass" in document
+
+
+def test_model_summary_prints_particle_names_as_math() -> None:
+    document = latex(QED())
+    assert "$\\psi^{*}$" in document
+    assert "\\textbackslash" not in document
+
+
+def test_lagrangian_derivatives_show_only_the_minkowski_index() -> None:
+    document = latex(QED())
+    assert re.search(
+        r"\\overline\{\\psi\}\\gamma\^\{(\\\w+)\}\\partial_\{\1\}\\psi", document
+    )
+    assert "(X)" not in document
 
 
 def test_display_without_latex_prints_the_text_form(

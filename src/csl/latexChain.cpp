@@ -16,6 +16,7 @@
 #include "latexChain.h"
 #include "indicial.h"
 #include "space.h"
+#include "tensorField.h"
 #include <algorithm>
 #include <limits>
 
@@ -65,15 +66,25 @@ walk(std::vector<ChainNode> const &nodes, size_t start, size_t exitPort)
 std::string latexChainFactor(ChainNode const &node, bool transposed)
 {
     auto const &element = static_cast<TensorElement const &>(*node.expr);
-    std::string core    = element.getLatexDisplayName();
-    if (not node.extras.empty()) {
-        bool isField = element.getType() == Type::TensorFieldElement;
-        core += isField ? "_{" : "^{";
-        for (auto const &index : node.extras)
-            core += index.printLaTeX();
-        core += "}";
+    std::string core;
+    if (element.getType() == Type::TDerivativeElement) {
+        Expr operand = node.expr->getOperand();
+        auto const &field
+            = static_cast<TensorElement const &>(*operand);
+        core = "\\partial" + latexIndexScripts(node.extras)
+               + field.getLatexDisplayName() + field.getLatexPointSuffix();
     }
-    core += element.getLatexPointSuffix();
+    else {
+        core = element.getLatexDisplayName();
+        if (not node.extras.empty()) {
+            bool isField = element.getType() == Type::TensorFieldElement;
+            core += isField ? "_{" : "^{";
+            for (auto const &index : node.extras)
+                core += index.printLaTeX();
+            core += "}";
+        }
+        core += element.getLatexPointSuffix();
+    }
     return transposed ? latexScriptBase(core, true) + "^{T}" : core;
 }
 
@@ -117,6 +128,23 @@ bool blockKeepsOrder(vector_expr const         &factors,
     return true;
 }
 
+// A tensor whose indices are all matrix ports. A derivative of such a tensor
+// can be a factor of a matrix chain, its derivative index being the only
+// index printed.
+bool isMatrixTensor(Expr const &expr)
+{
+    auto type = expr->getType();
+    if (type != Type::TensorElement and type != Type::TensorFieldElement)
+        return false;
+    auto structure = expr->getIndexStructure();
+    for (auto const &index : structure.getIndex()) {
+        auto space = index.getSpace();
+        if (space == nullptr or not space->getMatrixPrinting())
+            return false;
+    }
+    return true;
+}
+
 } // namespace
 
 std::vector<LatexMatrixChain> getMatrixChains(vector_expr const &factors)
@@ -126,8 +154,13 @@ std::vector<LatexMatrixChain> getMatrixChains(vector_expr const &factors)
     std::vector<size_t>             positionOf;
     std::vector<size_t>             nodeAt(factors.size(), noNode);
     for (size_t p = 0; p != factors.size(); ++p) {
-        if (factors[p]->getType() != Type::TensorElement
-            and factors[p]->getType() != Type::TensorFieldElement)
+        auto type = factors[p]->getType();
+        if (type == Type::TDerivativeElement) {
+            if (not isMatrixTensor(factors[p]->getOperand()))
+                continue;
+        }
+        else if (type != Type::TensorElement
+                 and type != Type::TensorFieldElement)
             continue;
         auto structure = factors[p]->getIndexStructure();
         indexOf[p]     = structure.getIndex();

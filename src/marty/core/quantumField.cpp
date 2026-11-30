@@ -1296,8 +1296,11 @@ std::string QuantumField::decorateName(std::string const &name) const
 
 std::string QuantumField::decorateExpression(std::string const &expr) const
 {
-    if (getConjugated() and isBosonic())
+    if (getConjugated() and isBosonic()) {
+        if (expr.find('^') != std::string::npos)
+            return "{" + expr + "}^{\\dagger}";
         return expr + "^{\\dagger}";
+    }
     return expr;
 }
 

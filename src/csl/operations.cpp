@@ -32,6 +32,7 @@
 #include "utils.h"
 #include "vector.h"
 #include <algorithm>
+#include <cctype>
 using namespace std;
 
 namespace csl {
@@ -1521,7 +1522,7 @@ void Prod::printCode(int, std::ostream &out) const
 
 namespace {
 
-enum class LatexKind { Numerical, Imaginary, Other };
+enum class LatexKind { Numerical, Imaginary, Chain, Other };
 
 struct LatexItem {
     Expr        expr; //!< Printed at factor level unless text is set.
@@ -1544,6 +1545,10 @@ std::string printLatexItems(std::vector<LatexItem> const &items)
                 res += "\\,";
             else if (cur.rfind("\\left(", 0) == 0)
                 res += "\\cdot";
+            else if (prev == LatexKind::Chain and not cur.empty()
+                     and std::isalpha(static_cast<unsigned char>(cur[0]))
+                     and std::isalpha(static_cast<unsigned char>(res.back())))
+                res += "\\,";
         }
         res += cur;
     }
@@ -1578,7 +1583,7 @@ string Prod::printLaTeX(int mode) const
         if (inChain[p]) {
             if (chainAt.count(p))
                 numerators.push_back(
-                    LatexItem{nullptr, chainAt[p], LatexKind::Other});
+                    LatexItem{nullptr, chainAt[p], LatexKind::Chain});
             continue;
         }
         auto const &a = argument[p];

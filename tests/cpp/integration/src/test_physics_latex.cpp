@@ -18,7 +18,7 @@ TEST(PhysicsLatex, fermionMassTerm)
     SM_Model   sm;
     csl::Index al = DiracIndex("\\alpha");
     csl::Expr  e  = sm.getParticle("e")(al);
-    EXPECT_EQ(latex(csl::GetComplexConjugate(e) * e), "\\overline{e}(X)e(X)");
+    EXPECT_EQ(latex(csl::GetComplexConjugate(e) * e), "\\overline{e}e");
 }
 
 TEST(PhysicsLatex, fermionVectorCurrent)
@@ -30,7 +30,7 @@ TEST(PhysicsLatex, fermionVectorCurrent)
     csl::Expr  current = csl::GetComplexConjugate(sm.getParticle("e")(al))
                          * dirac4.gamma({+mu, al, be})
                          * sm.getParticle("e")(be);
-    EXPECT_EQ(latex(current), "\\overline{e}(X)\\gamma^{\\mu}e(X)");
+    EXPECT_EQ(latex(current), "\\overline{e}\\gamma^{\\mu}e");
 }
 
 TEST(PhysicsLatex, quarkFlavorChangingCurrent)
@@ -43,7 +43,7 @@ TEST(PhysicsLatex, quarkFlavorChangingCurrent)
     csl::Expr  current = csl::GetComplexConjugate(sm.getParticle("u")({c, al}))
                          * dirac4.gamma({+mu, al, be})
                          * sm.getParticle("d")({c, be});
-    EXPECT_EQ(latex(current), "\\overline{u}_{c}(X)\\gamma^{\\mu}d_{c}(X)");
+    EXPECT_EQ(latex(current), "\\overline{u}_{c}\\gamma^{\\mu}d_{c}");
 }
 
 TEST(PhysicsLatex, coupledFermionVectorCurrent)
@@ -56,14 +56,14 @@ TEST(PhysicsLatex, coupledFermionVectorCurrent)
     csl::Expr  current = g * csl::GetComplexConjugate(sm.getParticle("e")(al))
                          * dirac4.gamma({+mu, al, be})
                          * sm.getParticle("e")(be);
-    EXPECT_EQ(latex(current), "g_e\\overline{e}(X)\\gamma^{\\mu}e(X)");
+    EXPECT_EQ(latex(current), "g_e\\overline{e}\\gamma^{\\mu}e");
 }
 
 TEST(PhysicsLatex, higgsSquared)
 {
     SM_Model  sm;
     csl::Expr h = sm.getParticle("h")();
-    EXPECT_EQ(latex(h * h), "h(X)^{2}");
+    EXPECT_EQ(latex(h * h), "h^{2}");
 }
 
 TEST(PhysicsLatex, gaugeBosonConjugate)
@@ -71,7 +71,7 @@ TEST(PhysicsLatex, gaugeBosonConjugate)
     SM_Model   sm;
     csl::Index mu = MinkowskiIndex("\\mu");
     EXPECT_EQ(latex(csl::GetComplexConjugate(sm.getParticle("W")(mu))),
-              "W_{\\mu}(X)^{\\dagger}");
+              "W_{\\mu}^{\\dagger}");
 }
 
 TEST(PhysicsLatex, gaugeBosonKineticSquare)
@@ -80,7 +80,7 @@ TEST(PhysicsLatex, gaugeBosonKineticSquare)
     csl::Index mu = MinkowskiIndex("\\mu");
     Particle   W  = sm.getParticle("W");
     EXPECT_EQ(latex(csl::GetComplexConjugate(W(+mu)) * W(-mu)),
-              "W_{\\mu}(X)W^{\\mu}(X)^{\\dagger}");
+              "W_{\\mu}{W^{\\mu}}^{\\dagger}");
 }
 
 TEST(PhysicsLatex, smInputNamesAreGreekAndSubscripted)
@@ -107,5 +107,5 @@ TEST(PhysicsLatex, fermionMassSum)
     csl::Expr  uMass = csl::GetComplexConjugate(sm.getParticle("u")({c, al}))
                        * sm.getParticle("u")({c, al});
     EXPECT_EQ(latex(eMass - uMass),
-              "\\overline{e}(X)e(X) - \\overline{u}_{c}(X)u_{c}(X)");
+              "\\overline{e}e - \\overline{u}_{c}u_{c}");
 }
