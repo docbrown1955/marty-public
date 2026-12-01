@@ -144,9 +144,10 @@ Create a virtual environment with pytest, then configure and build the `_pymarty
 
 ``` bash
     python3 -m venv /path/to/venv
-    /path/to/venv/bin/pip install pytest
+    . /path/to/venv/bin/activate
+    pip install -r requirements.txt
     mkdir build && cd build
-    cmake .. -DMARTY_BUILD_PYTHON=ON -DPython_EXECUTABLE=/path/to/venv/bin/python
+    cmake .. -DMARTY_BUILD_PYTHON=ON -DCMAKE_BUILD_TYPE=Release
     cmake --build . --target _pymarty -j
 ```
 
@@ -158,19 +159,7 @@ The build copies the Python package into `<build>/python/pymarty/`.
     ctest -L python
 ```
 
-This runs the pytest suite (`tests/python`, with `-m "not slow"`) and the parity check. To run pytest directly:
-
-``` bash
-    PYTHONPATH=<build>/python /path/to/venv/bin/python -m pytest -m "not slow" -q
-```
-
 ### Use
-
-Add the build copy to `PYTHONPATH`:
-
-``` bash
-    export PYTHONPATH=<build>/python
-```
 
 ``` python
     from pymarty import symbolic
