@@ -39,6 +39,7 @@ FeynmanRule::FeynmanRule(FeynmanRule const &other)
 FeynmanRule &FeynmanRule::operator=(FeynmanRule const &other)
 {
     fieldProduct = other.fieldProduct;
+    legMomenta   = other.legMomenta;
     setInteractionTerm(other.term);
     diagram = other.diagram;
     expr    = DeepRefreshed(other.expr);
@@ -108,9 +109,9 @@ FeynmanRule::FeynmanRule(mty::Model &model, TermType const &t_term)
         fieldProduct[i1].conjugate();
     }
     csl::ScopedProperty p1(&mty::option::applyMomentumConservation, false);
-    csl::ScopedProperty p2(&mty::option::applyInsertionOrdering, false);
     FeynOptions         options;
     options.setFeynmanRuleMode();
+    options.orderInsertions = false;
     Kinematics kinematics(GetInsertion(insertions), momenta, false);
     auto       res = model.computeAmplitude(
         Order::TreeLevel, GetInsertion(insertions), kinematics, options);
@@ -142,6 +143,7 @@ FeynmanRule::FeynmanRule(mty::Model &model, TermType const &t_term)
     }
     expr = fermionicFactor(fieldProduct)
            * csl::Factored(csl::sum_s(expressions));
+    legMomenta = momenta;
     for (auto fieldParent : nonphysical)
         fieldParent->setPhysical(false);
     for (auto fieldParent : disabled)
@@ -151,6 +153,11 @@ FeynmanRule::FeynmanRule(mty::Model &model, TermType const &t_term)
 std::vector<QuantumField> &FeynmanRule::getFieldProduct()
 {
     return fieldProduct;
+}
+
+std::vector<csl::Tensor> const &FeynmanRule::getLegMomenta() const
+{
+    return legMomenta;
 }
 
 std::vector<QuantumField> const &FeynmanRule::getFieldProduct() const

@@ -2827,7 +2827,20 @@ std::string latexScriptBase(std::string const &name, bool scripted)
 {
     bool hasScript = name.find('_') != std::string::npos
                      or name.find('^') != std::string::npos;
-    return (scripted and hasScript) ? "{" + name + "}" : name;
+    if (not scripted or not hasScript)
+        return name;
+    if (name.size() >= 2 and name.front() == '{' and name.back() == '}') {
+        int depth = 0;
+        for (size_t i = 0; i != name.size(); ++i) {
+            if (name[i] == '{')
+                ++depth;
+            else if (name[i] == '}' and --depth == 0 and i + 1 != name.size())
+                break;
+            if (i + 1 == name.size())
+                return name;
+        }
+    }
+    return "{" + name + "}";
 }
 
 std::string latexIndexScripts(std::vector<Index> const &indices)
@@ -2876,8 +2889,8 @@ string TensorElement::printLaTeX(int) const
         and indices[0].getSpace() != nullptr
         and indices[0].getSpace()->getMatrixPrinting())
         return "\\mathrm{Tr}\\left(" + getLatexDisplayName() + "\\right)";
-    std::string res
-        = latexScriptBase(getLatexDisplayName(), not indices.empty());
+    std::string res = latexScriptBase(getLatexDisplayName(),
+                                      not indices.empty() or isComplexConjugate());
     if (not indices.empty()) {
         res += latexIndexScripts(indices);
     }

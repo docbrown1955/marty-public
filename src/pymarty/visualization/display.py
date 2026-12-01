@@ -1,0 +1,89 @@
+"""Display of models, amplitudes and Feynman rules, like MARTY's C++ ``Display``.
+
+In a notebook the LaTeX rendering is shown by default; elsewhere the text
+form is printed, as the C++ ``Display`` does in a terminal.
+"""
+
+from __future__ import annotations
+
+import warnings
+
+from pymarty.calculation import Amplitude, FeynmanRules
+from pymarty.calculation.diagram import Diagram
+from pymarty.errors import MartyStateError
+from pymarty.modeling import Model
+from pymarty.symbolic import Expr, EvalMode
+from pymarty.visualization.render import render_png
+
+
+def _in_notebook() -> bool:
+    try:
+        from IPython import get_ipython
+    except ImportError:
+        return False
+    shell = get_ipython()
+    return shell is not None and "IPKernelApp" in shell.config
+
+
+def _text(obj: Model | Amplitude | Diagram | FeynmanRules | Expr) -> str:
+    if isinstance(obj, FeynmanRules):
+        return "\n".join(f"({index}) : {obj.str(index)}" for index in range(len(obj)))
+    if isinstance(obj, Amplitude):
+        return obj.display()
+    if isinstance(obj, Diagram):
+        return str(obj.expression)
+    return str(obj)
+
+
+def _expr_latex(expr: Expr, *, expand: bool, relabel: bool) -> str:
+    if expand:
+        expr = expr.evaluate(mode=EvalMode.Abbreviation)
+    if relabel:
+        expr = expr.relabel_indices()
+    return expr.to_latex()
+
+
+def display(
+    obj: Model | Amplitude | Diagram | FeynmanRules | Expr,
+    *,
+    latex: bool | None = None,
+    expand: bool = True,
+    relabel: bool = True,
+) -> None:
+    """Shows a model, an amplitude, a diagram, Feynman rules or an expression.
+
+    ``latex`` shows the LaTeX rendering, and defaults to True inside a
+    notebook. Models, amplitudes, diagrams and rules are rendered as a PNG
+    image, which needs a LaTeX installation; an expression is shown as a
+    MathJax formula. An amplitude shows every diagram, each with its
+    expression; a diagram, such as ``amplitude[0]``, shows only that one.
+    For an expression, ``expand`` expands the abbreviations and ``relabel``
+    renames its indices, both by default.
+    When LaTeX cannot be rendered, the text form is printed with a warning.
+    The text form ignores ``expand`` and ``relabel``.
+    """
+    if latex is None:
+        latex = _in_notebook()
+    if latex:
+        try:
+            from IPython.display import Image, Math
+            from IPython.display import display as show_image
+        except ImportError:
+            warnings.warn(
+                "IPython is not installed; printing the text form.", stacklevel=2
+            )
+        else:
+            if isinstance(obj, Expr):
+                show_image(Math(_expr_latex(obj, expand=expand, relabel=relabel)))
+                return
+            try:
+                png = render_png(obj)
+            except MartyStateError as error:
+                warnings.warn(
+                    f"LaTeX rendering unavailable, printing the text form: {error}",
+                    stacklevel=2,
+                )
+            else:
+                show_image(Image(data=png, format="png"))
+                return
+    print(_text(obj))

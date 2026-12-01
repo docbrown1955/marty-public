@@ -517,6 +517,30 @@ std::string LatexFeynmanRule(FeynmanRule const &rule);
  * "Feynman vertex for $<fields>$" followed by LatexFeynmanRule().
  */
 std::string LatexFeynmanRules(std::vector<FeynmanRule> const &rules);
+
+/*!
+ * \brief LaTeX of an expression, with abbreviations expanded, hard-factored
+ * and with refreshed indices.
+ */
+std::string LatexExpression(csl::Expr const &expr);
+
+/*!
+ * \brief LaTeX of the model: gauge group, particle table and Lagrangian.
+ */
+std::string LatexModel(mty::ModelData const &model);
+
+/*!
+ * \brief LaTeX of every diagram of the amplitude, each one followed by its
+ * expression.
+ */
+std::string LatexAmplitudeDiagrams(mty::Amplitude const &amplitude);
+
+/*!
+ * \brief LaTeX of one diagram of the amplitude, followed by its expression.
+ */
+std::string LatexAmplitudeDiagram(mty::Amplitude const &amplitude,
+                                  size_t                index);
+
 void        Show(std::vector<std::shared_ptr<wick::Graph>> const &diagrams,
                  bool                                             showMomenta = true);
 void        Show(mty::Amplitude const &diagrams);

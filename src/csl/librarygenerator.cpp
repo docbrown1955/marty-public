@@ -307,6 +307,10 @@ void LibraryGenerator::printParamStruct() const
     LibraryGroup::gatherParameters(groups, "param_t");
     groups.erase(groups.end() - 1);
     dummy->setForcedParameters(outputParams(diagData, massExpressions));
+    cParamFields = dummy->getParameters();
+    cParamFields.insert(cParamFields.end(),
+                        dummy->getForcedParameters().begin(),
+                        dummy->getForcedParameters().end());
 
     if (cppLibrary) {
         file paramFile(incPathCpp() + "/params.h");

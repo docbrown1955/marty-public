@@ -24,8 +24,8 @@ MARTY - A C++ framework automating symbolic calculations Beyond the Standard Mod
 
 In the following some possibilities to get started easily with `MARTY`, once installed, are presented. For installation instructions, see the following section.
 
-Several sample programs are given in the `examples/` directory, each in a different model. 
-Once `MARTY` has been built, it is possible to run any example from the `build/examples/` directory.
+Several sample programs are given in the `usage_examples/cpp/` directory, each in a different model. 
+Once `MARTY` has been built, it is possible to run any example from the `build/usage_examples/cpp/` directory.
 
  - **Complete first example \[`gettingStarted`\]:** Extended first view at `MARTY` features, explained in details on the [website](https://marty.in2p3.fr/gettingStarted.html). This example is simple but rather complete, from model building to code generation.
  - **Simple models and calculations \[`sampleScalar`, `sampleSQED`, `sampleQED`\]:** Get a first simple view of model building in `MARTY` and how to perform simple amplitude calculations.
@@ -132,6 +132,64 @@ It is possible to get the output of failed tests (e.g. to include in a bug fix r
     ctest --output-on-failure
 ```
 
+## Python API (`pymarty`)
+
+The Python binding exposes the symbolic API (`Expr`, transforms, `Space`, `Index`, `tensor()`, `tensor_field()`, `tensor_derivative()`, `ComplexProperty`, `relabel()`) as the `pymarty` package. It is built from source only: wheels are not published yet.
+
+Requirements: Python 3.10 or newer (with development headers), a C++23 compiler, CMake 3.22+. pybind11 is fetched automatically if it is not installed.
+
+### Build
+
+Create a virtual environment with pytest, then configure and build the `_pymarty` target from a build directory:
+
+``` bash
+    python3 -m venv /path/to/venv
+    . /path/to/venv/bin/activate
+    pip install -r requirements.txt
+    mkdir build && cd build
+    cmake .. -DMARTY_BUILD_PYTHON=ON -DCMAKE_BUILD_TYPE=Release
+    cmake --build . --target _pymarty -j
+```
+
+The build copies the Python package into `<build>/python/pymarty/`.
+
+### Test
+
+``` bash
+    ctest -L python
+```
+
+### Use
+
+``` python
+    from pymarty import symbolic
+
+    x = symbolic.variable("x")
+    y = symbolic.variable("y")
+    expr = (x + y) ** 2
+    print(expr.expand())             # x^2 + 2*x*y + y^2
+    print(expr.replace({x: 2}))      # (2 + y)^2
+    print(symbolic.sqrt(4) == 2)     # True
+```
+
+Tensor fields and their tensorial derivatives are built from a point tensor `X` of a space. A field takes its indices, then the point; a derivative takes the derivative index, then the point, and is applied to an operand with a call:
+
+``` python
+    from pymarty import symbolic
+
+    euclid = symbolic.Euclid_R3
+    X = symbolic.tensor("X", [euclid])
+    F = symbolic.tensor_field("F", euclid, [euclid])
+    d = symbolic.tensor_derivative("d", euclid)
+    mu = euclid.index("mu")
+    nu = euclid.index("nu")
+    expr = d(mu, X)(X(nu))           # free indices: mu, nu
+    field = F(mu, X)                 # free index: mu
+```
+
+The `complex_property=` keyword of `constant()`, `variable()` and `tensor()` takes a `ComplexProperty` value (`Complex`, `Real` or `Imaginary`).
+
+Printed output uses the CSL notation: infinity prints as `INF` (Python name `symbolic.infinity`), and `Expr.to_latex()` gives LaTeX. Docstrings are in the modules and carry runnable examples (`python -m doctest`-style, also checked by `tests/python/symbolic/test_docstrings.py`). Errors are raised as subclasses of `pymarty.errors.MartyError`.
 
 ## Environment variables
 

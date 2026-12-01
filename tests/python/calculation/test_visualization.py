@@ -1,0 +1,161 @@
+"""Tests for ``pymarty.visualization``: diagram export, LaTeX and GRAFED."""
+
+import os
+import re
+import stat
+from pathlib import Path
+
+import pytest
+from pymarty.modeling.models.qed import QED
+
+from pymarty.calculation import (
+    Amplitude,
+    Order,
+    compute_amplitude,
+    compute_feynman_rules,
+    incoming,
+    outgoing,
+)
+from pymarty.errors import MartyStateError, MartyTypeError, MartyValueError
+from pymarty.visualization import (
+    display,
+    export_json,
+    grafed,
+    latex,
+    render_png,
+    save,
+    show,
+)
+
+PSI = "\\psi"
+
+
+@pytest.fixture(scope="module")
+def compton() -> Amplitude:
+    model = QED()
+    return compute_amplitude(
+        model,
+        Order.TREE,
+        [incoming(PSI), incoming("A"), outgoing(PSI), outgoing("A")],
+    )
+
+
+def _fake_grafed(directory: Path, body: str) -> Path:
+    script = directory / "grafed-gui"
+    script.write_text("#!/bin/sh\n" + body + "\n")
+    script.chmod(0o755)
+    return script
+
+
+def test_saved_diagram_file_is_readable_by_the_owner_only(
+    compton: Amplitude, tmp_path: Path
+) -> None:
+    target = tmp_path / "diagrams.json"
+    save(compton, str(target))
+    assert '"diagrams"' in target.read_text()
+    assert stat.S_IMODE(os.stat(target).st_mode) == 0o600
+
+
+def test_latex_is_a_standalone_tikz_document(compton: Amplitude) -> None:
+    document = latex(compton)
+    assert "\\documentclass" in document
+    assert "tikzpicture" in document
+
+
+def test_feynman_rules_have_a_latex_document() -> None:
+    document = latex(compute_feynman_rules(QED()))
+    assert "\\documentclass" in document
+
+
+def test_model_summary_prints_particle_names_as_math() -> None:
+    document = latex(QED())
+    assert "$\\psi^{*}$" in document
+    assert "\\textbackslash" not in document
+
+
+def test_lagrangian_derivatives_show_only_the_minkowski_index() -> None:
+    document = latex(QED())
+    assert re.search(
+        r"\\overline\{\\psi\}\\gamma\^\{(\\\w+)\}\\partial_\{\1\}\\psi", document
+    )
+    assert "(X)" not in document
+
+
+def test_display_without_latex_prints_the_text_form(
+    compton: Amplitude, capsys: pytest.CaptureFixture[str]
+) -> None:
+    display(compton, latex=False)
+    assert capsys.readouterr().out.strip() == compton.display().strip()
+
+
+def test_amplitude_is_a_sequence_of_diagrams(compton: Amplitude) -> None:
+    assert len(compton) == len(compton.diagrams) > 1
+    assert compton[0].index == 0
+    with pytest.raises(IndexError):
+        compton[len(compton)]
+
+
+def test_latex_of_one_diagram_has_only_that_diagram(compton: Amplitude) -> None:
+    single = latex(compton[0])
+    assert "Diagram $1$" in single
+    assert "Diagram $2$" not in single
+    full = latex(compton)
+    assert "Diagram $2$" in full
+
+
+def test_display_of_one_diagram_without_latex_prints_its_expression(
+    compton: Amplitude, capsys: pytest.CaptureFixture[str]
+) -> None:
+    display(compton[0], latex=False)
+    assert capsys.readouterr().out.strip() == str(compton[0].expression).strip()
+
+
+def test_display_of_a_diagram_is_a_single_block_for_render(compton: Amplitude) -> None:
+    assert latex(compton[1]).count("\\begin{align*}") == 1
+
+
+def test_export_refuses_non_amplitudes() -> None:
+    with pytest.raises(MartyTypeError):
+        export_json("not an amplitude")  # type: ignore[arg-type]
+
+
+def test_explicit_grafed_path_must_be_executable(tmp_path: Path) -> None:
+    not_executable = tmp_path / "grafed-gui"
+    not_executable.write_text("")
+    with pytest.raises(MartyValueError):
+        grafed.find(not_executable)
+
+
+def test_grafed_is_found_from_the_environment(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    script = _fake_grafed(tmp_path, "exit 0")
+    monkeypatch.setenv("MARTY_GRAFED", str(script))
+    assert grafed.find() == str(script)
+    assert grafed.is_available()
+
+
+def test_show_passes_the_diagram_file_and_returns_the_exit_status(
+    compton: Amplitude, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The fake viewer exits 3 only when it receives a non-empty file.
+    script = _fake_grafed(tmp_path, '[ -s "$1" ] && exit 3\nexit 4')
+    monkeypatch.setenv("MARTY_GRAFED", str(script))
+    assert show(compton, wait=True) == 3
+
+
+def test_show_without_grafed_is_a_state_error(
+    compton: Amplitude, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.delenv("MARTY_GRAFED", raising=False)
+    monkeypatch.setenv("PATH", str(tmp_path))
+    with pytest.raises(MartyStateError):
+        show(compton)
+
+
+def test_render_png_without_latex_is_a_state_error(
+    compton: Amplitude, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("PATH", str(tmp_path))
+    with pytest.raises(MartyStateError):
+        render_png(compton)

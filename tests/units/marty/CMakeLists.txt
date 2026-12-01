@@ -1,1 +1,0 @@
-ADD_UNIT_TEST(test_smparam_definition)

@@ -560,9 +560,19 @@ class Graph {
 
     bool compare(const Graph                        &other,
                  std::map<csl::Tensor, csl::Tensor> &mapping,
-                 bool                                fieldBlind = false) const;
+                 bool                                fieldBlind = false,
+                 bool                                chiralityBlind = false) const;
 
     bool compare(const Graph &other, bool fieldBlind = false) const;
+
+    /*!
+     * \brief Tells if two graphs have the same topology and the same fields,
+     * where the two chiral components of a DiracFermion are identified.
+     * \details Diagrams that only differ by the chirality of their internal
+     * fermion lines share the same Dirac structure, and their projectors are
+     * already encoded in their expressions.
+     */
+    bool compareUpToChirality(const Graph &other) const;
 
     void contractHighMass(mty::QuantumFieldParent const *field);
 
@@ -705,7 +715,8 @@ class Graph {
         const Node                         *nodeA,
         const Node                         *nodeB,
         std::map<csl::Tensor, csl::Tensor> &constraints,
-        bool                                fieldBlind = false);
+        bool                                fieldBlind     = false,
+        bool                                chiralityBlind = false);
 
   private:
     mutable std::vector<std::shared_ptr<Node>> sortedNodes;

@@ -1,5 +1,5 @@
 add_subdirectory(core)
-add_subdirectory(models)
+add_subdirectory(${CMAKE_SOURCE_DIR}/builtin_models/cpp/marty/models ${CMAKE_CURRENT_BINARY_DIR}/models)
 add_subdirectory(sgl)
 add_subdirectory(ufo)
 add_subdirectory(lha)
@@ -16,6 +16,11 @@ target_link_libraries(marty PUBLIC
     sgl 
     marty-models 
     marty-gamma-api
+    marty-group-api
+    marty-modeling-api
+    marty-calculation-api
+    marty-visualization-api
+    marty-simulation-api
     GSL::gsl
     GSL::gslcblas
     ${PROJECT_BINARY_DIR}/libooptools.so
@@ -32,6 +37,11 @@ target_link_libraries(marty-static PUBLIC
     sgl 
     marty-models 
     marty-gamma-api
+    marty-group-api
+    marty-modeling-api
+    marty-calculation-api
+    marty-visualization-api
+    marty-simulation-api
     GSL::gsl
     GSL::gslcblas
     ${PROJECT_BINARY_DIR}/libooptools.so

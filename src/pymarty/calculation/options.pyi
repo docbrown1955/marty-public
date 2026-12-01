@@ -1,0 +1,3 @@
+from contextlib import AbstractContextManager
+
+def set_options(**flags: bool) -> AbstractContextManager[None]: ...

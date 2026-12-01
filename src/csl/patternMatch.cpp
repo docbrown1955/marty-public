@@ -75,8 +75,8 @@ void compress_impl(std::vector<csl::Expr> &expressions, size_t nIter)
             csl::DeepHardFactor(expr);
         }
     }
-    csl::Abbrev::removeAbbreviations("SubSum");
-    csl::Abbrev::removeAbbreviations("SubProd");
+    csl::Abbrev::removeAbbreviations("SubSum;\\text{SubSum}}");
+    csl::Abbrev::removeAbbreviations("SubProd;\\text{SubProd}}");
 }
 
 void compress(std::vector<csl::Expr> &expressions, size_t nIter)

@@ -1,0 +1,3 @@
+from pymarty.symbolic.expr import Expr
+
+def renamed_indices(expr: Expr) -> Expr: ...

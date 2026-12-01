@@ -18,6 +18,7 @@
 #include "commutation.h"
 #include "comparison.h"
 #include "error.h"
+#include "indicial.h"
 #include "libmacros.h"
 #include "operations.h"
 #include "utils.h"
@@ -180,7 +181,8 @@ void Constant::printCode(int, std::ostream &out) const
 
 string Constant::printLaTeX(int) const
 {
-    return decorateExpression(parent->getLatexName());
+    return decorateExpression(
+        latexScriptBase(parent->getLatexName(), isComplexConjugate()));
 }
 
 std::vector<Parent> Constant::getSubSymbols() const
@@ -395,7 +397,8 @@ void Variable::printCode(int, std::ostream &out) const
 
 string Variable::printLaTeX(int) const
 {
-    return decorateExpression(getLatexName());
+    return decorateExpression(
+        latexScriptBase(getLatexName(), isComplexConjugate()));
 }
 
 std::vector<Parent> Variable::getSubSymbols() const

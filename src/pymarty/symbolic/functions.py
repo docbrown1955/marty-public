@@ -1,0 +1,43 @@
+"""Elementary functions of expressions."""
+
+from pymarty._pymarty import (
+    abs,
+    acos,
+    acosh,
+    argument,
+    asin,
+    asinh,
+    atan,
+    atanh,
+    cos,
+    cosh,
+    exp,
+    log,
+    modulus,
+    sin,
+    sinh,
+    sqrt,
+    tan,
+    tanh,
+)
+
+__all__ = [
+    "abs",
+    "acos",
+    "acosh",
+    "argument",
+    "asin",
+    "asinh",
+    "atan",
+    "atanh",
+    "cos",
+    "cosh",
+    "exp",
+    "log",
+    "modulus",
+    "sin",
+    "sinh",
+    "sqrt",
+    "tan",
+    "tanh",
+]

@@ -59,6 +59,13 @@ class AmplitudeInitializer {
 
     Amplitude getAmplitude(std::vector<std::vector<size_t>> const &terms);
 
+    /*!
+     * \brief Merges diagrams that only differ by the chirality of their
+     * internal Dirac fermions, summing their expressions.
+     */
+    static void
+    mergeChiralityEquivalentDiagrams(std::vector<FeynmanDiagram> &diagrams);
+
     void initMomentumVertices(std::vector<FeynmanRule> &      localRules,
                               std::map<csl::Tensor, size_t> & vertexIds,
                               std::vector<csl::Tensor> const &vertices,
@@ -100,8 +107,10 @@ class AmplitudeInitializer {
     static std::vector<csl::Tensor> getVertices(size_t N);
 
     /**
-     * @brief Order the field insertions (important for fermion ordering),
-     * applying the permutation to the associated kinematics.
+     * @brief Order the field insertions, applying the permutation to the
+     * associated kinematics. Fermionic insertions are left in place when
+     * FeynOptions::keepFermionInsertionOrder is set (a fermion order was
+     * provided by the user), otherwise the fermion order is relabelled.
      *
      * @param insertions Insertions to order.
      * @param kinematics Kinematics that will follow the same order as the

@@ -16,20 +16,42 @@
 #include "drawer.h"
 #include "graph.h"
 
+#include <fcntl.h>
+#include <spawn.h>
+#include <unistd.h>
+
+#include <cstdlib>
+#include <string>
+#include <vector>
+
 namespace mty {
 
 drawer::LatexLinker Drawer::buildDiagram(
-    std::shared_ptr<wick::Graph> const &graph, bool external, bool showMomenta)
+    std::shared_ptr<wick::Graph> const &graph,
+    bool                                external,
+    bool                                showMomenta,
+    std::vector<QuantumField> const    *externals)
 {
     csl::ScopedProperty idIndices(&csl::option::printIndexIds, false);
     auto                diagram = convertGraph(graph, true, external);
     std::vector<wick::Vertex> const &vertices = graph->getVertices();
     const size_t                     N        = vertices.size();
     drawer::LatexLinker              link(diagram);
+    // The external legs of the graph carry the points X_k, where X_k is the
+    // k-th insertion. When the externals of a Feynman rule are given, X_k is
+    // replaced by the momentum of the k-th insertion of that rule.
+    auto legMomentum = [&](QuantumField const &field) {
+        std::string point = field.getPoint()->getLatexName();
+        if (externals)
+            for (size_t k = 0; k != externals->size(); ++k)
+                if (point == "X_{" + std::to_string(k + 1) + "}")
+                    return std::string(
+                        (*externals)[k].getPoint()->getLatexName());
+        return point;
+    };
     for (size_t i = 0; i != N; ++i) {
         if (vertices[i][0]->field->isExternal()) {
-            std::string name = std::string(
-                vertices[i][0]->field->getPoint()->getLatexName());
+            std::string name = legMomentum(*vertices[i][0]->field);
             for (char &c : name)
                 if (c == 'X')
                     c = 'p';
@@ -159,9 +181,28 @@ static constexpr bool enableApp = true;
 void Drawer::launchViewer(std::vector<drawer::LatexLinker> const &links)
 {
     if constexpr (enableApp) {
-        drawer::LatexLinker::saveMultiple("/tmp/graphs.json", links);
-        [[maybe_unused]] int res = system("grafed-gui /tmp/graphs.json "
-                                          ">/dev/null 2>&1 & sleep 0.5");
+        std::string dir = "/tmp/marty-grafed-XXXXXX";
+        if (mkdtemp(dir.data()) == nullptr) {
+            return;
+        }
+        std::string const file = dir + "/graphs.json";
+        drawer::LatexLinker::saveMultiple(file, links);
+
+        posix_spawn_file_actions_t actions;
+        posix_spawn_file_actions_init(&actions);
+        posix_spawn_file_actions_addopen(
+            &actions, STDOUT_FILENO, "/dev/null", O_WRONLY, 0);
+        posix_spawn_file_actions_addopen(
+            &actions, STDERR_FILENO, "/dev/null", O_WRONLY, 0);
+
+        std::vector<char *> argv{const_cast<char *>("grafed-gui"),
+                                 const_cast<char *>(file.c_str()),
+                                 nullptr};
+
+        pid_t pid = 0;
+        posix_spawnp(
+            &pid, "grafed-gui", &actions, nullptr, argv.data(), environ);
+        posix_spawn_file_actions_destroy(&actions);
     }
 }
 
@@ -185,9 +226,10 @@ void Drawer::saveToJSON(
     saveToJSON(fileName, buildDiagrams(graphs, showMomenta));
 }
 
-std::string Drawer::buildLatex(std::shared_ptr<wick::Graph> const &graph)
+std::string Drawer::buildLatex(std::shared_ptr<wick::Graph> const &graph,
+                               std::vector<QuantumField> const    *externals)
 {
-    auto               link = buildDiagram(graph, true, true);
+    auto               link = buildDiagram(graph, true, true, externals);
     std::ostringstream latex;
     latex << link;
     return latex.str();

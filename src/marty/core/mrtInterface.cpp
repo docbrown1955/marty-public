@@ -249,19 +249,125 @@ void Show(std::vector<FeynmanRule> const &rules)
     Show(graphs, false);
 }
 
+namespace {
+
+std::string EscapeLatexText(std::string const &text)
+{
+    std::string out;
+    for (char c : text) {
+        switch (c) {
+        case '\\':
+            out += "\\textbackslash{}";
+            break;
+        case '~':
+            out += "\\textasciitilde{}";
+            break;
+        case '^':
+            out += "\\textasciicircum{}";
+            break;
+        case '_':
+        case '&':
+        case '%':
+        case '$':
+        case '#':
+        case '{':
+        case '}':
+            out += '\\';
+            out += c;
+            break;
+        default:
+            out += c;
+        }
+    }
+    return out;
+}
+
+// LaTeX of one term, with its abbreviations expanded and its indices relabelled.
+std::string LatexTerm(csl::Expr const &term)
+{
+    return LatexExpression(csl::RelabelIndices(
+        csl::Evaluated(term, csl::eval::abbreviation)));
+}
+
+// Rows "lhs &= term_1 \\ &+ term_2 \\ ..." of an aligned equation, one term
+// per row. Each term is printed with its indices relabelled on its own. The
+// rows carry no line break after the last one, so that several groups can be
+// stacked in the same aligned environment.
+std::string LatexAlignedRows(std::string const            &lhs,
+                             std::vector<csl::Expr> const &terms)
+{
+    std::ostringstream out;
+    if (terms.empty())
+        out << lhs << " &= 0";
+    for (size_t i = 0; i != terms.size(); ++i) {
+        auto const &term = terms[i];
+        if (i == 0)
+            out << lhs << " &= " << LatexTerm(term);
+        else if (term->getNumericalFactor()->evaluateScalar() < 0)
+            out << " \\\\\n&- " << LatexTerm(-term);
+        else
+            out << " \\\\\n&+ " << LatexTerm(term);
+    }
+    return out.str();
+}
+
+// One diagram of an amplitude: the diagram at its natural size, then its
+// expression with one term per line. Indices are relabelled on the whole
+// expression, so that free indices stay consistent across the terms.
+std::string LatexDiagramBlock(size_t                        index,
+                              std::shared_ptr<wick::Graph> const &graph,
+                              csl::Expr const              &expr)
+{
+    std::ostringstream out;
+    out << "Diagram $" << index + 1 << "$\n\\begin{center}\n$\\vcenter{\\hbox{"
+        << Drawer::buildLatex(graph) << "}}$\n\\end{center}\n";
+    csl::Expr whole = csl::RelabelIndices(
+        csl::Evaluated(expr, csl::eval::abbreviation));
+    std::vector<csl::Expr> terms = (whole->getType() == csl::Type::Sum)
+                                       ? whole->getVectorArgument()
+                                       : std::vector<csl::Expr>{whole};
+    std::string lhs = "i\\mathcal{M}_{" + std::to_string(index + 1) + "}";
+    out << "\\begin{align*}\n";
+    for (size_t i = 0; i != terms.size(); ++i) {
+        auto const &term = terms[i];
+        if (i == 0)
+            out << lhs << " &= " << LatexExpression(term);
+        else if (term->getNumericalFactor()->evaluateScalar() < 0)
+            out << "&- " << LatexExpression(-term);
+        else
+            out << "&+ " << LatexExpression(term);
+        out << (i + 1 == terms.size() ? "\n" : " \\\\\n");
+    }
+    if (terms.empty())
+        out << lhs << " &= 0\n";
+    out << "\\end{align*}\n";
+    return out.str();
+}
+
+} // namespace
+
+std::string LatexExpression(csl::Expr const &expr)
+{
+    return csl::DeepRefreshed(csl::DeepHardFactored(
+               csl::Evaluated(expr, csl::eval::abbreviation)))
+        ->printLaTeX(0);
+}
+
 std::string LatexFeynmanRuleValue(FeynmanRule const &rule)
 {
-    return csl::DeepRefreshed(csl::DeepHardFactored(csl::Evaluated(
-                                  rule.getExpr(), csl::eval::abbreviation)))
-        ->printLaTeX(0);
+    return LatexExpression(rule.getExpr());
 }
 
 std::string LatexFeynmanRule(FeynmanRule const &rule)
 {
     std::ostringstream out;
     out << "\\begin{center}\n";
+    auto legs = rule.getFieldProduct();
+    if (rule.getLegMomenta().size() == legs.size())
+        for (size_t i = 0; i != legs.size(); ++i)
+            legs[i].setPoint(rule.getLegMomenta()[i]);
     out << "$\\vcenter{\\hbox{\n"
-        << Drawer::buildLatex(rule.getDiagram())
+        << Drawer::buildLatex(rule.getDiagram(), &legs)
         << "}}\\quad= " << LatexFeynmanRuleValue(rule) << "$\n";
     out << "\\end{center}\n";
     return out.str();
@@ -277,9 +383,79 @@ std::string LatexFeynmanRules(std::vector<FeynmanRule> const &rules)
         for (auto field : rule_copy.getFieldProduct()) {
             out << field.printLaTeX(0);
         }
-        out << "$\n" << LatexFeynmanRule(rule_copy) << "\n";
+        out << "$ (all momenta incoming)\n" << LatexFeynmanRule(rule_copy) << "\n";
     }
     return out.str();
+}
+
+std::string LatexModel(ModelData const &model)
+{
+    std::ostringstream out;
+    out << "\\section*{Gauge}\n";
+    if (model.getGauge()) {
+        std::ostringstream gauge;
+        gauge << *model.getGauge();
+        out << "\\texttt{" << EscapeLatexText(gauge.str()) << "}\n";
+    }
+
+    auto const &particles = model.getParticles();
+    out << "\\section*{Particles (" << particles.size() << ")}\n";
+    out << "\\begin{tabular}{llll}\n\\hline\n"
+        << "Name & Mass & Spin & Gauge irrep \\\\\n\\hline\n";
+    for (auto const &part : particles) {
+        std::ostringstream irrep;
+        irrep << part->getGaugeIrrep();
+        out << "$" << csl::latexScriptBase(part->getLatexName(),
+                                            not part->isSelfConjugate());
+        if (not part->isSelfConjugate())
+            out << "^{*}";
+        out << "$";
+        out << " & $" << LatexExpression(part->getMass()) << "$ & $"
+            << LatexExpression(csl::int_s(part->getSpinDimension() - 1) / 2)
+            << "$ & " << EscapeLatexText(irrep.str()) << " \\\\\n";
+    }
+    out << "\\hline\n\\end{tabular}\n";
+
+    auto const &lagrangian = model.getLagrangian();
+    auto        toExprs    = [](std::vector<Lagrangian::TermType> const &terms) {
+        std::vector<csl::Expr> exprs;
+        for (auto const &term : terms)
+            exprs.push_back(term->getFullExpression());
+        return exprs;
+    };
+    out << "\\section*{Lagrangian (" << lagrangian.fullSize() << " terms)}\n";
+    // One aligned environment for the three parts, so that their equal signs
+    // share the same column.
+    out << "\\begin{align*}\n"
+        << LatexAlignedRows("\\mathcal{L}_{\\text{kin}}",
+                            toExprs(lagrangian.kinetic))
+        << " \\\\[0.6em]\n"
+        << LatexAlignedRows("\\mathcal{L}_{\\text{mass}}",
+                            toExprs(lagrangian.mass))
+        << " \\\\[0.6em]\n"
+        << LatexAlignedRows("\\mathcal{L}_{\\text{int}}",
+                            toExprs(lagrangian.interaction))
+        << "\n\\end{align*}\n";
+    return out.str();
+}
+
+
+std::string LatexAmplitudeDiagrams(mty::Amplitude const &amplitude)
+{
+    std::ostringstream out;
+    auto graphs      = amplitude.obtainGraphs();
+    auto expressions = amplitude.obtainExpressions();
+    for (size_t i = 0; i != graphs.size(); ++i)
+        out << LatexDiagramBlock(i, graphs[i], expressions[i]);
+    return out.str();
+}
+
+std::string LatexAmplitudeDiagram(mty::Amplitude const &amplitude,
+                                  size_t                index)
+{
+    auto graphs      = amplitude.obtainGraphs();
+    auto expressions = amplitude.obtainExpressions();
+    return LatexDiagramBlock(index, graphs.at(index), expressions.at(index));
 }
 
 void Show(std::vector<std::shared_ptr<wick::Graph>> const &graphs,

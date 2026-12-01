@@ -22,6 +22,15 @@ using namespace std;
 
 namespace csl {
 
+namespace {
+bool latexFieldPointVisible = false;
+}
+
+void setLatexFieldPointVisible(bool visible)
+{
+    latexFieldPointVisible = visible;
+}
+
 ///////////////////////////////////////////////////
 /*************************************************/
 // TensorFieldParent                             //
@@ -272,13 +281,34 @@ void TDerivativeElement::printCode(int mode, std::ostream &out) const
     out << ", " << empty << ")";
 }
 
-string TDerivativeElement::printLaTeX(int mode) const
+namespace {
+
+// LaTeX of the operand of a tensor derivative. Its own indices are not
+// printed, since only the index of the derivative is shown.
+std::string latexDerivativeOperand(Expr const &operand)
+{
+    auto type = operand->getType();
+    if (type != Type::TensorElement and type != Type::TensorFieldElement)
+        return operand->printLaTeX(1);
+    auto const &field = static_cast<TensorElement const &>(*operand);
+    std::string name  = latexScriptBase(field.getLatexDisplayName(),
+                                       field.isComplexConjugate());
+    return field.decorateExpression(name + field.getLatexPointSuffix());
+}
+
+} // namespace
+
+string TDerivativeElement::printLaTeX(int) const
 {
     ostringstream sout;
-    sout << TensorFieldElement::printLaTeX(max(1, mode));
-    sout << "(";
+    if (not empty) // print parenthesis before to have (\partial X) rather than \partial(X) which is less standard
+        sout << "(";
+    auto          ownIndices = TensorFieldElement::getIndexStructure();
+    sout << decorateExpression(
+        "\\partial" + latexIndexScripts(ownIndices.getIndex())
+        + getLatexPointSuffix());
     if (not empty or operand != CSL_1)
-        sout << operand->printLaTeX(1);
+        sout << latexDerivativeOperand(operand);
     if (not empty)
         sout << ")";
 
@@ -697,6 +727,8 @@ void TensorFieldElement::printCode(int, std::ostream &out) const
 
 string TensorFieldElement::getLatexPointSuffix() const
 {
+    if (not latexFieldPointVisible and point->getName() == "X")
+        return "";
     return "(" + point->getName() + ")";
 }
 
@@ -704,13 +736,10 @@ string TensorFieldElement::printLaTeX(int) const
 {
     auto        structure = getIndexStructure();
     auto const &indices   = structure.getIndex();
-    std::string name      = getLatexDisplayName();
-    if (not indices.empty()) {
-        if (name.find('_') != std::string::npos
-            or name.find('^') != std::string::npos)
-            name = "{" + name + "}";
+    std::string name      = latexScriptBase(
+        getLatexDisplayName(), not indices.empty() or isComplexConjugate());
+    if (not indices.empty())
         name += latexIndexScripts(indices);
-    }
     return decorateExpression(name + getLatexPointSuffix());
 }
 

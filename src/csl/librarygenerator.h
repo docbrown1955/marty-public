@@ -267,6 +267,8 @@ class LibraryGenerator {
 
     mutable std::vector<std::string> massExpressions;
 
+    mutable std::vector<LibParameter> cParamFields;
+
     bool uniqueParamStruct;
 
     bool cppLibrary = true;

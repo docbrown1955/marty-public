@@ -30,7 +30,7 @@ namespace mty {
 class Propagator : public csl::AbstractMultiFunc {
 
   public:
-    static inline csl::Expr Peps = csl::constant_s("reg_prop");
+    static inline csl::Expr Peps = csl::constant_s("reg_prop;\\epsilon_{\\text{reg\\_prop}}");
 
     Propagator() = default;
 

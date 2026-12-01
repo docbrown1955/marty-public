@@ -133,6 +133,24 @@ void FeynmanDiagram::updateParticleData(
     mergeParticles();
 }
 
+void FeynmanDiagram::replaceExternalByDiracParents()
+{
+    std::vector<mty::Particle> replaced;
+    for (auto const &part : externalParticles) {
+        auto          dirac = part->getDiracParent();
+        mty::Particle p     = dirac ? dirac : part;
+        auto          same  = [&](mty::Particle const &q) {
+            return q.get() == p.get();
+        };
+        if (std::find_if(begin(replaced), end(replaced), same)
+            == end(replaced))
+            replaced.push_back(p);
+    }
+    externalParticles = replaced;
+    allParticles.clear();
+    mergeParticles();
+}
+
 void FeynmanDiagram::mergeParticles()
 {
     allParticles.reserve(externalParticles.size() + mediatorParticles.size()
