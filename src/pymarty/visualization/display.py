@@ -10,10 +10,13 @@ import warnings
 
 from pymarty.calculation import Amplitude, FeynmanRules
 from pymarty.calculation.diagram import Diagram
+from pymarty.diracology import DiracExpr
 from pymarty.errors import MartyStateError
 from pymarty.modeling import Model
 from pymarty.symbolic import Expr, EvalMode
 from pymarty.visualization.render import render_png
+
+Displayable = Model | Amplitude | Diagram | FeynmanRules | Expr | DiracExpr
 
 
 def _in_notebook() -> bool:
@@ -25,7 +28,7 @@ def _in_notebook() -> bool:
     return shell is not None and "IPKernelApp" in shell.config
 
 
-def _text(obj: Model | Amplitude | Diagram | FeynmanRules | Expr) -> str:
+def _text(obj: Displayable | str) -> str:
     if isinstance(obj, FeynmanRules):
         return "\n".join(f"({index}) : {obj.str(index)}" for index in range(len(obj)))
     if isinstance(obj, Amplitude):
@@ -44,46 +47,66 @@ def _expr_latex(expr: Expr, *, expand: bool, relabel: bool) -> str:
 
 
 def display(
-    obj: Model | Amplitude | Diagram | FeynmanRules | Expr,
-    *,
+    *objs: Displayable | str,
+    sep: str = "\\ ",
     latex: bool | None = None,
     expand: bool = True,
     relabel: bool = True,
 ) -> None:
-    """Shows a model, an amplitude, a diagram, Feynman rules or an expression.
+    """Shows models, amplitudes, diagrams, Feynman rules and expressions.
 
     ``latex`` shows the LaTeX rendering, and defaults to True inside a
-    notebook. Models, amplitudes, diagrams and rules are rendered as a PNG
-    image, which needs a LaTeX installation; an expression is shown as a
-    MathJax formula. An amplitude shows every diagram, each with its
-    expression; a diagram, such as ``amplitude[0]``, shows only that one.
-    For an expression, ``expand`` expands the abbreviations and ``relabel``
-    renames its indices, both by default.
+    notebook. Expressions, Dirac expressions and strings are joined by ``sep``
+    into one formula, and a string is inserted as LaTeX as it is, so words go
+    in ``\\text{...}``. Models, amplitudes, diagrams and rules are rendered as
+    a PNG image, which needs a LaTeX installation, and split the formulas
+    around them. An amplitude shows every diagram, each with its expression; a
+    diagram, such as ``amplitude[0]``, shows only that one. For an expression,
+    ``expand`` expands the abbreviations and ``relabel`` renames its indices,
+    both by default; they do not apply to a Dirac expression.
     When LaTeX cannot be rendered, the text form is printed with a warning.
-    The text form ignores ``expand`` and ``relabel``.
+    The text form ignores ``expand`` and ``relabel``, and joins the objects by
+    ``sep``.
     """
     if latex is None:
         latex = _in_notebook()
-    if latex:
-        try:
-            from IPython.display import Image, Math
-            from IPython.display import display as show_image
-        except ImportError:
-            warnings.warn(
-                "IPython is not installed; printing the text form.", stacklevel=2
-            )
-        else:
-            if isinstance(obj, Expr):
-                show_image(Math(_expr_latex(obj, expand=expand, relabel=relabel)))
-                return
-            try:
-                png = render_png(obj)
-            except MartyStateError as error:
-                warnings.warn(
-                    f"LaTeX rendering unavailable, printing the text form: {error}",
-                    stacklevel=2,
-                )
+    if not latex:
+        print(*(_text(obj) for obj in objs), sep=sep)
+        return
+    try:
+        from IPython.display import Image, Math
+        from IPython.display import display as show
+    except ImportError:
+        warnings.warn(
+            "IPython is not installed; printing the text form.", stacklevel=2
+        )
+        print(*(_text(obj) for obj in objs), sep=sep)
+        return
+    else:
+        formula: list[str] = []
+
+        def flush() -> None:
+            if formula:
+                show(Math(sep.join(formula)))
+                formula.clear()
+
+        for obj in objs:
+            if isinstance(obj, str):
+                formula.append(obj)
+            elif isinstance(obj, DiracExpr):
+                formula.append(obj.to_latex())
+            elif isinstance(obj, Expr):
+                formula.append(_expr_latex(obj, expand=expand, relabel=relabel))
             else:
-                show_image(Image(data=png, format="png"))
-                return
-    print(_text(obj))
+                flush()
+                try:
+                    png = render_png(obj)
+                except MartyStateError as error:
+                    warnings.warn(
+                        f"LaTeX rendering unavailable, printing the text form: {error}",
+                        stacklevel=2,
+                    )
+                    print(_text(obj))
+                else:
+                    show(Image(data=png, format="png"))
+        flush()

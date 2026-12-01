@@ -16,6 +16,7 @@ from pymarty.calculation import (
     incoming,
     outgoing,
 )
+from pymarty.diracology import current, gamma
 from pymarty.errors import MartyStateError, MartyTypeError, MartyValueError
 from pymarty.visualization import (
     display,
@@ -86,6 +87,38 @@ def test_display_without_latex_prints_the_text_form(
 ) -> None:
     display(compton, latex=False)
     assert capsys.readouterr().out.strip() == compton.display().strip()
+
+
+def test_display_of_a_dirac_expr_without_latex_prints_the_text_form(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    display(gamma(0), latex=False)
+    assert capsys.readouterr().out.strip() == str(gamma(0)).strip()
+
+
+def test_display_of_a_dirac_expr_shows_its_latex_as_a_formula(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    ipy_display = pytest.importorskip("IPython.display")
+    shown: list[object] = []
+    monkeypatch.setattr(ipy_display, "display", shown.append)
+    expr = current([gamma(0), gamma(1)], 1, 2)
+    display(expr, latex=True)
+    assert len(shown) == 1
+    assert isinstance(shown[0], ipy_display.Math)
+    assert shown[0].data == expr.to_latex()
+    assert "\\gamma" in shown[0].data
+
+
+def test_display_of_a_dirac_gamma_matrix_is_a_gamma_formula(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    ipy_display = pytest.importorskip("IPython.display")
+    shown: list[object] = []
+    monkeypatch.setattr(ipy_display, "display", shown.append)
+    display(gamma(0), latex=True)
+    assert shown[0].data == gamma(0).to_latex()
+    assert shown[0].data.startswith("\\gamma^{")
 
 
 def test_amplitude_is_a_sequence_of_diagrams(compton: Amplitude) -> None:
