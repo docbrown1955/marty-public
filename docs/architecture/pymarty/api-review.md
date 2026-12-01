@@ -5,6 +5,9 @@ Status: review only (2026-11-30). No source file was changed. Findings were chec
 probes against the development build (`.venv`, Python 3.10). Items marked **[verified]** were
 reproduced; the probe is described in the text.
 
+A second part, [api-review-architecture.md](api-review-architecture.md), covers the seams between modules
+(shared concepts, duplication, cross-cutting policies, layering).
+
 Inputs: the questions in [USER_FEEDBACK.md](USER_FEEDBACK.md) ("API design: duplication, consistency"),
 the rules in [api-conventions.md](api-conventions.md) and [python-porting-rules.md](python-porting-rules.md),
 and the generated-library notebook cell shared with the review request.
