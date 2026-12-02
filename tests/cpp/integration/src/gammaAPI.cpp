@@ -253,8 +253,7 @@ TEST(marty_gamma_api, simple_simplification)
     COMPARE_SGL_EXPR(EXPECT_NE, simplified(c0), c0_bad_simpli);
 
     auto c1        = current({gamma(0), gamma(1), gamma(0)}, 0, 1);
-    auto c1_simpli = expr_s(2) * current({gamma(1)}, 0, 1)
-                     - D * current({gamma(1)}, 0, 1);
+    auto c1_simpli = expr_s(2) * (1 - D/2) * current({gamma(1)}, 0, 1);
     auto c1_bad_simpli = expr_s(2) * current({gamma(0)}, 0, 1)
                          - D * current({gamma(0)}, 0, 1);
     COMPARE_SGL_EXPR(EXPECT_EQ, simplified(c1), c1_simpli);
