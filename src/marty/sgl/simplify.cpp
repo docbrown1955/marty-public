@@ -25,6 +25,8 @@
 #include "sgloptions.h"
 #include "tensorset.h"
 
+#include <algorithm>
+
 namespace sgl {
 
 void SimplifyChain(GExpr &init)
@@ -185,45 +187,48 @@ static bool IsNumericalOrD(csl::Expr const &factor)
 
 static void MergeSumTerms(csl::Expr &sum)
 {
-    std::vector<csl::Expr>        keys;
-    std::vector<csl::vector_expr> coefficients;
+    std::vector<csl::Expr> numericalFactors(sum->size(), CSL_1);
+    std::vector<csl::Expr> chains(sum->size(), CSL_1);
     for (size_t i = 0; i != sum->size(); ++i) {
-        csl::Expr const term = csl::RelabelIndices((*sum)[i], false);
-        auto            rest = term->getTerm();
-        csl::Expr const body = rest ? *rest : term;
-        csl::Expr       coef = rest ? term->getNumericalFactor() : CSL_1;
-        csl::vector_expr factors;
-        if (csl::IsProd(body))
-            for (size_t j = 0; j != body->size(); ++j)
-                factors.push_back(body[j]);
-        else if (body != CSL_1)
-            factors.push_back(body);
-        csl::vector_expr numerical;
-        csl::vector_expr others;
-        for (auto const &f : factors) {
-            if (IsNumericalOrD(f))
-                numerical.push_back(f);
+        const csl::Expr &arg = (*sum)[i];
+        if (!csl::IsProd(arg)) {
+            if (IsNumericalOrD(arg))
+                numericalFactors[i] = arg;
             else
-                others.push_back(f);
+                chains[i] = arg;
         }
-        csl::Expr key     = others.empty() ? CSL_1 : csl::prod_s(others);
-        csl::Expr numPart = numerical.empty() ? CSL_1 : csl::prod_s(numerical);
-        size_t    k       = 0;
-        while (k != keys.size() && !(keys[k] == key))
-            ++k;
-        if (k == keys.size()) {
-            keys.push_back(key);
-            coefficients.emplace_back();
+        else {
+            std::vector<csl::Expr> argNumericalFactors;
+            std::vector<csl::Expr> argChains;
+            for (size_t j = 0; j != arg->size(); ++j) {
+                const csl::Expr &factor = (*arg)[j];
+                if (IsNumericalOrD(factor))
+                    argNumericalFactors.push_back(factor);
+                else
+                    argChains.push_back(factor);
+            }
+            numericalFactors[i] = csl::prod_s(argNumericalFactors);
+            chains[i] = csl::prod_s(argChains);
         }
-        coefficients[k].push_back(csl::prod_s(coef, numPart));
     }
-    csl::vector_expr merged;
-    for (size_t k = 0; k != keys.size(); ++k) {
-        csl::Expr c = csl::DeepExpanded(csl::sum_s(coefficients[k]));
-        csl::DeepCollect(c, {DMinko});
-        merged.push_back(keys[k] == CSL_1 ? c : csl::prod_s(c, keys[k]));
+    std::vector<csl::Expr> mergedSumTerms;
+    while(!numericalFactors.empty()) {
+        csl::Expr chain = chains.back();
+        csl::Expr numerical = numericalFactors.back();
+        chains.pop_back();
+        numericalFactors.pop_back();
+        for (size_t i = 0; i < chains.size(); ++i) {
+            if (chains[i] == chain) {
+                numerical += numericalFactors[i];
+                chains.erase(chains.begin() + i);
+                numericalFactors.erase(numericalFactors.begin() + i);
+                --i;
+            }
+        }
+        mergedSumTerms.push_back(csl::prod_s({numerical, chain}));
     }
-    sum = csl::sum_s(merged);
+    std::reverse(mergedSumTerms.begin(), mergedSumTerms.end());
+    sum = csl::sum_s(mergedSumTerms);
 }
 
 GExpr CSLSimplified(GExpr const &init)

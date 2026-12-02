@@ -67,13 +67,13 @@ foreach(test_file ${PYMARTY_TEST_FILES})
         ADD_PYMARTY_PYTEST(${name}.slow "${test_file}" "python;system" -m slow)
     endif()
 endforeach()
-# One CTest entry per notebook of usage_examples/python (test_notebooks.py).
+# One CTest entry per notebook of usage_examples/python (test_usage_examples.py).
 file(GLOB PYMARTY_NOTEBOOKS CONFIGURE_DEPENDS
     "${PROJECT_SOURCE_DIR}/usage_examples/python/*.ipynb")
 foreach(notebook ${PYMARTY_NOTEBOOKS})
     get_filename_component(notebook_stem "${notebook}" NAME_WE)
     ADD_PYMARTY_PYTEST(pymarty.usage_examples.${notebook_stem}
-        "${CMAKE_CURRENT_SOURCE_DIR}/test_notebooks.py::test_notebook_executes[${notebook_stem}]"
+        "${CMAKE_CURRENT_SOURCE_DIR}/test_usage_examples.py::test_notebook_executes[${notebook_stem}]"
         "python;api")
 endforeach()
 
