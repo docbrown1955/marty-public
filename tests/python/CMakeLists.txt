@@ -33,7 +33,7 @@ endif()
 # runs the quick set, `ctest` without a filter runs everything.
 file(GLOB_RECURSE PYMARTY_TEST_FILES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/test_*.py")
-list(FILTER PYMARTY_TEST_FILES EXCLUDE REGEX "/test_(parity|notebooks)\\.py$")
+list(FILTER PYMARTY_TEST_FILES EXCLUDE REGEX "/test_(parity|notebooks|usage_examples)\\.py$")
 set(PYMARTY_PYTEST_NAMES)
 # Adds a CTest entry running one pytest file (or a marker subset of it).
 function(ADD_PYMARTY_PYTEST NAME TEST_FILE LABELS)

@@ -12,11 +12,22 @@ from pymarty.calculation import Amplitude, FeynmanRules
 from pymarty.calculation.diagram import Diagram
 from pymarty.diracology import DiracExpr
 from pymarty.errors import MartyStateError
+from pymarty.group_theory import Decomposition, Group, Irrep
 from pymarty.modeling import Model
 from pymarty.symbolic import Expr, EvalMode
 from pymarty.visualization.render import render_png
 
-Displayable = Model | Amplitude | Diagram | FeynmanRules | Expr | DiracExpr
+Displayable = (
+    Model
+    | Amplitude
+    | Diagram
+    | FeynmanRules
+    | Expr
+    | DiracExpr
+    | Group
+    | Irrep
+    | Decomposition
+)
 
 
 def _in_notebook() -> bool:
@@ -38,6 +49,31 @@ def _text(obj: Displayable | str) -> str:
     return str(obj)
 
 
+def _group_latex(group: Group) -> str:
+    family, _, rest = group.name.partition("(")
+    return f"\\mathrm{{{family}}}({rest}" if rest else f"\\mathrm{{{family}}}"
+
+
+def _irrep_latex(irrep: Irrep) -> str:
+    if irrep.group.is_u1:
+        return str(irrep.charge)
+    label = str(irrep.dim)
+    conjugate = irrep.conjugate()
+    # Of a conjugate pair, the one with the larger highest weight is unbarred.
+    if conjugate != irrep and irrep.highest_weight < conjugate.highest_weight:
+        return f"\\bar{{{label}}}"
+    return label
+
+
+def _decomposition_latex(decomposition: Decomposition) -> str:
+    terms = []
+    for irrep, multiplicity in sorted(
+        decomposition.items(), key=lambda item: item[0]
+    ):
+        terms.extend(multiplicity*[_irrep_latex(irrep)])
+    return " \\oplus ".join(terms)
+
+
 def _expr_latex(expr: Expr, *, expand: bool, relabel: bool) -> str:
     if expand:
         expr = expr.evaluate(mode=EvalMode.Abbreviation)
@@ -53,7 +89,7 @@ def display(
     expand: bool = True,
     relabel: bool = True,
 ) -> None:
-    """Shows models, amplitudes, diagrams, Feynman rules and expressions.
+    """Shows models, amplitudes, diagrams, Feynman rules, expressions and groups.
 
     ``latex`` shows the LaTeX rendering, and defaults to True inside a
     notebook. Expressions, Dirac expressions and strings are joined by ``sep``
@@ -64,6 +100,10 @@ def display(
     diagram, such as ``amplitude[0]``, shows only that one. For an expression,
     ``expand`` expands the abbreviations and ``relabel`` renames its indices,
     both by default; they do not apply to a Dirac expression.
+    A group is shown by its name, an irrep by its dimension (its charge for
+    U(1)) with a ``\\bar`` on the conjugate of a complex pair, and a
+    decomposition as a sum of irreps with ``\\oplus``, prefixed by the
+    multiplicity when it is not 1.
     When LaTeX cannot be rendered, the text form is printed with a warning.
     The text form ignores ``expand`` and ``relabel``, and joins the objects by
     ``sep``.
@@ -93,6 +133,12 @@ def display(
         for obj in objs:
             if isinstance(obj, str):
                 formula.append(obj)
+            elif isinstance(obj, Group):
+                formula.append(_group_latex(obj))
+            elif isinstance(obj, Irrep):
+                formula.append(_irrep_latex(obj))
+            elif isinstance(obj, Decomposition):
+                formula.append(_decomposition_latex(obj))
             elif isinstance(obj, DiracExpr):
                 formula.append(obj.to_latex())
             elif isinstance(obj, Expr):
