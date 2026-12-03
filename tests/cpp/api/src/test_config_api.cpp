@@ -98,10 +98,10 @@ fs::path touch(fs::path const &file, bool executable = false)
     return file;
 }
 
-// Package data with include/marty.h and lib/libmarty.so below `root`.
+// Package data with include/marty/core/marty.h and lib/libmarty.so below `root`.
 void makePackageData(fs::path const &root)
 {
-    touch(root / "include" / "marty.h");
+    touch(root / "include" / "marty" / "core" / "marty.h");
     touch(root / "lib" / "libmarty.so");
 }
 

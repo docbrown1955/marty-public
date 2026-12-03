@@ -231,3 +231,20 @@ warning.
   now `$ORIGIN/../../../lib`. Checked with `readelf` and `ldd` in an install prefix.
 - Stale runs from earlier commits may still be listed as in progress. They have to
   be cancelled in the Actions UI, because the tooling cannot cancel them.
+- Python wheel job (run `47128865422`, job `144350663929`): it sat `in_progress`
+  in the wheel test step, with no `timeout-minutes`. Logs cannot be read until a
+  job ends. A clean venv with the wheel ran the same quick set in about 13 minutes:
+  502 passed, 5 failed, 1 error. All failures were
+  `MartyBuildError: MARTY include directory not found`, in `simulation/test_library.py`,
+  `test_usage_examples.py::test_notebook_executes[getting_started]` (cell 12,
+  `simulation.generate`) and one `system/test_gg_to_tt.py` error.
+  Cause: the C++ `Config::resolve` (`src/marty/api/common/config.h`) accepted a
+  package-data include root only if it contained `marty.h` at its top level. The
+  install puts the headers under `include/marty/core/`, so the wheel's
+  `pymarty/_data/include` was rejected. Fix: the sentinel is now
+  `marty/core/marty.h`, which exists in the source tree and in the install. The
+  `test_config_api.cpp` fixture was updated to match. Verified: 4/4 config API
+  tests pass, and `Config(package_data=<wheel _data>)` resolves to
+  `_data/include` and `_data/lib`.
+- `package-tests-python` now has `timeout-minutes: 60`, so a stuck run fails instead
+  of running for the default six hours.

@@ -79,7 +79,9 @@ class Config {
             args.packageData,
             "include",
             {"/usr/local/include", "/usr/include"},
-            [](fs::path const &dir) { return fs::exists(dir / "marty.h"); });
+            [](fs::path const &dir) {
+                return fs::exists(dir / "marty" / "core" / "marty.h");
+            });
         config.m_libraryPath = resolveDirectory(
             args.libraryPath,
             environment("MARTY_LIBRARY_PATH"),
@@ -119,7 +121,7 @@ class Config {
         return config;
     }
 
-    /// Directory containing `marty.h`.
+    /// Include root, containing `marty/core/marty.h`.
     std::string const &includePath() const
     {
         return require(
