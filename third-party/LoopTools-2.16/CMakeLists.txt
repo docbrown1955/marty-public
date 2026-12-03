@@ -19,7 +19,7 @@ add_custom_command(
     COMMAND cp build/libooptools.a ${PROJECT_BINARY_DIR}/libooptools-static.a
     COMMAND cp build/clooptools.h ${PROJECT_BINARY_DIR}/src
     COMMAND cp build/clooptools.h ${PROJECT_SOURCE_DIR}/src/
-    COMMAND ${CMAKE_Fortran_COMPILER} -shared build/*.o -o ${PROJECT_BINARY_DIR}/libooptools.so ${LOOPTOOLS_OUTPUT_REDIRECT}
+    COMMAND ${CMAKE_Fortran_COMPILER} -shared -Wl,-rpath,'$$ORIGIN' build/*.o -o ${PROJECT_BINARY_DIR}/libooptools.so ${LOOPTOOLS_OUTPUT_REDIRECT}
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
 )
 add_custom_command(
@@ -31,7 +31,7 @@ add_custom_command(
     COMMAND ./configure --quad FFLAGS="-fpic" ${LOOPTOOLS_OUTPUT_REDIRECT}
     COMMAND make ${LOOPTOOLS_OUTPUT_REDIRECT}
     COMMAND cp build-quad/libooptools-quad.a ${PROJECT_BINARY_DIR}/libooptools-quad-static.a
-    COMMAND ${CMAKE_Fortran_COMPILER} -shared build-quad/*.o -o ${PROJECT_BINARY_DIR}/libooptools-quad.so ${LOOPTOOLS_OUTPUT_REDIRECT}
+    COMMAND ${CMAKE_Fortran_COMPILER} -shared -Wl,-rpath,'$$ORIGIN' build-quad/*.o -o ${PROJECT_BINARY_DIR}/libooptools-quad.so ${LOOPTOOLS_OUTPUT_REDIRECT}
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
 )
 

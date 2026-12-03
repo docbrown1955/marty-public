@@ -8,7 +8,9 @@ against reinterpretation.txt at 1e-5.
 
 import inspect
 import math
+from collections.abc import Callable
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 from pymarty.modeling.models.gg_to_tt import GgToTt
@@ -52,7 +54,7 @@ def _dsigma_pdg(alphas: float, mq: float, s: float, t: float, u: float) -> float
 
 
 @pytest.fixture(scope="module")
-def gg_to_tt_library(tmp_path_factory):
+def gg_to_tt_library(tmp_path_factory: pytest.TempPathFactory) -> ModuleType:
     model = GgToTt()
     gluons = [incoming("G"), incoming("G"), outgoing("t"), outgoing(anti("t"))]
     ghost = [incoming("c_G"), incoming(anti("c_G")), outgoing("t"), outgoing(anti("t"))]
@@ -81,7 +83,7 @@ def gg_to_tt_library(tmp_path_factory):
 
 
 @pytest.mark.needs_compiler
-def test_reinterpretation_scan(gg_to_tt_library, tmp_path) -> None:
+def test_reinterpretation_scan(gg_to_tt_library: ModuleType, tmp_path: Path) -> None:
     lines = []
     e_cm = 400.0
     while e_cm < 5000:
@@ -127,7 +129,7 @@ def test_reinterpretation_scan(gg_to_tt_library, tmp_path) -> None:
     )
 
 
-def _evaluate(func, params: dict[str, float]) -> float:
+def _evaluate(func: Callable[..., complex], params: dict[str, float]) -> float:
     """Real part of a generated squared amplitude, given only its own parameters."""
     accepted = inspect.signature(func).parameters
     return func(**{k: v for k, v in params.items() if k in accepted}).real

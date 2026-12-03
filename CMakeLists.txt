@@ -4,6 +4,10 @@ project(marty LANGUAGES CXX C Fortran)
 
 set(CMAKE_CXX_STANDARD 23)
 
+# Installed shared libraries find their bundled dependencies in the same directory
+set(CMAKE_INSTALL_RPATH "$ORIGIN")
+set(CMAKE_INSTALL_RPATH_USE_LINK_PATH OFF)
+
 set(GNU_COMPILERS 0)
 set(CLANG_COMPILERS 0)
 set(LLVM_COMPILERS 0)
@@ -129,19 +133,38 @@ else()
     message(STATUS "Skipping pymarty Python extension")
 endif()
 
-install(TARGETS marty marty-static csl csl-static marty-lha marty-lha-static marty-gamma-api marty-boltzmann-solver marty-boltzmann-solver-static
-    DESTINATION lib)
-install(DIRECTORY src/
-    DESTINATION include
-    FILES_MATCHING PATTERN *.h
-    PATTERN cpp_binding EXCLUDE)
-install(DIRECTORY builtin_models/cpp/marty
-    DESTINATION include
-    FILES_MATCHING PATTERN *.h)
+install(TARGETS marty csl marty-lha marty-gamma-api marty-boltzmann-solver
+    LIBRARY DESTINATION lib COMPONENT MARTY_SHARED
+    RUNTIME DESTINATION bin COMPONENT MARTY_SHARED)
+install(TARGETS marty-static csl-static marty-lha-static marty-boltzmann-solver-static
+    ARCHIVE DESTINATION lib COMPONENT MARTY_STATIC
+    EXCLUDE_FROM_ALL)
+# Headers are needed by both the shared and the static bundles
+foreach(MARTY_HEADER_COMPONENT MARTY_SHARED MARTY_STATIC)
+    install(DIRECTORY src/csl src/marty src/marty-plugins
+        DESTINATION include
+        COMPONENT ${MARTY_HEADER_COMPONENT}
+        FILES_MATCHING PATTERN *.h
+        PATTERN cpp_binding EXCLUDE)
+    install(DIRECTORY builtin_models/cpp/marty
+        DESTINATION include
+        COMPONENT ${MARTY_HEADER_COMPONENT}
+        FILES_MATCHING PATTERN *.h)
+endforeach()
 install(FILES ${PROJECT_BINARY_DIR}/libooptools.so ${PROJECT_BINARY_DIR}/libooptools-quad.so
-    DESTINATION lib)
+    DESTINATION lib COMPONENT MARTY_DEPENDENCIES)
+install(FILES ${PROJECT_BINARY_DIR}/src/clooptools.h
+    DESTINATION include COMPONENT MARTY_DEPENDENCIES)
 install(FILES ${PROJECT_BINARY_DIR}/libooptools-static.a ${PROJECT_BINARY_DIR}/libooptools-quad-static.a
-    DESTINATION lib)
+    DESTINATION lib COMPONENT MARTY_STATIC
+    EXCLUDE_FROM_ALL)
+install(FILES ${PROJECT_BINARY_DIR}/src/clooptools.h
+    DESTINATION include COMPONENT MARTY_STATIC
+    EXCLUDE_FROM_ALL)
+install(CODE "set(MARTY_BUNDLE_LIBRARIES $<TARGET_FILE:marty> $<TARGET_FILE:csl> $<TARGET_FILE:marty-lha> $<TARGET_FILE:marty-boltzmann-solver> ${PROJECT_BINARY_DIR}/libooptools.so ${PROJECT_BINARY_DIR}/libooptools-quad.so)"
+    COMPONENT MARTY_DEPENDENCIES)
+install(CODE "include(${PROJECT_SOURCE_DIR}/cmake/BundleRuntimeDependencies.cmake)"
+    COMPONENT MARTY_DEPENDENCIES)
 if(MARTY_BUILD_GRAFED_GUI)
     install(TARGETS grafed-gui
         DESTINATION bin)

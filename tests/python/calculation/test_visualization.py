@@ -3,13 +3,16 @@
 import os
 import re
 import stat
+from collections.abc import Sequence
 from pathlib import Path
+from typing import cast
 
 import pytest
 from pymarty.modeling.models.qed import QED
 
 from pymarty.calculation import (
     Amplitude,
+    Diagram,
     Order,
     compute_amplitude,
     compute_feynman_rules,
@@ -29,6 +32,11 @@ from pymarty.visualization import (
 )
 
 PSI = "\\psi"
+
+
+def _sequence(amplitude: Amplitude) -> Sequence[Diagram]:
+    # amplitude.pyi omits the sequence methods that amplitude.py implements.
+    return cast("Sequence[Diagram]", amplitude)
 
 
 @pytest.fixture(scope="module")
@@ -122,14 +130,15 @@ def test_display_of_a_dirac_gamma_matrix_is_a_gamma_formula(
 
 
 def test_amplitude_is_a_sequence_of_diagrams(compton: Amplitude) -> None:
-    assert len(compton) == len(compton.diagrams) > 1
-    assert compton[0].index == 0
+    seq = _sequence(compton)
+    assert len(seq) == len(compton.diagrams) > 1
+    assert seq[0].index == 0
     with pytest.raises(IndexError):
-        compton[len(compton)]
+        seq[len(seq)]
 
 
 def test_latex_of_one_diagram_has_only_that_diagram(compton: Amplitude) -> None:
-    single = latex(compton[0])
+    single = latex(_sequence(compton)[0])
     assert "Diagram $1$" in single
     assert "Diagram $2$" not in single
     full = latex(compton)
@@ -139,12 +148,13 @@ def test_latex_of_one_diagram_has_only_that_diagram(compton: Amplitude) -> None:
 def test_display_of_one_diagram_without_latex_prints_its_expression(
     compton: Amplitude, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    display(compton[0], latex=False)
-    assert capsys.readouterr().out.strip() == str(compton[0].expression).strip()
+    first = _sequence(compton)[0]
+    display(first, latex=False)
+    assert capsys.readouterr().out.strip() == str(first.expression).strip()
 
 
 def test_display_of_a_diagram_is_a_single_block_for_render(compton: Amplitude) -> None:
-    assert latex(compton[1]).count("\\begin{align*}") == 1
+    assert latex(_sequence(compton)[1]).count("\\begin{align*}") == 1
 
 
 def test_export_refuses_non_amplitudes() -> None:

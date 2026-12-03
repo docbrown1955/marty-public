@@ -9,12 +9,14 @@ at 1e-5.
 
 import dataclasses
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 from pymarty.modeling.models.sm import SM, ckm_matrix
 
 from pymarty import simulation, symbolic
 from pymarty.calculation import (
+    Amplitude,
     FeynOptions,
     Order,
     chromo_magnetic_coefficient,
@@ -36,7 +38,7 @@ E_EM = 0.01
 THETA_W = 2.0
 
 
-def _amplitude():
+def _amplitude() -> tuple[SM, Amplitude]:
     model = SM(finalize=False)
     model.particle("W").set_gauge_choice(GaugeChoice.FEYNMAN)
     model.finalize()
@@ -84,7 +86,7 @@ def test_c7_sm_feynman_gauge_wilson_coefficients() -> None:
 
 
 @pytest.fixture(scope="module")
-def c7_library(tmp_path_factory):
+def c7_library(tmp_path_factory: pytest.TempPathFactory) -> ModuleType:
     model, amplitude = _amplitude()
     wilsons = wilson_coefficients(model, amplitude, _c7_prefactor())
     functions = {
@@ -98,7 +100,11 @@ def c7_library(tmp_path_factory):
 
 @pytest.mark.needs_compiler
 @pytest.mark.slow
-def test_c7_sm_m_t_scan_matches_reference(c7_library, sm_wolfenstein, tmp_path) -> None:
+def test_c7_sm_m_t_scan_matches_reference(
+    c7_library: ModuleType,
+    sm_wolfenstein: dict[str, complex | float],
+    tmp_path: Path,
+) -> None:
     fields = {f.name for f in dataclasses.fields(c7_library.Params)}
     inputs = {
         "m_b": M_B,

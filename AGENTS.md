@@ -58,8 +58,9 @@ or [tests/README.md](tests/README.md).
 - Tests are slow, especially the system tests (very slow in Debug builds). Run only the tests
   relevant to your change (for example a single target such as `test_latex.x`, or
   `ctest -R <name>`), and avoid the full suite unless it is really needed.
-- Every test carries a label: `cpp` or `python` for the language, and `units`, `integration`, `api` or
-  `system` for the scope. Use `ctest -LE system -j 12` for the quick set. Run the `system` label
+- Every test carries a scope label: `units`, `integration`, `api` or `system`. Python tests also carry
+  `python`; select C++ tests with `-LE python` (GoogleTest labels cannot hold two values, see
+  `tests/cpp/CMakeLists.txt`). Use `ctest -LE system -j 12` for the quick set. Run the `system` label
   (`ctest -L system`) only when the user agrees, or when your change touches the tests themselves or core
   functionality that can change their results. Otherwise run a single named system test with
   `ctest -R <name>`, and list the system tests a change affects in the PR description.

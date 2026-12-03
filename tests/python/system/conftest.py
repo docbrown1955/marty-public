@@ -4,10 +4,12 @@ import cmath
 import dataclasses
 import math
 import re
+from collections.abc import Callable
+from typing import Any
 
 import pytest
 
-from pymarty.symbolic import EvalMode
+from pymarty.symbolic import EvalMode, Expr
 
 
 @pytest.fixture(scope="session")
@@ -29,20 +31,22 @@ def sm_wolfenstein() -> dict[str, complex | float]:
 
 
 @pytest.fixture
-def assert_library_matches_symbolic():
+def assert_library_matches_symbolic() -> Callable[..., None]:
     """Check a generated library function against its symbolic expression.
 
     Every free symbol of the expression gets a fixed nonzero value; the
     library and ``Expr.evaluate`` must then agree at relative 1e-10.
     """
 
-    def check(library, function: str, expr, complex_values: bool = False) -> None:
+    def check(
+        library: Any, function: str, expr: Expr, complex_values: bool = False
+    ) -> None:
         fields = {f.name: str(f.type) for f in dataclasses.fields(library.Params)}
         expanded = expr.evaluate(mode=EvalMode.Abbreviation)
-        values = {}
-        params_kwargs = {}
+        values: dict[str, complex | float] = {}
+        params_kwargs: dict[str, complex | float] = {}
         for i, sym in enumerate(sorted(expanded.free_symbols, key=lambda s: s.name)):
-            value = 0.3 + 0.07 * i
+            value: complex | float = 0.3 + 0.07 * i
             field = _field_name(sym.name)
             if complex_values and "complex" in fields.get(field, ""):
                 value = complex(0.3 + 0.07 * i, -0.11 + 0.05 * i)
@@ -65,7 +69,7 @@ def _field_name(symbol: str) -> str:
     return re.sub(r"[^0-9A-Za-z_]", "", symbol)
 
 
-def _substitute(expr, values: dict[str, complex | float]):
+def _substitute(expr: Expr, values: dict[str, complex | float]) -> Expr:
     """Substitute by name, conjugating the values of conjugated occurrences.
 
     Each free-symbol object is used as its own key; conjugated occurrences
@@ -74,7 +78,7 @@ def _substitute(expr, values: dict[str, complex | float]):
     for _ in range(4):
         if not expr.free_symbols:
             break
-        mapping = {}
+        mapping: dict[object, object] = {}
         for s in expr.free_symbols:
             if s.name not in values:
                 continue

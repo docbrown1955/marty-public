@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 from typing import Any, Final
 
-from pymarty._pymarty import modeling as core
+from pymarty import modeling as core
 
 FACADE_DIR: Final = (
     Path(__file__).resolve().parents[3] / "src" / "marty" / "api" / "modeling"

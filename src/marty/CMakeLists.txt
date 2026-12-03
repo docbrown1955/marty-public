@@ -6,6 +6,8 @@ add_subdirectory(lha)
 add_subdirectory(api)
 
 add_library(marty SHARED)
+# Keep GSL's CBLAS as a direct dependency so that it is bundled and resolved from $ORIGIN
+target_link_options(marty PRIVATE "LINKER:--no-as-needed")
 target_link_libraries(marty PUBLIC 
     csl-core 
     grafed-core 

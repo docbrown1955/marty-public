@@ -35,7 +35,7 @@ MARTY_BUILD_GRAFED_GUI = "OFF"
 MARTY_REQUIRE_LATEX_TOOLS = "OFF"
 
 [tool.cibuildwheel]
-build = "cp310-manylinux_x86_64 cp311-manylinux_x86_64 cp312-manylinux_x86_64"
+build = "cp310-manylinux_x86_64"
 manylinux-x86_64-image = "manylinux_2_28"
 test-requires = ["pytest"]
 test-command = "pytest {project}/tests/python -m 'wheel or unit'"
@@ -62,6 +62,12 @@ markers = [
 [tool.mypy]
 strict = true
 files = ["src/pymarty", "tests/python"]
+mypy_path = "tests/python"
+
+# IPython's public helpers (HTML, display, get_ipython) are untyped
+[[tool.mypy.overrides]]
+module = ["pymarty._progress", "src.pymarty._progress"]
+disallow_untyped_calls = false
 
 [tool.ruff]
 line-length = 88

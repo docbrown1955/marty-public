@@ -8,12 +8,13 @@ the reference file at 1e-10.
 
 import os
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 from pymarty.modeling.models.simple_spectrum import SimpleSpectrum
 
 from pymarty import _globals, simulation
-from pymarty._pymarty import simulation as _simulation
+from pymarty.simulation.generator import Generator
 from pymarty.testing import compare
 
 REFERENCE_DIR = Path(__file__).parents[3] / "tests/cpp/system/data/output"
@@ -29,9 +30,9 @@ PARAMS = {
 
 
 @pytest.fixture(scope="module")
-def spectrum_binding(tmp_path_factory):
+def spectrum_binding(tmp_path_factory: pytest.TempPathFactory) -> ModuleType:
     path = tmp_path_factory.mktemp("simplespectrum")
-    generator = _simulation.Generator("simpleSpectrum", str(path))
+    generator = Generator("simpleSpectrum", str(path))
     generator.add_include_path(_globals.resolve().include_path)
     for library_dir in filter(None, _globals.resolve().library_path.split(os.pathsep)):
         generator.add_library_path(library_dir)
@@ -45,7 +46,9 @@ def spectrum_binding(tmp_path_factory):
 
 @pytest.mark.needs_compiler
 @pytest.mark.slow
-def test_simple_spectrum_masses_match_reference(spectrum_binding, tmp_path) -> None:
+def test_simple_spectrum_masses_match_reference(
+    spectrum_binding: ModuleType, tmp_path: Path
+) -> None:
     # As in the C++ program, the reference holds the real part of each mass.
     masses = [
         spectrum_binding.m_H(lSH=PARAMS["lSH"], vph=PARAMS["vph"], mhH2=PARAMS["mhH2"]),

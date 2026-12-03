@@ -2,7 +2,6 @@ from pathlib import Path
 
 import pytest
 
-import pymarty
 from pymarty import _globals, errors
 
 
@@ -30,17 +29,15 @@ def test_explicit_beats_environment_beats_package_data(
     package = make_package_data(tmp_path / "package")
     monkeypatch.delenv("MARTY_INCLUDE_PATH", raising=False)
     monkeypatch.delenv("MARTY_LIBRARY_PATH", raising=False)
-    from_package = pymarty._pymarty.Config(package_data=str(package))
+    from_package = _globals.Config(package_data=str(package))
     assert from_package.include_path == str(package / "include")
     assert from_package.library_path == str(package / "lib")
 
     monkeypatch.setenv("MARTY_INCLUDE_PATH", "/from/environment")
-    from_env = pymarty._pymarty.Config(package_data=str(package))
+    from_env = _globals.Config(package_data=str(package))
     assert from_env.include_path == "/from/environment"
 
-    explicit = pymarty._pymarty.Config(
-        include_path="/explicit", package_data=str(package)
-    )
+    explicit = _globals.Config(include_path="/explicit", package_data=str(package))
     assert explicit.include_path == "/explicit"
 
 

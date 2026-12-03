@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from pymarty.errors import MartyLookupError
@@ -21,7 +23,7 @@ BLOCK MATRIX
 """
 
 
-def test_read_lha_returns_values_by_block_and_index(tmp_path) -> None:
+def test_read_lha_returns_values_by_block_and_index(tmp_path: Path) -> None:
     path = tmp_path / "input.lha"
     path.write_text(LHA_TEXT)
 
@@ -37,6 +39,6 @@ def test_read_lha_returns_values_by_block_and_index(tmp_path) -> None:
     }
 
 
-def test_read_lha_missing_file_raises_lookup_error(tmp_path) -> None:
+def test_read_lha_missing_file_raises_lookup_error(tmp_path: Path) -> None:
     with pytest.raises(MartyLookupError):
         read_lha(tmp_path / "absent.lha")

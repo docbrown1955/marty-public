@@ -14,7 +14,7 @@ from pymarty.diracology import DiracExpr
 from pymarty.errors import MartyStateError
 from pymarty.group_theory import Decomposition, Group, Irrep
 from pymarty.modeling import Model
-from pymarty.symbolic import Expr, EvalMode
+from pymarty.symbolic import EvalMode, Expr
 from pymarty.visualization.render import render_png
 
 Displayable = (

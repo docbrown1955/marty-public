@@ -9,12 +9,14 @@ data/output/C8_SM.txt at 1e-5.
 
 import dataclasses
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 from pymarty.modeling.models.sm import SM, ckm_matrix
 
 from pymarty import simulation, symbolic
 from pymarty.calculation import (
+    Amplitude,
     FeynOptions,
     Order,
     chromo_magnetic_coefficient,
@@ -38,7 +40,7 @@ M_S = 0.095
 THETA_W = 1.0
 
 
-def _amplitude():
+def _amplitude() -> tuple[SM, Amplitude]:
     model = SM(finalize=False)
     model.particle("W").set_gauge_choice(GaugeChoice.UNITARY)
     model.finalize()
@@ -88,7 +90,7 @@ def test_c8_sm_unitary_gauge_wilson_coefficients() -> None:
 
 
 @pytest.fixture(scope="module")
-def c8_library(tmp_path_factory):
+def c8_library(tmp_path_factory: pytest.TempPathFactory) -> ModuleType:
     model, amplitude = _amplitude()
     wilsons = wilson_coefficients(model, amplitude, _c8_prefactor())
     functions = {
@@ -102,7 +104,11 @@ def c8_library(tmp_path_factory):
 
 @pytest.mark.needs_compiler
 @pytest.mark.slow
-def test_c8_sm_m_t_scan_matches_reference(c8_library, sm_wolfenstein, tmp_path) -> None:
+def test_c8_sm_m_t_scan_matches_reference(
+    c8_library: ModuleType,
+    sm_wolfenstein: dict[str, complex | float],
+    tmp_path: Path,
+) -> None:
     fields = {f.name for f in dataclasses.fields(c8_library.Params)}
     inputs = {
         "g_s": G_S,

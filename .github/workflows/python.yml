@@ -1,7 +1,12 @@
 name: python
 
-# pymarty (Python binding) jobs. They are kept apart from c-cpp.yml, which is
-# left untouched. See docs/architecture/pymarty/testing-strategy.md.
+# pymarty (Python binding) and packaging jobs. They are kept apart from
+# c-cpp.yml, which is left untouched. The work is split in two stages:
+#   1. build-and-package: build, run the tests, lint, and produce the C++
+#      bundle (cmake --install components) and the Python wheel.
+#   2. package-tests: install the produced artifacts in a clean environment
+#      and test them (C++ bundle and Python wheel, plus a usage notebook).
+# See docs/architecture/pymarty/pymarty_finalization/10-ci-and-bundle.md.
 
 on:
   push:
@@ -22,8 +27,8 @@ env:
     cmake
 
 jobs:
-  build-and-test:
-    name: build and python tests (gcc-12)
+  build-and-package:
+    name: build, test and package (gcc-12)
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -37,7 +42,7 @@ jobs:
       - name: python tools
         run: |
           python -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install pytest mypy ruff pybind11
+          "$RUNNER_TEMP/venv/bin/pip" install pytest mypy ruff pybind11 build
       - name: configure
         run: |
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
@@ -51,7 +56,7 @@ jobs:
       - name: build
         run: cmake --build build -j"$(nproc)"
       - name: api tests (C++)
-        run: ctest --test-dir build -L api --output-on-failure
+        run: ctest --test-dir build -L api -LE python --output-on-failure
       - name: python tests and parity check
         run: ctest --test-dir build -L python --output-on-failure
       - name: lint and types
@@ -59,24 +64,90 @@ jobs:
           "$RUNNER_TEMP/venv/bin/ruff" check src/pymarty tests/python builtin_models/python
           "$RUNNER_TEMP/venv/bin/ruff" format --check src/pymarty tests/python builtin_models/python
           "$RUNNER_TEMP/venv/bin/mypy" --strict --explicit-package-bases src/pymarty tests/python
+      - name: C++ bundle (cmake --install components)
+        run: |
+          for component in MARTY_SHARED MARTY_DEPENDENCIES MARTY_TESTS; do
+            cmake --install build --prefix "$PWD/bundle" --component "$component"
+          done
+          tar -czf marty-bundle.tar.gz -C bundle .
+      - name: Python wheel
+        run: $RUNNER_TEMP/venv/bin/python -m build --wheel --outdir dist .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: |
+            marty-bundle.tar.gz
+            dist/*.whl
 
-  sanitizers:
-    name: api tests under ASan and UBSan
+  package-tests-cpp:
+    name: package tests (C++ bundle)
+    needs: build-and-package
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: packages
+      - name: unpack bundle
+        run: |
+          mkdir -p "$RUNNER_TEMP/bundle"
+          tar -xzf packages/marty-bundle.tar.gz -C "$RUNNER_TEMP/bundle"
+      - name: installed unit and API tests
+        run: |
+          for test in "$RUNNER_TEMP"/bundle/bin/tests/*.x; do
+            env -u LD_LIBRARY_PATH "$test"
+          done
+      - name: installed system tests
+        run: |
+          work="$RUNNER_TEMP/system-work"
+          mkdir -p "$work"
+          cp -r "$RUNNER_TEMP/bundle/share/marty/tests/system/." "$work/"
+          cd "$work"
+          export MARTY_LIBRARY_PATH="$RUNNER_TEMP/bundle/lib"
+          export MARTY_INCLUDE_PATH="$RUNNER_TEMP/bundle/include"
+          for test in FItests.x test_lha_reader.x Zmumu.x; do
+            env -u LD_LIBRARY_PATH "$RUNNER_TEMP/bundle/bin/tests/$test"
+          done
+
+  package-tests-python:
+    name: package tests (Python wheel and notebook)
+    needs: build-and-package
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.10"
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: packages
+      - name: install the wheel in a clean environment
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install packages/dist/*.whl pytest nbclient nbformat ipykernel
+          cd "$RUNNER_TEMP" && "$RUNNER_TEMP/venv/bin/python" -c "import pymarty; print(pymarty.__file__)"
+      - name: python tests against the installed wheel
+        run: $RUNNER_TEMP/venv/bin/python -m pytest tests/python -m "not slow" -q
+      - name: usage notebook
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" -m nbclient --timeout 1800 \
+            usage_examples/python/getting_started.ipynb
+
+  sanitizers:
+    name: C++ API tests under ASan and UBSan
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
       - name: dependencies
         run: |
           sudo apt-get update -y
           sudo apt-get install -y $APT_PACKAGES
-          python -m pip install pytest pybind11
       - name: configure
         run: |
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
-            -DMARTY_BUILD_PYTHON=ON -DMARTY_BUILD_GRAFED_GUI=OFF \
+            -DMARTY_BUILD_PYTHON=OFF -DMARTY_BUILD_GRAFED_GUI=OFF \
             -DMARTY_REQUIRE_LATEX_TOOLS=OFF \
             -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" \
             -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined" \
@@ -91,7 +162,7 @@ jobs:
           test_error_api.x test_session_api.x test_terminating_calls_api.x
           test_config_api.x
       - name: api tests
-        run: ctest --test-dir build -L api --output-on-failure
+        run: ctest --test-dir build -L api -LE python --output-on-failure
         env:
           ASAN_OPTIONS: detect_leaks=0
           UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
@@ -110,10 +181,11 @@ jobs:
           python -m cibuildwheel --output-dir wheelhouse .
         env:
           CIBW_BUILD: cp310-manylinux_x86_64
+          CIBW_BEFORE_ALL: yum install -y gsl-devel gcc-gfortran
           CIBW_TEST_COMMAND: python -c "import pymarty; print(pymarty.__version__)"
       - uses: actions/upload-artifact@v4
         with:
-          name: wheel
+          name: wheel-manylinux
           path: wheelhouse/*.whl
 
   manual-system:

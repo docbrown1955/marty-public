@@ -18,12 +18,21 @@ FetchContent_Declare(
     GIT_TAG v1.15.2
 )
 
+# GoogleTest is a test-only dependency: do not install it with MARTY
+set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
 function (SETUP_GTEST_TARGET TARGET LABEL)
     target_link_libraries(${TARGET} GTest::gtest_main)
+    set_target_properties(${TARGET} PROPERTIES INSTALL_RPATH "$ORIGIN/../../lib")
+    install(TARGETS ${TARGET}
+        RUNTIME DESTINATION bin/tests
+        COMPONENT MARTY_TESTS
+        EXCLUDE_FROM_ALL)
     include(GoogleTest)
-    gtest_discover_tests(${TARGET} PROPERTIES LABELS "cpp;${LABEL}")
+    # CMake 3.22 writes multi-valued LABELS unquoted, so only the first label
+    # would apply: keep a single scope label. Python tests carry "python".
+    gtest_discover_tests(${TARGET} PROPERTIES LABELS "${LABEL}")
 endfunction()
 
 add_subdirectory(units)

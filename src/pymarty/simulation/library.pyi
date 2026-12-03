@@ -2,9 +2,9 @@ from collections.abc import Mapping
 from pathlib import Path
 from types import ModuleType
 
+from pymarty.modeling import Model
 from pymarty.simulation.generator import Generator
 from pymarty.symbolic.expr import Expr
-from pymarty.simulation import Model
 
 class Library:
     def __init__(self, name: str, generator: Generator) -> None: ...
@@ -25,5 +25,5 @@ def generate(
     path: str | Path,
     include_path: str | None = None,
     quadruple_precision: bool = False,
-    generate_spectrum: bool = False, # Requires model to be not None
+    generate_spectrum: bool = False,  # Requires model to be not None
 ) -> Library: ...

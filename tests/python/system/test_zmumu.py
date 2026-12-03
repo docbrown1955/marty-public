@@ -7,7 +7,9 @@ reproduced and compared with the reference files at 1e-5.
 
 import inspect
 import math
+from collections.abc import Callable
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 from pymarty.modeling.models.zmumu import Zmumu
@@ -24,6 +26,7 @@ from pymarty.calculation import (
     outgoing,
     right,
 )
+from pymarty.symbolic import Expr
 from pymarty.testing import compare
 
 REFERENCE_DIR = Path(__file__).parents[3] / "tests/cpp/system/data/output"
@@ -33,9 +36,9 @@ DTHETA = math.pi / 100
 
 
 @pytest.fixture(scope="module")
-def zmumu_library(tmp_path_factory):
+def zmumu_library(tmp_path_factory: pytest.TempPathFactory) -> ModuleType:
     model = Zmumu()
-    functions = {}
+    functions: dict[str, Expr] = {}
     dirac = [incoming("e"), incoming(anti("e")), outgoing("mu"), outgoing(anti("mu"))]
     functions["Zmumu_full"] = compute_squared_amplitude(
         model, compute_amplitude(model, Order.TREE, dirac)
@@ -75,7 +78,11 @@ def _parameters() -> dict[str, float]:
 
 
 def _dsigma(
-    func, params: dict[str, float], e_cm: float, theta: float, forward: bool
+    func: Callable[..., complex],
+    params: dict[str, float],
+    e_cm: float,
+    theta: float,
+    forward: bool,
 ) -> float:
     """Differential cross section in nb for massless 2 -> 2 kinematics.
 
@@ -99,7 +106,7 @@ def _dsigma(
     return m2 / (64 * math.pi**2 * e_cm * e_cm) / NANOBARN_CONVERSION
 
 
-def _compare_scan(tmp_path, reference_name: str, lines: list[str]) -> None:
+def _compare_scan(tmp_path: Path, reference_name: str, lines: list[str]) -> None:
     result = tmp_path / reference_name
     result.write_text("\n".join(lines) + "\n")
     comparison = compare(REFERENCE_DIR / reference_name, result, TOLERANCE)
@@ -111,7 +118,7 @@ def _compare_scan(tmp_path, reference_name: str, lines: list[str]) -> None:
 
 @pytest.mark.needs_compiler
 @pytest.mark.slow
-def test_total_cross_section(zmumu_library, tmp_path) -> None:
+def test_total_cross_section(zmumu_library: ModuleType, tmp_path: Path) -> None:
     params = _parameters()
     func = zmumu_library.Zmumu_full
     lines = []
@@ -130,7 +137,7 @@ def test_total_cross_section(zmumu_library, tmp_path) -> None:
 
 @pytest.mark.needs_compiler
 @pytest.mark.slow
-def test_forward_backward_asymmetry(zmumu_library, tmp_path) -> None:
+def test_forward_backward_asymmetry(zmumu_library: ModuleType, tmp_path: Path) -> None:
     params = _parameters()
     func = zmumu_library.Zmumu_full
     lines = []
@@ -146,7 +153,7 @@ def test_forward_backward_asymmetry(zmumu_library, tmp_path) -> None:
 
 @pytest.mark.needs_compiler
 @pytest.mark.slow
-def test_left_right_asymmetry(zmumu_library, tmp_path) -> None:
+def test_left_right_asymmetry(zmumu_library: ModuleType, tmp_path: Path) -> None:
     params = _parameters()
     e_cm = 87.0
     max_theta = math.acos(0.9)
