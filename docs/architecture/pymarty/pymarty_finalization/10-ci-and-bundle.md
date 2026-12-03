@@ -264,6 +264,20 @@ warning.
   `MTY_GRAFED_INSTALL_BIN`. That found a real `grafed-gui` and launched a GUI window.
   The test now stubs `grafed.find` so no window opens.
 
+### Installed bundle: LoopTools header not found (run 47136126977)
+
+- Failing job: `package tests (C++ bundle)`. `test_nlepto.x` builds a generated
+  library with `make`, and the include path came only from the compile-time
+  `MARTY_INCLUDE_PATH` (the source `src/`).
+- Cause: `src/clooptools.h` is git-ignored (`src/.gitignore`) and only exists
+  after a local build. The installed copy is `include/clooptools.h`, under
+  `MARTY_DEPENDENCIES`. The test also ignored the `MARTY_*_PATH` environment
+  variables that the CI job exports.
+- Fix: `tests/cpp/integration/src/test_nlepto.cpp` now reads
+  `MARTY_LIBRARY_PATH` and `MARTY_INCLUDE_PATH` first, with the compiled-in
+  macros as fallback, the same order as `tests/cpp/system/src/testutility.h`.
+- Verified locally: `ctest -R nlepto` passes from the build tree.
+
 ### One workflow file (`ci.yml`)
 
 - `c-cpp.yml` (the C++ toolchain matrix: GCC 14, GCC 11, Clang 18) and `python.yml`

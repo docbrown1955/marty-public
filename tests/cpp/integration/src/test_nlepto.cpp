@@ -13,6 +13,7 @@
 // You should have received a copy of the GNU General Public License
 // along with MARTY. If not, see <https://www.gnu.org/licenses/>.
 
+#include <cstdlib>
 #include <filesystem>
 #include <gtest/gtest.h>
 #include <marty.h>
@@ -61,6 +62,33 @@ void addSquaredAmplitude(mty::Model                   &model,
         return;
     auto sampl = model.computeSquaredAmplitude(ampl);
     library.addFunction(processName(insertions), sampl);
+}
+
+void addLibraryRoot(mty::Library &lib, std::string const &root)
+{
+    lib.addLPath(root);
+    lib.addLPath(root + "/..");
+    lib.addLPath(root + "/marty");
+    lib.addLPath(root + "/marty/lha");
+}
+
+// Environment variables take precedence over the build-tree paths, so that the
+// test also runs from an installed bundle, where clooptools.h lives under
+// MARTY_INCLUDE_PATH (src/clooptools.h is git-ignored and absent in a checkout).
+void addMartyPaths(mty::Library &lib)
+{
+    if (char const *root = std::getenv("MARTY_LIBRARY_PATH"))
+        addLibraryRoot(lib, root);
+#ifdef MARTY_LIBRARY_PATH
+    else
+        addLibraryRoot(lib, MARTY_LIBRARY_PATH);
+#endif
+    if (char const *include = std::getenv("MARTY_INCLUDE_PATH"))
+        lib.addIPath(include);
+#ifdef MARTY_INCLUDE_PATH
+    else
+        lib.addIPath(MARTY_INCLUDE_PATH);
+#endif
 }
 
 TEST(nlepto, builds_squared_amplitude_library)
@@ -335,15 +363,7 @@ TEST(nlepto, builds_squared_amplitude_library)
     myLib.generateSpectrum(toyModel);
 
     [[maybe_unused]] int sysres = system("rm -rf libs/NLepto");
-#ifdef MARTY_LIBRARY_PATH
-    myLib.addLPath(MARTY_LIBRARY_PATH);
-    myLib.addLPath(MARTY_LIBRARY_PATH "/..");
-    myLib.addLPath(MARTY_LIBRARY_PATH "/marty");
-    myLib.addLPath(MARTY_LIBRARY_PATH "/marty/lha");
-#endif
-#ifdef MARTY_INCLUDE_PATH
-    myLib.addIPath(MARTY_INCLUDE_PATH);
-#endif
+    addMartyPaths(myLib);
     myLib.build();
 
     EXPECT_TRUE(std::filesystem::exists(
