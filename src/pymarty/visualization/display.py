@@ -14,7 +14,7 @@ from pymarty.diracology import DiracExpr
 from pymarty.errors import MartyStateError
 from pymarty.group_theory import Decomposition, Group, Irrep
 from pymarty.modeling import Model
-from pymarty.symbolic import Expr, EvalMode
+from pymarty.symbolic import EvalMode, Expr
 from pymarty.visualization.render import render_png
 
 Displayable = (
@@ -67,10 +67,8 @@ def _irrep_latex(irrep: Irrep) -> str:
 
 def _decomposition_latex(decomposition: Decomposition) -> str:
     terms = []
-    for irrep, multiplicity in sorted(
-        decomposition.items(), key=lambda item: item[0]
-    ):
-        terms.extend(multiplicity*[_irrep_latex(irrep)])
+    for irrep, multiplicity in sorted(decomposition.items(), key=lambda item: item[0]):
+        terms.extend(multiplicity * [_irrep_latex(irrep)])
     return " \\oplus ".join(terms)
 
 
@@ -117,9 +115,7 @@ def display(
         from IPython.display import Image, Math
         from IPython.display import display as show
     except ImportError:
-        warnings.warn(
-            "IPython is not installed; printing the text form.", stacklevel=2
-        )
+        warnings.warn("IPython is not installed; printing the text form.", stacklevel=2)
         print(*(_text(obj) for obj in objs), sep=sep)
         return
     else:

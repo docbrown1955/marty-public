@@ -12,12 +12,12 @@ taken from the C++ example.
 """
 
 import os
+from collections.abc import Callable
 
 import pytest
 from pymarty.modeling.models.sm_triplet import SMTriplet
 
 from pymarty import _globals
-from pymarty._pymarty import simulation as _simulation
 from pymarty.calculation import (
     Insertion,
     Order,
@@ -28,6 +28,7 @@ from pymarty.calculation import (
     outgoing,
 )
 from pymarty.simulation import Library
+from pymarty.simulation.generator import Generator
 from pymarty.symbolic import Expr
 
 
@@ -59,7 +60,9 @@ def test_amplitude_and_squared_amplitude_are_symbolic(
 @pytest.mark.needs_compiler
 @pytest.mark.slow
 def test_squared_amplitudes_generate_build_and_load(
-    model: SMTriplet, tmp_path_factory, assert_library_matches_symbolic
+    model: SMTriplet,
+    tmp_path_factory: pytest.TempPathFactory,
+    assert_library_matches_symbolic: Callable[..., None],
 ) -> None:
     squared = {
         "squared_ampl0": compute_squared_amplitude(
@@ -87,9 +90,7 @@ def test_squared_amplitudes_generate_build_and_load(
             [incoming("N_1"), outgoing("e"), outgoing(anti("\\eta^-"))],
         ),
     )
-    generator = _simulation.Generator(
-        "sm_triplet", str(tmp_path_factory.mktemp("smTriplet"))
-    )
+    generator = Generator("sm_triplet", str(tmp_path_factory.mktemp("smTriplet")))
     generator.add_include_path(_globals.resolve().include_path)
     for library_dir in filter(None, _globals.resolve().library_path.split(os.pathsep)):
         generator.add_library_path(library_dir)

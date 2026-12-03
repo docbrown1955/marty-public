@@ -14,7 +14,6 @@ import pytest
 from pymarty.modeling.models.sm import SM
 
 from pymarty import _globals
-from pymarty._pymarty import simulation as _simulation
 from pymarty.calculation import (
     FeynOptions,
     Insertion,
@@ -27,6 +26,7 @@ from pymarty.calculation import (
     outgoing,
 )
 from pymarty.simulation import Library
+from pymarty.simulation.generator import Generator
 from pymarty.symbolic import Expr
 from pymarty.testing import compare
 
@@ -140,7 +140,7 @@ def test_one_loop_h_to_photons_through_top_loop(sm: SM) -> None:
 
 
 @pytest.fixture(scope="module")
-def widths_library(tmp_path_factory) -> Library:
+def widths_library(tmp_path_factory: pytest.TempPathFactory) -> Library:
     sm = SM()
     functions = {}
     for name, (legs, order, options) in SQUARED_AMPLITUDES.items():
@@ -150,9 +150,7 @@ def widths_library(tmp_path_factory) -> Library:
             amplitude = compute_amplitude(sm, order, legs, options=options)
         functions[name] = compute_squared_amplitude(sm, amplitude)
 
-    generator = _simulation.Generator(
-        "widthssm", str(tmp_path_factory.mktemp("widthsSM"))
-    )
+    generator = Generator("widthssm", str(tmp_path_factory.mktemp("widthsSM")))
     generator.add_include_path(_globals.resolve().include_path)
     for library_dir in filter(None, _globals.resolve().library_path.split(os.pathsep)):
         generator.add_library_path(library_dir)
@@ -166,7 +164,7 @@ def widths_library(tmp_path_factory) -> Library:
 
 @pytest.mark.needs_compiler
 @pytest.mark.slow
-def test_widths_match_reference(widths_library: Library, tmp_path) -> None:
+def test_widths_match_reference(widths_library: Library, tmp_path: Path) -> None:
     module = widths_library.load()
     couplings = {
         "e_em": math.sqrt(4 * math.pi / 137),

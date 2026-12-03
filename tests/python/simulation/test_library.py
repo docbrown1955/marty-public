@@ -6,13 +6,13 @@ import inspect
 import math
 import os
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 from pymarty.modeling.models.sm import SM
 from pymarty.modeling.models.zmumu import Zmumu
 
 from pymarty import _globals, simulation
-from pymarty._pymarty import simulation as _simulation
 from pymarty.calculation import (
     Order,
     anti,
@@ -22,15 +22,16 @@ from pymarty.calculation import (
     outgoing,
 )
 from pymarty.errors import MartyStateError, MartyValueError
+from pymarty.simulation.generator import Generator
 from pymarty.symbolic import ComplexProperty, constant
 
 
-def test_invalid_library_name_is_rejected(tmp_path) -> None:
+def test_invalid_library_name_is_rejected(tmp_path: Path) -> None:
     with pytest.raises(MartyValueError):
         simulation.generate("1bad", {"f": constant("x")}, path=tmp_path)
 
 
-def test_load_before_build_is_a_state_error(tmp_path) -> None:
+def test_load_before_build_is_a_state_error(tmp_path: Path) -> None:
     lib = simulation.generate("unbuilt", {"f": constant("x")}, path=tmp_path)
     with pytest.raises(MartyStateError):
         lib.load()
@@ -38,7 +39,7 @@ def test_load_before_build_is_a_state_error(tmp_path) -> None:
 
 @pytest.mark.needs_compiler
 @pytest.mark.slow
-def test_built_library_matches_symbolic_values(tmp_path) -> None:
+def test_built_library_matches_symbolic_values(tmp_path: Path) -> None:
     x, y = constant("x"), constant("y")
     lib = simulation.generate("toy", {"f": x * y + 2 * x}, path=tmp_path)
     lib.build(n_jobs=2)
@@ -52,7 +53,7 @@ def test_built_library_matches_symbolic_values(tmp_path) -> None:
 
 @pytest.mark.needs_compiler
 @pytest.mark.slow
-def test_squared_amplitude_expression_is_generated(tmp_path) -> None:
+def test_squared_amplitude_expression_is_generated(tmp_path: Path) -> None:
     model = Zmumu()
     legs = [incoming("e"), incoming(anti("e")), outgoing("mu"), outgoing(anti("mu"))]
     m2 = compute_squared_amplitude(model, compute_amplitude(model, Order.TREE, legs))
@@ -67,7 +68,7 @@ def test_squared_amplitude_expression_is_generated(tmp_path) -> None:
 
 
 @pytest.mark.needs_compiler
-def test_complex_parameter_is_passed_as_complex(tmp_path) -> None:
+def test_complex_parameter_is_passed_as_complex(tmp_path: Path) -> None:
     x = constant("x")
     z = constant("z", complex_property=ComplexProperty.Complex)
     lib = simulation.generate("complexwrap", {"f": x * z}, path=tmp_path)
@@ -76,23 +77,24 @@ def test_complex_parameter_is_passed_as_complex(tmp_path) -> None:
     assert binding.f(x=2.0, z=1.0 + 2.0j) == pytest.approx(2.0 + 4.0j)
 
 
-def _load_binding(generator, name: str):
+def _load_binding(generator: Generator, name: str) -> ModuleType:
     binding = Path(generator.library_directory) / "src" / "py" / f"{name}.py"
     spec = importlib.util.spec_from_file_location(name, binding)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
-def _sm_generator(tmp_path, name: str):
-    generator = _simulation.Generator(name, str(tmp_path))
+def _sm_generator(tmp_path: Path, name: str) -> Generator:
+    generator = Generator(name, str(tmp_path))
     generator.add_include_path(_globals.resolve().include_path)
     for library_dir in filter(None, _globals.resolve().library_path.split(os.pathsep)):
         generator.add_library_path(library_dir)
     return generator
 
 
-def test_spectrum_sources_are_written(tmp_path) -> None:
+def test_spectrum_sources_are_written(tmp_path: Path) -> None:
     # Diagonalization data is computed with the widths; without it, the spectrum
     # has no mass or diagonalization functions and cspectrum.c is not written.
     model = SM()
@@ -106,7 +108,7 @@ def test_spectrum_sources_are_written(tmp_path) -> None:
     assert (sources / "cdiagonalization.c").is_file()
 
 
-def test_spectrum_can_be_added_only_once(tmp_path) -> None:
+def test_spectrum_can_be_added_only_once(tmp_path: Path) -> None:
     generator = _sm_generator(tmp_path, "sm_twice")
     generator.add_spectrum(SM())
     with pytest.raises(MartyStateError):
@@ -115,7 +117,7 @@ def test_spectrum_can_be_added_only_once(tmp_path) -> None:
 
 @pytest.mark.needs_compiler
 @pytest.mark.slow
-def test_model_widths_build_and_evaluate(tmp_path) -> None:
+def test_model_widths_build_and_evaluate(tmp_path: Path) -> None:
     library_path = _globals.resolve().library_path
     if not library_path:
         pytest.skip("no LoopTools library path configured")
@@ -170,7 +172,7 @@ def test_update_spectrum_sets_masses_in_place(tmp_path: Path) -> None:
     not _globals.Config.quad_available,
     reason="MARTY was built without quadruple precision",
 )
-def test_quadruple_option_is_written_to_makefile(tmp_path) -> None:
+def test_quadruple_option_is_written_to_makefile(tmp_path: Path) -> None:
     x, y = constant("x"), constant("y")
     expr = x * y + 2 * x
 

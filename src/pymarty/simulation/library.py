@@ -15,8 +15,8 @@ from types import ModuleType
 
 from pymarty import _globals
 from pymarty.errors import MartyStateError, MartyValueError
-from pymarty.simulation.generator import Generator
 from pymarty.modeling import Model
+from pymarty.simulation.generator import Generator
 from pymarty.symbolic import Expr
 
 __all__ = ["Library", "generate"]
@@ -97,7 +97,8 @@ def generate(
     Args:
         name: C identifier used for the library and its functions.
         functions: Function name to expression, built with ``pymarty.symbolic``.
-        model: Model to use for spectrum generation. Required if ``generate_spectrum`` is True.
+        model: Model to use for spectrum generation. Required if
+            ``generate_spectrum`` is True.
         path: Directory that receives the library directory.
         include_path: MARTY include directory. Defaults to the value resolved
             by :func:`pymarty._globals.resolve`.
@@ -118,7 +119,9 @@ def generate(
         generator.add_function(function_name, expr)
     if generate_spectrum:
         if model is None:
-            raise MartyValueError("model must be provided when generate_spectrum is True")
+            raise MartyValueError(
+                "model must be provided when generate_spectrum is True"
+            )
         generator.add_spectrum(model)
     generator.print_sources()
     return Library(name, generator)

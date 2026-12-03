@@ -36,7 +36,7 @@ def install() -> None:
 def is_notebook() -> bool:
     """Return True when running inside an IPython kernel (e.g. Jupyter)."""
     try:
-        from IPython import get_ipython
+        from IPython.core.getipython import get_ipython
     except ImportError:
         return False
     shell = get_ipython()

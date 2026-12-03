@@ -11,13 +11,14 @@ chosen by the test, not taken from the C++ example.
 """
 
 import os
+from collections.abc import Callable
 
 import pytest
 from pymarty.modeling.models.sm_2idm import SM2IDM
 
 from pymarty import _globals
-from pymarty._pymarty import simulation as _simulation
 from pymarty.calculation import (
+    Amplitude,
     Order,
     anti,
     compute_amplitude,
@@ -27,6 +28,8 @@ from pymarty.calculation import (
     set_options,
 )
 from pymarty.simulation import Library
+from pymarty.simulation.generator import Generator
+from pymarty.symbolic import Expr
 
 
 @pytest.fixture(scope="module")
@@ -34,7 +37,7 @@ def model() -> SM2IDM:
     return SM2IDM()
 
 
-def _mu_to_e_z_squared(model: SM2IDM):
+def _mu_to_e_z_squared(model: SM2IDM) -> tuple[Amplitude, Expr]:
     with set_options(
         decompose_in_operators=False,
         decompose_in_local_operator=False,
@@ -60,7 +63,9 @@ def test_mu_to_e_z_one_loop_amplitude(model: SM2IDM) -> None:
 @pytest.mark.slow
 @pytest.mark.loops
 def test_mu_to_e_z_squared_generate_build_and_load(
-    model: SM2IDM, tmp_path_factory, assert_library_matches_symbolic
+    model: SM2IDM,
+    tmp_path_factory: pytest.TempPathFactory,
+    assert_library_matches_symbolic: Callable[..., None],
 ) -> None:
     _, squared = _mu_to_e_z_squared(model)
     tree = compute_squared_amplitude(
@@ -69,7 +74,7 @@ def test_mu_to_e_z_squared_generate_build_and_load(
             model, Order.TREE, [incoming("hh"), outgoing("e"), outgoing(anti("e"))]
         ),
     )
-    generator = _simulation.Generator("sm_2idm", str(tmp_path_factory.mktemp("sm2IDM")))
+    generator = Generator("sm_2idm", str(tmp_path_factory.mktemp("sm2IDM")))
     generator.add_include_path(_globals.resolve().include_path)
     for library_dir in filter(None, _globals.resolve().library_path.split(os.pathsep)):
         generator.add_library_path(library_dir)

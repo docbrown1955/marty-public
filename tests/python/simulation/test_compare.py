@@ -1,16 +1,18 @@
 """Tests of pymarty.testing.compare, the port of the comparedata.h rule."""
 
+from pathlib import Path
+
 import pytest
 
 from pymarty.testing import Comparison, ComparisonError, compare
 
 
-def _write(path, text: str):
+def _write(path: Path, text: str) -> Path:
     path.write_text(text)
     return path
 
 
-def test_identical_files_agree_exactly(tmp_path) -> None:
+def test_identical_files_agree_exactly(tmp_path: Path) -> None:
     ref = _write(tmp_path / "ref.txt", "1 2\n3 4\n")
     res = _write(tmp_path / "res.txt", "1 2\n3 4\n")
     result = compare(ref, res, 1e-5)
@@ -19,7 +21,7 @@ def test_identical_files_agree_exactly(tmp_path) -> None:
     assert result.passed
 
 
-def test_relative_differences_give_average_and_maximum(tmp_path) -> None:
+def test_relative_differences_give_average_and_maximum(tmp_path: Path) -> None:
     ref = _write(tmp_path / "ref.txt", "2.0 4.0\n")
     res = _write(tmp_path / "res.txt", "2.2 4.0\n")
     result = compare(ref, res, 0.05)
@@ -28,7 +30,7 @@ def test_relative_differences_give_average_and_maximum(tmp_path) -> None:
     assert not result.passed
 
 
-def test_tiny_reference_values_use_absolute_difference(tmp_path) -> None:
+def test_tiny_reference_values_use_absolute_difference(tmp_path: Path) -> None:
     ref = _write(tmp_path / "ref.txt", "0.0\n")
     res = _write(tmp_path / "res.txt", "3e-6\n")
     result = compare(ref, res, 1e-5)
@@ -36,14 +38,14 @@ def test_tiny_reference_values_use_absolute_difference(tmp_path) -> None:
     assert result.passed
 
 
-def test_size_mismatch_is_an_error(tmp_path) -> None:
+def test_size_mismatch_is_an_error(tmp_path: Path) -> None:
     ref = _write(tmp_path / "ref.txt", "1 2\n3 4\n")
     res = _write(tmp_path / "res.txt", "1 2\n")
     with pytest.raises(ComparisonError):
         compare(ref, res, 1e-5)
 
 
-def test_missing_result_file_is_an_error(tmp_path) -> None:
+def test_missing_result_file_is_an_error(tmp_path: Path) -> None:
     ref = _write(tmp_path / "ref.txt", "1\n")
     with pytest.raises(FileNotFoundError):
         compare(ref, tmp_path / "absent.txt", 1e-5)

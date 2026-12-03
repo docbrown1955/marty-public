@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -11,16 +12,29 @@ constexpr auto errorfont   = "\033[1m\033[31m";
 constexpr auto successfont = "\033[1m\033[32m";
 constexpr auto testfont    = "\033[1m\033[34m";
 
+inline void addLibraryRoot(mty::Library &lib, std::string const &root)
+{
+    lib.addLPath(root);
+    lib.addLPath(root + "/..");
+    lib.addLPath(root + "/marty");
+    lib.addLPath(root + "/marty/lha");
+}
+
+// Environment variables take precedence over the build-tree paths, so that the
+// same test executables can run from an installed prefix.
 void defineLibPath(mty::Library &lib)
 {
+    if (char const *root = std::getenv("MARTY_LIBRARY_PATH"))
+        addLibraryRoot(lib, root);
 #ifdef MARTY_LIBRARY_PATH
-    lib.addLPath(MARTY_LIBRARY_PATH);
-    lib.addLPath(MARTY_LIBRARY_PATH "/..");
-    lib.addLPath(MARTY_LIBRARY_PATH "/marty");
-    lib.addLPath(MARTY_LIBRARY_PATH "/marty/lha");
+    else
+        addLibraryRoot(lib, MARTY_LIBRARY_PATH);
 #endif
+    if (char const *include = std::getenv("MARTY_INCLUDE_PATH"))
+        lib.addIPath(include);
 #ifdef MARTY_INCLUDE_PATH
-    lib.addIPath(MARTY_INCLUDE_PATH);
+    else
+        lib.addIPath(MARTY_INCLUDE_PATH);
 #endif
 }
 

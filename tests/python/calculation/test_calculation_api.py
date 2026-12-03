@@ -4,7 +4,6 @@ import pytest
 from pymarty.modeling.models.qcd import QCD
 from pymarty.modeling.models.qed import QED
 
-from pymarty._pymarty import calculation as core
 from pymarty.calculation import (
     FeynOptions,
     Insertion,
@@ -23,6 +22,7 @@ from pymarty.calculation import (
     set_options,
     wilson_coefficients,
 )
+from pymarty.calculation import _native as core
 from pymarty.errors import (
     MartyLookupError,
     MartyStateError,

@@ -10,13 +10,14 @@ scan of example_ewgauge.cpp is reproduced and compared with EWgauge.txt at 1e-3.
 import inspect
 import math
 import os
+from collections.abc import Callable
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 from pymarty.modeling.models.sm import SM
 
 from pymarty import _globals
-from pymarty._pymarty import simulation as _simulation
 from pymarty.calculation import (
     Order,
     compute_amplitude,
@@ -25,6 +26,7 @@ from pymarty.calculation import (
     outgoing,
 )
 from pymarty.errors import MartyNotImplementedError
+from pymarty.simulation.generator import Generator
 from pymarty.simulation.library import Library
 from pymarty.symbolic import Expr
 from pymarty.testing import compare
@@ -63,7 +65,7 @@ def test_ew_gauge_subset_squared_amplitudes(model: SM) -> None:
 
 
 @pytest.fixture(scope="module")
-def ewgauge_library(model: SM, tmp_path_factory):
+def ewgauge_library(model: SM, tmp_path_factory: pytest.TempPathFactory) -> ModuleType:
     amplitude = compute_amplitude(model, Order.TREE, W_LEGS)
     no_higgs = amplitude.filter(lambda d: "h" not in d.particles)
     triple_gauge = no_higgs.filter(lambda d: "W" in d.mediators or "Gp" in d.mediators)
@@ -77,9 +79,7 @@ def ewgauge_library(model: SM, tmp_path_factory):
         "M2_nH": compute_squared_amplitude(model, no_higgs),
     }
 
-    generator = _simulation.Generator(
-        "ewgauge", str(tmp_path_factory.mktemp("ewgauge"))
-    )
+    generator = Generator("ewgauge", str(tmp_path_factory.mktemp("ewgauge")))
     generator.add_include_path(_globals.resolve().include_path)
     for library_dir in filter(None, _globals.resolve().library_path.split(os.pathsep)):
         generator.add_library_path(library_dir)
@@ -131,7 +131,7 @@ def _kinematics(e_cm: float, theta: float) -> tuple[dict[str, float], float, flo
     return invariants, pi2, pf2
 
 
-def _sigma(func, e_cm: float) -> float:
+def _sigma(func: Callable[..., complex], e_cm: float) -> float:
     """Angular integral of the squared amplitude, as sigma() in EWGauge.cpp."""
     params = {
         "M_W": M_W,
@@ -160,7 +160,9 @@ def _sigma(func, e_cm: float) -> float:
 @pytest.mark.needs_compiler
 @pytest.mark.slow
 @pytest.mark.quad
-def test_ewgauge_scan_matches_reference(ewgauge_library, tmp_path) -> None:
+def test_ewgauge_scan_matches_reference(
+    ewgauge_library: ModuleType, tmp_path: Path
+) -> None:
     lines = []
     e_cm = E_CM_START
     while e_cm <= E_CM_STOP:
