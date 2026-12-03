@@ -52,7 +52,7 @@ jobs:
     - name: test
       run: |
         cd build
-        ctest --output-on-failure
+        ctest -LE python --output-on-failure
   build-and-test-ubuntu-gcc11:
     runs-on: ubuntu-22.04
     steps:
@@ -81,7 +81,7 @@ jobs:
       run: |
         cd build
         export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:/usr/local/lib
-        ctest --output-on-failure
+        ctest -LE python --output-on-failure
   build-and-test-ubuntu-clang18:
     runs-on: ubuntu-24.04
     steps:
@@ -110,9 +110,8 @@ jobs:
       run: |
         cd build
         export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:/usr/local/lib
-        ctest --output-on-failure
+        ctest -LE python --output-on-failure
 
-  build-and-package:
     name: build, test and package (gcc-12)
     runs-on: ubuntu-22.04
     steps:
@@ -141,10 +140,10 @@ jobs:
           FC: gfortran-12
       - name: build
         run: cmake --build build -j"$(nproc)"
-      - name: api tests (C++)
-        run: ctest --test-dir build -L api -LE python --output-on-failure
-      - name: python tests and parity check
-        run: ctest --test-dir build -L python -LE system --output-on-failure
+      - name: C++ tests
+        run: ctest --test-dir build -LE python --output-on-failure
+      - name: python tests (including system) and parity check
+        run: ctest --test-dir build -L python --output-on-failure
       - name: lint and types
         run: |
           "$RUNNER_TEMP/venv/bin/ruff" check src/pymarty tests/python builtin_models/python
@@ -273,25 +272,3 @@ jobs:
         with:
           name: wheel-manylinux
           path: wheelhouse/*.whl
-
-  manual-system:
-    name: full system tests (manual trigger only)
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-22.04
-    timeout-minutes: 240
-    steps:
-      - uses: actions/checkout@v4
-      - name: dependencies
-        run: |
-          sudo apt-get update -y
-          sudo apt-get install -y $APT_PACKAGES qtbase5-dev qtbase5-dev-tools dvipng texlive texlive-latex-extra texlive-luatex imagemagick
-      - name: configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-        env:
-          CXX: g++-12
-          CC: gcc-12
-          FC: gfortran-12
-      - name: build
-        run: cmake --build build -j"$(nproc)"
-      - name: system tests
-        run: ctest --test-dir build -L system -j"$(nproc)" --timeout 3600 --output-on-failure

@@ -98,18 +98,21 @@ Decisions to confirm:
 
 ## 6. CI split (`.github/workflows/ci.yml`)
 
-1. `build-and-package`: build, C++ API tests (`-L api -LE python`), Python
-   tests (`-L python`), ruff and mypy gates, then the C++ bundle
+1. `build-and-package`: build, all C++ tests (`ctest -LE python`, including the
+   system tests), then all Python tests and the parity check (`ctest -L python`,
+   including the Python system tests), ruff and mypy gates, then the C++ bundle
    (`marty-bundle.tar.gz` from the three components) and the Python wheel
-   (`python -m build --wheel`). Both go in the `packages` artifact.
+   (`python -m build --wheel`). Both go in the `packages` artifact. The two test
+   selectors are complementary, so together they cover every test.
 2. `package-tests-cpp` runs the installed gtest executables from the unpacked
    bundle.
 3. `package-tests-python` installs the wheel in a clean venv, runs
    `tests/python -m "not slow"` and executes `usage_examples/python/getting_started.ipynb`
    with `nbclient`.
 4. `sanitizers` runs the C++ API tests under ASan/UBSan (Python off).
-5. `wheel` (cibuildwheel) and `manual-system` are unchanged apart from the
-   wheel's GSL install step.
+5. `wheel` (cibuildwheel) is unchanged apart from the wheel's GSL install step.
+   The full system tests run on every CI run through the matrix and
+   `build-and-package` jobs, so the former `manual-system` job was removed.
 
 Decisions and verified behaviour:
 
