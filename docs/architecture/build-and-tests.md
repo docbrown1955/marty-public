@@ -99,10 +99,18 @@ Notes:
 
 ## 4. Continuous integration
 
-`.github/workflows/ci.yml` runs one job per toolchain: Ubuntu 24.04 with GCC 14, Ubuntu 22.04
-with GCC 11, and Ubuntu 24.04 with Clang 18 (libstdc++ from GCC 14). Each job
-installs the dependencies, runs `cmake`, `make` and `ctest --output-on-failure`. The
-`ci.yml` workflow also holds the pymarty and packaging jobs (see the pymarty CI log). The
+`.github/workflows/ci.yml` is the only workflow. It runs in two stages:
+
+- Build and test: one job per C++ toolchain (Ubuntu 24.04 with GCC 14, Ubuntu 22.04 with
+  GCC 11, and Ubuntu 24.04 with Clang 18). The C++ jobs run `ctest -LE python`. The
+  `build-and-package` job (GCC 12) runs `ctest -LE python`, then `ctest -L python` (the
+  Python system tests), so the two selectors together cover every test. It also runs the
+  Python tests, lint, the `cmake --install` bundle, and the wheel build (cp310).
+- Package tests: `package-tests-cpp` runs a selection of the installed executables from the
+  bundle, and `package-tests-python` installs the wheel in a clean venv and runs a selection
+  of Python tests plus the usage notebooks. The sanitizer and manylinux wheel jobs are separate.
+
+Each job installs the dependencies, runs `cmake`, `make` and `ctest --output-on-failure`. The
 `.devcontainer/ubuntu22_gcc11/` folder provides an Ubuntu 22.04 image (GCC 11) with the README dependencies for development.
 `.devcontainer/ubuntu24_gcc14/` provides the matching Ubuntu 24.04 image with GCC 14, the toolchain of the first CI job.
 Both can be selected from VS Code's "Reopen in Container" command.

@@ -37,8 +37,8 @@ system tests automatically. In practice:
 - Python ports of system tests that are slow are marked `slow`, developed against small or reduced
   variants where possible, and tracked in the port coverage table with their status. Fast ports (not
   `slow`) run in the PR like any other Python test.
-- The GitHub job `manual-system` in `.github/workflows/python.yml` is `workflow_dispatch` only (manual
-  trigger), not scheduled.
+- The system tests run in CI through the `ci.yml` jobs: the C++ jobs run `ctest -LE python`, and
+  the `build-and-package` job runs `ctest -L python`. No separate manual job exists.
 
 ### 1.2 Usage examples are reviewed before the implementation
 
