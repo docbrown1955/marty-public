@@ -162,3 +162,23 @@ ctest --test-dir build -N -L api -LE python
 The local `.venv` has a stale `pymarty` installed in `site-packages`. It causes
 a CMake warning in `tests/python/CMakeLists.txt:21`. Uninstall it to silence the
 warning.
+
+## CI iteration on PR #95
+
+- The `python` workflow only runs on pushes to `master`/`pymarty`, and on
+  `pull_request` `ready_for_review`. The branch `pymarty-packaging-and-ci` is
+  added to the push list (and `workflow_dispatch` is enabled) while iterating.
+  Decide whether to keep it before merge.
+- GitHub rejects duplicate keys in a workflow (for example two `workflow_dispatch:`
+  under `on:`). PyYAML and Psych accept them silently, so check with a
+  duplicate-key-aware loader before pushing.
+- `manylinux wheel` failed in `auditwheel repair`: `libooptools.so` not located.
+  Cause: `cmake/BundleRuntimeDependencies.cmake` copied the build-tree
+  `libmarty.so` and `libooptools.so` over the installed files. That restored the
+  build RUNPATH (`/tmp/.../build:`) on `libmarty.so`, so auditwheel could not
+  resolve its LoopTools dependency inside the wheel. The fix skips dependencies
+  that MARTY installs itself. Verified with `cmake --install` into a fresh prefix:
+  every MARTY library has RUNPATH `$ORIGIN`, and `ldd` resolves GSL, gfortran,
+  quadmath and LoopTools inside the prefix.
+- The wheel contains `pymarty/_data/lib/libooptools.so` and the GSL, gfortran and
+  quadmath runtime libraries (checked on a local `pip wheel` build).
