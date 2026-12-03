@@ -99,9 +99,10 @@ Notes:
 
 ## 4. Continuous integration
 
-`.github/workflows/c-cpp.yml` runs one job per toolchain: Ubuntu 24.04 with GCC 14, Ubuntu 22.04
+`.github/workflows/ci.yml` runs one job per toolchain: Ubuntu 24.04 with GCC 14, Ubuntu 22.04
 with GCC 11, and Ubuntu 24.04 with Clang 18 (libstdc++ from GCC 14). Each job
 installs the dependencies, runs `cmake`, `make` and `ctest --output-on-failure`. The
+`ci.yml` workflow also holds the pymarty and packaging jobs (see the pymarty CI log). The
 `.devcontainer/ubuntu22_gcc11/` folder provides an Ubuntu 22.04 image (GCC 11) with the README dependencies for development.
 `.devcontainer/ubuntu24_gcc14/` provides the matching Ubuntu 24.04 image with GCC 14, the toolchain of the first CI job.
 Both can be selected from VS Code's "Reopen in Container" command.

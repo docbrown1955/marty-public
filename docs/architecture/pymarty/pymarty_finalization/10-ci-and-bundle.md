@@ -96,7 +96,7 @@ Decisions to confirm:
   CI runs `bin/tests/*.x`, so keeping the slow system tests in `bin/tests` would
   have run them in the unit step.
 
-## 6. CI split (`.github/workflows/python.yml`)
+## 6. CI split (`.github/workflows/ci.yml`)
 
 1. `build-and-package`: build, C++ API tests (`-L api -LE python`), Python
    tests (`-L python`), ruff and mypy gates, then the C++ bundle
@@ -263,3 +263,20 @@ warning.
   `MARTY_GRAFED`, but `findGrafed` also falls back to the compiled-in
   `MTY_GRAFED_INSTALL_BIN`. That found a real `grafed-gui` and launched a GUI window.
   The test now stubs `grafed.find` so no window opens.
+
+### One workflow file (`ci.yml`)
+
+- `c-cpp.yml` (the C++ toolchain matrix: GCC 14, GCC 11, Clang 18) and `python.yml`
+  built the same C++ library on every PR into `master`. They are merged into
+  `.github/workflows/ci.yml`, with every existing job kept unchanged. `python.yml`
+  was renamed with `git mv` so its history follows the file.
+- Earlier entries in this log that name `python.yml` or `c-cpp.yml` describe the
+  files at the time; the jobs now live in `ci.yml`.
+- Triggers are the same in the one file: push to `master` and `pymarty`; pull request
+  into `master` with `opened`, `reopened`, `ready_for_review` and `synchronize`;
+  `workflow_dispatch`. The branch `pymarty-packaging-and-ci` is not in the push list,
+  since its PR run covers each commit.
+- The README CI badge points at `ci.yml`.
+- Check any branch protection rule that requires the old check names: they were
+  `build-and-test-ubuntu-*` (from `c-cpp.yml`) and `build and python tests` (from `python.yml`).
+  The check names are now prefixed with the workflow name `ci`.

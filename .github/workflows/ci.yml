@@ -1,10 +1,10 @@
-name: python
+name: ci
 
-# pymarty (Python binding) and packaging jobs. They are kept apart from
-# c-cpp.yml, which is left untouched. The work is split in two stages:
-#   1. build-and-package: build, run the tests, lint, and produce the C++
+# One workflow for the C++ toolchain matrix, pymarty and packaging.
+#   1. build-and-test-*: the C++ toolchain matrix (GCC 14, GCC 11, Clang 18).
+#   2. build-and-package: build, run the tests, lint, and produce the C++
 #      bundle (cmake --install components) and the Python wheel.
-#   2. package-tests: install the produced artifacts in a clean environment
+#   3. package-tests: install the produced artifacts in a clean environment
 #      and test them (C++ bundle and Python wheel, plus a usage notebook).
 # See docs/architecture/pymarty/pymarty_finalization/10-ci-and-bundle.md.
 
@@ -29,6 +29,89 @@ env:
     cmake
 
 jobs:
+  build-and-test-ubuntu-gcc14:
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v3
+    - name: dependencies
+      run: |
+        sudo apt-get update -y
+        sudo apt-get install coreutils build-essential gcc-14 g++-14 gfortran-14 libgsl-dev libgslcblas0 qtbase5-dev qtchooser qt5-qmake qtbase5-dev-tools dvipng lcov cmake texlive texlive-latex-extra texlive-luatex imagemagick -y
+    - name: configure
+      run: |
+        mkdir build
+        cd build
+        export CXX=g++-14
+        export CC=gcc-14
+        export FC=gfortran-14
+        cmake .. -DCMAKE_BUILD_TYPE=Release
+    - name: make
+      run: |
+        cd build
+        make
+    - name: test
+      run: |
+        cd build
+        ctest --output-on-failure
+  build-and-test-ubuntu-gcc11:
+    runs-on: ubuntu-22.04
+    steps:
+    - uses: actions/checkout@v3
+    - name: dependencies
+      run: |
+        sudo apt-get update -y
+        sudo apt-get install coreutils build-essential gcc-11 g++-11 gfortran-11 libgsl-dev libgslcblas0 qtbase5-dev qtbase5-dev-tools dvipng lcov cmake texlive texlive-latex-extra texlive-luatex imagemagick -y
+    - name: configure
+      run: |
+        mkdir build
+        cd build
+        export CXX=g++-11
+        export CC=gcc-11
+        export FC=gfortran-11
+        cmake .. -DCMAKE_BUILD_TYPE=Release
+    - name: make
+      run: |
+        cd build
+        make
+    - name: install
+      run: |
+        cd build
+        sudo make install
+    - name: test
+      run: |
+        cd build
+        export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:/usr/local/lib
+        ctest --output-on-failure
+  build-and-test-ubuntu-clang18:
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v3
+    - name: dependencies
+      run: |
+        sudo apt-get update -y
+        sudo apt-get install coreutils build-essential clang-18 gcc-14 g++-14 gfortran-14 libgsl-dev libgslcblas0 qtbase5-dev qtchooser qt5-qmake qtbase5-dev-tools dvipng cmake lcov texlive texlive-latex-extra texlive-luatex imagemagick -y
+    - name: configure
+      run: |
+        mkdir build
+        cd build
+        export CC=clang-18
+        export CXX=clang++-18
+        export FC=gfortran-14
+        cmake .. -DCMAKE_BUILD_TYPE=Release
+    - name: make
+      run: |
+        cd build
+        make VERBOSE=1
+    - name: install
+      run: |
+        cd build
+        sudo make install
+    - name: test
+      run: |
+        cd build
+        export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:/usr/local/lib
+        ctest --output-on-failure
+
   build-and-package:
     name: build, test and package (gcc-12)
     runs-on: ubuntu-22.04
