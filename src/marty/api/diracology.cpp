@@ -314,6 +314,13 @@ static std::string generateLatex(csl::Expr const &expr)
     return expr->printLaTeX(0);
 }
 
+// True if the leading coefficient is negative, e.g. -2 or -D.
+static bool hasNegativeCoefficient(csl::Expr const &factor)
+{
+    csl::Expr coef = factor->getNumericalFactor();
+    return csl::IsNumerical(coef) && coef->evaluateScalar() < 0;
+}
+
 static std::string generateLatex(sgl::Sum const     *func,
                                  LatexGenerationInfo info)
 {
@@ -335,8 +342,7 @@ static std::string generateLatex(sgl::Sum const     *func,
             res += generateLatexImpl(func->argument(i), childInfo);
         }
         if (i + 1 < func->size()) {
-            auto factor = func->argument(i + 1)->getFactor();
-            if (csl::IsNumerical(factor) && factor->evaluateScalar() < 0) {
+            if (hasNegativeCoefficient(func->argument(i + 1)->getFactor())) {
                 res += alignSep + " - ";
                 printNextNegative = true;
             }
@@ -423,18 +429,20 @@ static std::string generateLatex(sgl::EpsilonIndex const *index)
 static std::string generateLatex(sgl::IndexChain const *current)
 {
     const auto [a, b] = current->getBorderIndices();
+    std::string body  = generateLatex(current, "", {});
+    if (body.empty()) {
+        body = "\\mathbb{1}";
+    }
     if (a != b) {
         std::string_view a_str = a.getName();
         std::string_view b_str = b.getName();
         std::string      indexString
             = std::string(a_str.begin() + 1, a_str.end())
               + std::string(b_str.begin() + 1, b_str.end());
-        return "\\left(" + generateLatex(current, "", {}) + "\\right)_{"
-               + indexString + "}";
+        return "\\left(" + body + "\\right)_{" + indexString + "}";
     }
     else {
-        return "\\mathrm{Tr}\\left(" + generateLatex(current, "", {})
-               + "\\right)";
+        return "\\mathrm{Tr}\\left(" + body + "\\right)";
     }
 }
 
@@ -463,16 +471,65 @@ static std::string generateLatexImpl(Expr const         &expr,
         return generateLatex(p);
     }
     if (auto p = dynamic_cast<sgl::CSLExpr const *>(expr.get()); p) {
-        return generateLatex(p->expr());
+        // A sum used as a scalar factor needs its own parentheses.
+        return csl::IsSum(p->expr()) ? p->expr()->printLaTeX(2)
+                                     : generateLatex(p->expr());
     }
     throw GammaAPIError(
         "Expression ", expr, " is invalid for latex printing.");
 }
 
+// Factors of a product, each index chain counting for its gammas.
+static std::size_t displaySize(sgl::Prod const *prod)
+{
+    std::size_t size = prod->size();
+    for (std::size_t i = 0; i != prod->size(); ++i) {
+        if (auto chain
+            = dynamic_cast<sgl::IndexChain const *>(prod->argument(i).get())) {
+            size += chain->size();
+        }
+    }
+    return size;
+}
+
+// Display size of a sum term: products by their factors, chains by their
+// gammas.
+static std::size_t termDisplaySize(Expr const &term)
+{
+    if (auto prod = dynamic_cast<sgl::Prod const *>(term.get())) {
+        return displaySize(prod);
+    }
+    if (auto chain = dynamic_cast<sgl::IndexChain const *>(term.get())) {
+        return chain->size();
+    }
+    return 1;
+}
+
+// A sum is broken over lines only when it has many terms and long terms.
+static bool isLargeSum(sgl::Sum const *sum)
+{
+    constexpr std::size_t maxTerms   = 3;
+    constexpr std::size_t maxFactors = 4;
+    if (sum->size() <= maxTerms) {
+        return false;
+    }
+    for (std::size_t i = 0; i != sum->size(); ++i) {
+        if (termDisplaySize(sum->argument(i)) > maxFactors) {
+            return true;
+        }
+    }
+    return false;
+}
+
 std::string generateLatex(Expr const &expr)
 {
-    LatexGenerationInfo info{0, false};
-    return generateLatexImpl(expr, info);
+    if (auto p = dynamic_cast<sgl::Sum const *>(expr.get());
+        p && isLargeSum(p)) {
+        return "\\begin{aligned}"
+               + generateLatexImpl(expr, LatexGenerationInfo{0, false})
+               + "\\end{aligned}";
+    }
+    return generateLatexImpl(expr, LatexGenerationInfo{0, true});
 }
 
 ////

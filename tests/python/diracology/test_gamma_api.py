@@ -140,9 +140,7 @@ def test_simple_simplification() -> None:
         assert c0.simplify() != 4 * current([], 0, 1)
 
         c1 = current([gamma(0), gamma(1), gamma(0)], 0, 1)
-        assert c1.simplify() == 2 * current([gamma(1)], 0, 1) - D * current(
-            [gamma(1)], 0, 1
-        )
+        assert c1.simplify() == 2 * (1 - D / 2) * current([gamma(1)], 0, 1)
         assert c1.simplify() != 2 * current([gamma(0)], 0, 1) - D * current(
             [gamma(0)], 0, 1
         )

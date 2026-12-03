@@ -33,7 +33,7 @@ endif()
 # runs the quick set, `ctest` without a filter runs everything.
 file(GLOB_RECURSE PYMARTY_TEST_FILES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/test_*.py")
-list(FILTER PYMARTY_TEST_FILES EXCLUDE REGEX "/test_parity\\.py$")
+list(FILTER PYMARTY_TEST_FILES EXCLUDE REGEX "/test_(parity|notebooks|usage_examples)\\.py$")
 set(PYMARTY_PYTEST_NAMES)
 # Adds a CTest entry running one pytest file (or a marker subset of it).
 function(ADD_PYMARTY_PYTEST NAME TEST_FILE LABELS)
@@ -67,6 +67,16 @@ foreach(test_file ${PYMARTY_TEST_FILES})
         ADD_PYMARTY_PYTEST(${name}.slow "${test_file}" "python;system" -m slow)
     endif()
 endforeach()
+# One CTest entry per notebook of usage_examples/python (test_usage_examples.py).
+file(GLOB PYMARTY_NOTEBOOKS CONFIGURE_DEPENDS
+    "${PROJECT_SOURCE_DIR}/usage_examples/python/*.ipynb")
+foreach(notebook ${PYMARTY_NOTEBOOKS})
+    get_filename_component(notebook_stem "${notebook}" NAME_WE)
+    ADD_PYMARTY_PYTEST(pymarty.usage_examples.${notebook_stem}
+        "${CMAKE_CURRENT_SOURCE_DIR}/test_usage_examples.py::test_notebook_executes[${notebook_stem}]"
+        "python;api")
+endforeach()
+
 ADD_PYMARTY_PYTEST(pymarty.pytest.symbolic_parity
     "${CMAKE_CURRENT_SOURCE_DIR}/symbolic/test_parity.py" "python;api")
 add_test(NAME pymarty.parity

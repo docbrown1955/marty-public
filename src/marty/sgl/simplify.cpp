@@ -25,6 +25,8 @@
 #include "sgloptions.h"
 #include "tensorset.h"
 
+#include <algorithm>
+
 namespace sgl {
 
 void SimplifyChain(GExpr &init)
@@ -163,6 +165,7 @@ void Simplify(GExpr &init, bool applyFierzTwice)
     ReorderFermionChains(init);
     // OrderChains(init);
     SimplifyMomenta(init);
+    init = CSLSimplified(init);
 }
 
 GExpr Simplified(GExpr const &init, bool applyFierzTwice)
@@ -170,6 +173,62 @@ GExpr Simplified(GExpr const &init, bool applyFierzTwice)
     GExpr copy = sgl::DeepCopy(init);
     Simplify(copy, applyFierzTwice);
     return copy;
+}
+
+static bool IsNumericalOrD(csl::Expr const &factor)
+{
+    bool numerical = true;
+    csl::VisitEachLeaf(factor, [&numerical](csl::Expr const &leaf) {
+        if (!csl::IsNumerical(leaf) && leaf != DMinko)
+            numerical = false;
+    });
+    return numerical;
+}
+
+static void MergeSumTerms(csl::Expr &sum)
+{
+    std::vector<csl::Expr> numericalFactors(sum->size(), CSL_1);
+    std::vector<csl::Expr> chains(sum->size(), CSL_1);
+    for (size_t i = 0; i != sum->size(); ++i) {
+        const csl::Expr &arg = (*sum)[i];
+        if (!csl::IsProd(arg)) {
+            if (IsNumericalOrD(arg))
+                numericalFactors[i] = arg;
+            else
+                chains[i] = arg;
+        }
+        else {
+            std::vector<csl::Expr> argNumericalFactors;
+            std::vector<csl::Expr> argChains;
+            for (size_t j = 0; j != arg->size(); ++j) {
+                const csl::Expr &factor = (*arg)[j];
+                if (IsNumericalOrD(factor))
+                    argNumericalFactors.push_back(factor);
+                else
+                    argChains.push_back(factor);
+            }
+            numericalFactors[i] = csl::prod_s(argNumericalFactors);
+            chains[i] = csl::prod_s(argChains);
+        }
+    }
+    std::vector<csl::Expr> mergedSumTerms;
+    while(!numericalFactors.empty()) {
+        csl::Expr chain = chains.back();
+        csl::Expr numerical = numericalFactors.back();
+        chains.pop_back();
+        numericalFactors.pop_back();
+        for (size_t i = 0; i < chains.size(); ++i) {
+            if (chains[i] == chain) {
+                numerical += numericalFactors[i];
+                chains.erase(chains.begin() + i);
+                numericalFactors.erase(numericalFactors.begin() + i);
+                --i;
+            }
+        }
+        mergedSumTerms.push_back(csl::prod_s({numerical, chain}));
+    }
+    std::reverse(mergedSumTerms.begin(), mergedSumTerms.end());
+    sum = csl::sum_s(mergedSumTerms);
 }
 
 GExpr CSLSimplified(GExpr const &init)
@@ -180,6 +239,14 @@ GExpr CSLSimplified(GExpr const &init)
     csl::Expr expr      = sgl_to_csl(init, tensorset);
     if (!sgl::option::keepEvanescentOperators) {
         csl::Replace(expr, sgl::DMinko, csl::int_s(4));
+    }
+    else {
+        // If keeping the symbolic D dimension, we need an extra
+        // step to merge terms with the same non-D factors (e.g. 1 + D - D^2/4)
+        csl::ForEachNode(expr, [](csl::Expr &node) {
+            if (csl::IsSum(node))
+                MergeSumTerms(node);
+        });
     }
     csl::DeepRefresh(expr);
     sgl::GExpr simplified = csl_to_sgl(expr, tensorset);

@@ -46,7 +46,7 @@ bool freeOrder(std::vector<csl::Index> const &mu,
         if (mu_fixed != nu_fixed)
             return nu_fixed;
     }
-    return csl::IndexStructure(mu) > csl::IndexStructure(nu);
+    return csl::IndexStructure(mu) < csl::IndexStructure(nu);
 }
 
 bool contractedOrder(GExpr const &A, GExpr const &B)
