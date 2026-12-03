@@ -5,8 +5,9 @@ function(ADD_SYSTEM_TEST DISPLAY_NAME NAME)
     target_include_directories(${NAME}.x PRIVATE ${CMAKE_SOURCE_DIR}/builtin_models/cpp)
     set_target_properties(${NAME}.x PROPERTIES INSTALL_RPATH "$ORIGIN/../../lib")
     install(TARGETS ${NAME}.x
-        RUNTIME DESTINATION bin/tests
-        COMPONENT MARTY_TESTS)
+        RUNTIME DESTINATION bin/tests/system
+        COMPONENT MARTY_TESTS
+        EXCLUDE_FROM_ALL)
     add_test(NAME "${DISPLAY_NAME}"
         COMMAND ${NAME}.x
         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
@@ -64,8 +65,9 @@ ADD_SYSTEM_TEST("lepto-genesis_SU2-Triplet-Model" SM_triplet)
 
 # Inputs and benchmarks read by the executables from their working directory.
 # To run an installed test, copy share/marty/tests/system into a writable
-# directory and launch bin/tests/<name>.x from there with MARTY_INCLUDE_PATH
+# directory and launch bin/tests/system/<name>.x from there with MARTY_INCLUDE_PATH
 # and MARTY_LIBRARY_PATH set to the installed include/ and lib/ folders.
 install(DIRECTORY data libsrc
     DESTINATION share/marty/tests/system
-    COMPONENT MARTY_TESTS)
+    COMPONENT MARTY_TESTS
+    EXCLUDE_FROM_ALL)

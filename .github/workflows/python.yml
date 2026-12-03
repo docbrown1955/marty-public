@@ -109,7 +109,7 @@ jobs:
           export MARTY_LIBRARY_PATH="$RUNNER_TEMP/bundle/lib"
           export MARTY_INCLUDE_PATH="$RUNNER_TEMP/bundle/include"
           for test in FItests.x test_lha_reader.x Zmumu.x; do
-            env -u LD_LIBRARY_PATH "$RUNNER_TEMP/bundle/bin/tests/$test"
+            env -u LD_LIBRARY_PATH "$RUNNER_TEMP/bundle/bin/tests/system/$test"
           done
 
   package-tests-python:

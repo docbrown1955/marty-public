@@ -125,6 +125,7 @@ def test_display_of_a_dirac_gamma_matrix_is_a_gamma_formula(
     shown: list[object] = []
     monkeypatch.setattr(ipy_display, "display", shown.append)
     display(gamma(0), latex=True)
+    assert isinstance(shown[0], ipy_display.Math)
     assert shown[0].data == gamma(0).to_latex()
     assert shown[0].data.startswith("\\gamma^{")
 
