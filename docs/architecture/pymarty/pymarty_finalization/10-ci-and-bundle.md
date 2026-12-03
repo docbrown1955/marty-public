@@ -73,7 +73,7 @@ LoopTools.
 |-----------|---------|---------|
 | `MARTY_SHARED` | `libmarty`, `libcsl`, `libmarty-lha`, `libmarty-boltzmann-solver`, `marty-gamma-api`, headers of `csl`, `marty`, `marty-plugins`, and the built-in model headers | yes |
 | `MARTY_DEPENDENCIES` | bundled GSL, gfortran, quadmath, gslcblas, LoopTools `.so` | yes |
-| `MARTY_TESTS` | GoogleTest executables in `bin/tests` | no |
+| `MARTY_TESTS` | GoogleTest executables: unit and API tests in `bin/tests`, system tests in `bin/tests/system` | no (`EXCLUDE_FROM_ALL`) |
 | `MARTY_STATIC` | static MARTY and LoopTools `.a` | no (`EXCLUDE_FROM_ALL`) |
 
 Decisions to confirm:
@@ -86,6 +86,15 @@ Decisions to confirm:
 - GoogleTest is not installed: `INSTALL_GTEST OFF` in `tests/cpp/CMakeLists.txt`.
 - `cmake --install --component MARTY_TESTS` installs only the executables that
   were built. CI builds everything before installing.
+- `EXCLUDE_FROM_ALL` on the test and static install rules means a full
+  `cmake --install` (no `--component`) skips them. scikit-build-core runs that
+  full install, so the wheel never contains test executables. Verified on a
+  fresh prefix: the full install has no `bin/tests`; the `MARTY_TESTS` install
+  has 40 unit and API executables in `bin/tests` and 25 system executables in
+  `bin/tests/system`.
+- The system tests moved from `bin/tests` to `bin/tests/system`. The unit loop in
+  CI runs `bin/tests/*.x`, so keeping the slow system tests in `bin/tests` would
+  have run them in the unit step.
 
 ## 6. CI split (`.github/workflows/python.yml`)
 
@@ -114,11 +123,23 @@ Decisions and verified behaviour:
   build-tree macros. Executables go to `bin/tests` with RPATH `$ORIGIN/../../lib`.
   `data` and `libsrc` go to `share/marty/tests/system`. Tests write `libs/`
   relative to the cwd, so run them from a writable copy of that directory.
+  Executables are in `bin/tests/system`, so the RPATH is `$ORIGIN/../../../lib`.
   Verified: `FItests.x`, `test_lha_reader.x`, `Zmumu.x` pass from a fresh prefix.
 - `marty-lha` has an empty `INSTALL_RPATH`. It has no RUNPATH to rewrite, so
   `file(RPATH_CHANGE)` would otherwise fail during install.
-- `package-tests-cpp` runs the installed gtest executables, then the three
-  system tests above from a copy of the bundle's share directory.
+- `package-tests-cpp` runs the installed gtest executables in `bin/tests/*.x`,
+  then the three system tests from `bin/tests/system` against a copy of the
+  bundle's share directory.
+- Notebook dependencies (`nbclient`, `nbformat`, `ipykernel`, `numpy`,
+  `matplotlib`) are declared in the `test` extra of `pyproject.toml`. The
+  `package-tests-python` job installs `"${wheel}[test]"`. Rejected alternatives:
+  an explicit pip line in CI (duplicates the list) and `requirements.txt`
+  (not used by the packaging). `test_usage_examples.py` runs the notebooks under
+  `-m "not slow"`, so no separate `nbclient` step is needed.
+- The lint venv does not install pymarty. `mypy` therefore needs
+  `MYPYPATH=build/python` to resolve `pymarty`, or it reports about 350
+  `import-not-found` errors. `_square` in `builtin_models/python/sm_2idm.py` is
+  annotated so the copied model passes `--strict`.
 - `pyproject.toml` `[tool.cibuildwheel] build` is `cp310-manylinux_x86_64` only,
   matching the `wheel` job's `CIBW_BUILD`.
 - The YAML was validated with `yaml.safe_load` (six jobs parse).
@@ -156,7 +177,7 @@ env -u LD_LIBRARY_PATH <dir>/bin/tests/test_equality.x
 ctest --test-dir build -N -L api -LE python
 .venv/bin/ruff check src/pymarty tests/python builtin_models/python
 .venv/bin/ruff format --check src/pymarty tests/python builtin_models/python
-.venv/bin/mypy --strict --explicit-package-bases src/pymarty tests/python
+MYPYPATH=build/python .venv/bin/mypy --strict --explicit-package-bases src/pymarty tests/python
 ```
 
 The local `.venv` has a stale `pymarty` installed in `site-packages`. It causes
@@ -182,3 +203,31 @@ warning.
   quadmath and LoopTools inside the prefix.
 - The wheel contains `pymarty/_data/lib/libooptools.so` and the GSL, gfortran and
   quadmath runtime libraries (checked on a local `pip wheel` build).
+- Run `47119441189` to `47120523503`: the notebook test failed with "no collectors"
+  (`importorskip` skipped the module because `nbclient` was missing), then with
+  `ModuleNotFoundError: numpy`. Resolved by the `test` extra (see section 6).
+- Run `47120534382` lint: `ruff format` flagged `src/pymarty/visualization/display.py`,
+  and `mypy` reported `attr-defined` on `shown[0].data` in
+  `tests/python/calculation/test_visualization.py`. Fixed with a formatter run and
+  an `isinstance` assertion.
+- Run `47124611521` (`756c1b69`): C++ API tests, Python tests, and the manylinux
+  wheel passed. Lint failed in mypy only (about 350 `import-not-found`), so the
+  bundle, wheel and package-test jobs were skipped. Fixed with `MYPYPATH` and
+  the `_square` annotation in `b6852e74`.
+- Run `47128865422` (`b6852e74`): lint, API tests (ASan), wheel, and the C++
+  bundle build passed. `package tests (C++ bundle)` failed in the installed unit
+  loop: `looptools_c_only`, `looptools_cpp`, `spectrum_c_only` and `spectrum_cpp`
+  in `test_library_targets.cpp`. Cause: the test used the compile-time
+  `MARTY_LIBRARY_PATH`/`MARTY_INCLUDE_PATH` macros, which point to the build tree,
+  so `-looptools` and `clooptools.h` were not found in the bundle. Fix: the test
+  reads the `MARTY_LIBRARY_PATH`/`MARTY_INCLUDE_PATH` environment variables first
+  (as `testutility.h` does), falling back to the macros. The build tree keeps
+  `libooptools.so` one level above `MARTY_LIBRARY_PATH`, so the test links both
+  directories. The `installed unit and API tests` step exports both variables.
+  Verified locally: 11/11 pass against an install-like prefix and 11/11 in the
+  build tree.
+- `tests/cpp/system/CMakeLists.txt`: `INSTALL_RPATH` for system tests installed
+  in `bin/tests/system` was `$ORIGIN/../../lib`, which resolves to `bin/lib`. It is
+  now `$ORIGIN/../../../lib`. Checked with `readelf` and `ldd` in an install prefix.
+- Stale runs from earlier commits may still be listed as in progress. They have to
+  be cancelled in the Actions UI, because the tooling cannot cancel them.

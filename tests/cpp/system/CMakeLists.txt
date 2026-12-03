@@ -3,7 +3,7 @@ function(ADD_SYSTEM_TEST DISPLAY_NAME NAME)
     add_executable(${NAME}.x src/${NAME}.cpp)
     SETUP_MARTY_TEST_TARGET(${NAME}.x)
     target_include_directories(${NAME}.x PRIVATE ${CMAKE_SOURCE_DIR}/builtin_models/cpp)
-    set_target_properties(${NAME}.x PROPERTIES INSTALL_RPATH "$ORIGIN/../../lib")
+    set_target_properties(${NAME}.x PROPERTIES INSTALL_RPATH "$ORIGIN/../../../lib")
     install(TARGETS ${NAME}.x
         RUNTIME DESTINATION bin/tests/system
         COMPONENT MARTY_TESTS

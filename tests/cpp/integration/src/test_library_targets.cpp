@@ -19,6 +19,22 @@ namespace {
 #define LT_STRINGIFY2(X) #X
 #define LT_STRINGIFY(X) LT_STRINGIFY2(X)
 
+// Environment variables take precedence over the build-tree paths, so that the
+// same executables can run from an installed prefix.
+std::string libraryRoot()
+{
+    if (char const *root = std::getenv("MARTY_LIBRARY_PATH"))
+        return root;
+    return LT_STRINGIFY(MARTY_LIBRARY_PATH);
+}
+
+std::string includeRoot()
+{
+    if (char const *include = std::getenv("MARTY_INCLUDE_PATH"))
+        return include;
+    return LT_STRINGIFY(MARTY_INCLUDE_PATH);
+}
+
 struct Targets {
     bool cpp;
     bool python;
@@ -55,7 +71,7 @@ fs::path generate(std::string const &name,
     lib.setQuadruplePrecision(quad);
     lib.setCppLibrary(targets.cpp);
     lib.setPythonLibrary(targets.python);
-    lib.addIPath(LT_STRINGIFY(MARTY_INCLUDE_PATH));
+    lib.addIPath(includeRoot());
     addFunctions(lib);
     lib.print();
     runCommand("make -C " + dir.string() + " lib");
@@ -81,10 +97,12 @@ std::string runCDriver(fs::path const &dir,
 }
 
 // Libraries using MARTY's LoopTools link against the build tree copy.
+// The build tree keeps libooptools one level above MARTY_LIBRARY_PATH, the bundle beside it.
 std::string loopToolsFlags()
 {
-    std::string root = std::string(MARTY_LIBRARY_PATH) + "/..";
-    return "-L" + root + " -looptools -lgfortran -Wl,-rpath," + root;
+    std::string root = libraryRoot() + "/..";
+    return "-L" + libraryRoot() + " -L" + root + " -looptools -lgfortran -Wl,-rpath," +
+           libraryRoot() + ",-rpath," + root;
 }
 
 std::string runCppDriver(fs::path const &dir,
@@ -99,7 +117,7 @@ std::string runCppDriver(fs::path const &dir,
     runCommand(std::string(LT_STRINGIFY(MARTY_CXX)) + " -std=c++17 -I" +
                (dir / "include" / name / "cpp").string() + " -I" +
                (dir / "include" / name / "c").string() + " -I" +
-               LT_STRINGIFY(MARTY_INCLUDE_PATH) + " " + defines + " " +
+               includeRoot() + " " + defines + " " +
                src.string() + " -o " + bin.string() + " -L" +
                (dir / "build" / "lib").string() + " -l" + name + " -Wl,-rpath," +
                (dir / "build" / "lib").string() + " " + extraFlags);
@@ -139,10 +157,11 @@ void addQuadFunctions(csl::LibraryGenerator &lib)
 void addLoopToolsFunctions(csl::LibraryGenerator &lib)
 {
     // The generated Makefile links -looptools; this points it to the build tree copy.
-    std::string const root = std::string(MARTY_LIBRARY_PATH) + "/..";
+    std::string const root = libraryRoot() + "/..";
+    lib.addLPath(libraryRoot());
     lib.addLPath(root);
     // The library depends on libooptools.so, which the drivers' RUNPATH does not reach.
-    setenv("LD_LIBRARY_PATH", root.c_str(), 1);
+    setenv("LD_LIBRARY_PATH", (libraryRoot() + ":" + root).c_str(), 1);
     csl::Expr m2 = csl::constant_s("m2");
     lib.addFunction("a0",
                     mty::feynmanintegral_s(mty::IntegralType::A,
@@ -421,15 +440,15 @@ fs::path generateSpectrumLibrary(std::string const &name, Targets targets)
     mty::Library lib(name, root.string());
     lib.setCppLibrary(targets.cpp);
     lib.setPythonLibrary(targets.python);
-    lib.addIPath(LT_STRINGIFY(MARTY_INCLUDE_PATH));
-    lib.addLPath(LT_STRINGIFY(MARTY_LIBRARY_PATH));
-    lib.addLPath(LT_STRINGIFY(MARTY_LIBRARY_PATH) "/..");
-    lib.addLPath(LT_STRINGIFY(MARTY_LIBRARY_PATH) "/marty");
+    lib.addIPath(includeRoot());
+    lib.addLPath(libraryRoot());
+    lib.addLPath(libraryRoot() + "/..");
+    lib.addLPath(libraryRoot() + "/marty");
     lib.generateSpectrum(model);
     lib.print();
     runCommand("make -C " + dir.string() + " lib");
     // The library depends on libooptools.so, which the drivers' RUNPATH does not reach.
-    setenv("LD_LIBRARY_PATH", (std::string(MARTY_LIBRARY_PATH) + "/..").c_str(), 1);
+    setenv("LD_LIBRARY_PATH", (libraryRoot() + ":" + libraryRoot() + "/..").c_str(), 1);
     return dir;
 }
 

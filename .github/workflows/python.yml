@@ -97,6 +97,8 @@ jobs:
           tar -xzf packages/marty-bundle.tar.gz -C "$RUNNER_TEMP/bundle"
       - name: installed unit and API tests
         run: |
+          export MARTY_LIBRARY_PATH="$RUNNER_TEMP/bundle/lib"
+          export MARTY_INCLUDE_PATH="$RUNNER_TEMP/bundle/include"
           for test in "$RUNNER_TEMP"/bundle/bin/tests/*.x; do
             env -u LD_LIBRARY_PATH "$test"
           done
