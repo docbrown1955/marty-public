@@ -191,8 +191,11 @@ def test_show_passes_the_diagram_file_and_returns_the_exit_status(
 def test_show_without_grafed_is_a_state_error(
     compton: Amplitude, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
+    # The build-tree fallback would find a real GUI and open a window, so the
+    # lookup is stubbed out rather than relying on PATH alone.
     monkeypatch.delenv("MARTY_GRAFED", raising=False)
     monkeypatch.setenv("PATH", str(tmp_path))
+    monkeypatch.setattr(grafed, "find", lambda path=None: None)
     with pytest.raises(MartyStateError):
         show(compton)
 

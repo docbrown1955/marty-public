@@ -248,3 +248,16 @@ warning.
   `_data/include` and `_data/lib`.
 - `package-tests-python` now has `timeout-minutes: 60`, so a stuck run fails instead
   of running for the default six hours.
+
+### Run 47140814019 (commit 6feb93f3): Python config test
+
+- The one failing quick test was `pymarty.pytest.test_config`. Its
+  `make_package_data` helper still wrote `include/marty.h`. Fixed to write
+  `include/marty/core/marty.h`, matching the C++ fixture.
+- The local `.venv` held a stale installed `pymarty` (from Dec 2) that shadowed
+  the build tree. Uninstalled it. `tests/python/CMakeLists.txt` already warns about this.
+- `pymarty.pytest.calculation.test_visualization` failed in the quick set. The
+  test `test_show_without_grafed_is_a_state_error` only cleared `PATH` and
+  `MARTY_GRAFED`, but `findGrafed` also falls back to the compiled-in
+  `MTY_GRAFED_INSTALL_BIN`. That found a real `grafed-gui` and launched a GUI window.
+  The test now stubs `grafed.find` so no window opens.

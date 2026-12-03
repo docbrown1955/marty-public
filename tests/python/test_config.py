@@ -6,8 +6,8 @@ from pymarty import _globals, errors
 
 
 def make_package_data(root: Path) -> Path:
-    (root / "include").mkdir(parents=True)
-    (root / "include" / "marty.h").write_text("")
+    (root / "include" / "marty" / "core").mkdir(parents=True)
+    (root / "include" / "marty" / "core" / "marty.h").write_text("")
     (root / "lib").mkdir()
     (root / "lib" / "libmarty.so").write_text("")
     return root
