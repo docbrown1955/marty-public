@@ -43,7 +43,8 @@ jobs:
       - name: python tools
         run: |
           python -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install pytest mypy ruff pybind11 build
+          "$RUNNER_TEMP/venv/bin/pip" install pytest mypy ruff pybind11 build \
+            nbclient nbformat ipykernel
       - name: configure
         run: |
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
