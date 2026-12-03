@@ -34,6 +34,7 @@ RUN apt-get update && \
         gdb \
         valgrind \
         vim \
+        doxygen \
         ca-certificates && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*

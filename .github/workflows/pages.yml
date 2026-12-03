@@ -1,0 +1,41 @@
+name: GitHub Pages
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'docs/website/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  SOURCE_DIRECTORY: docs/website
+  TARGET_BRANCH: gh-pages
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Build the gh-pages commit from docs/website
+        shell: bash
+        run: |
+          git branch -f "$TARGET_BRANCH" HEAD
+          git checkout "$TARGET_BRANCH"
+          git config user.name "Github Pages Overwriter"
+          git config user.email "GithubPagesOverwriter@users.noreply.github.com"
+          git commit --amend -m "This commit will be automatically published"
+          date > "$SOURCE_DIRECTORY/publish_date.txt"
+          git add -A
+          git commit -m "Automated publish"
+
+      - name: Push docs/website to the gh-pages branch
+        shell: bash
+        run: |
+          git push -f origin "$(git subtree split -P "$SOURCE_DIRECTORY")":"refs/heads/$TARGET_BRANCH"
