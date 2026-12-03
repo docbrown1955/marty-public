@@ -65,7 +65,7 @@ jobs:
         run: |
           "$RUNNER_TEMP/venv/bin/ruff" check src/pymarty tests/python builtin_models/python
           "$RUNNER_TEMP/venv/bin/ruff" format --check src/pymarty tests/python builtin_models/python
-          "$RUNNER_TEMP/venv/bin/mypy" --strict --explicit-package-bases src/pymarty tests/python
+          MYPYPATH=build/python "$RUNNER_TEMP/venv/bin/mypy" --strict --explicit-package-bases src/pymarty tests/python
       - name: C++ bundle (cmake --install components)
         run: |
           for component in MARTY_SHARED MARTY_DEPENDENCIES MARTY_TESTS; do

@@ -89,7 +89,8 @@ or [tests/README.md](tests/README.md).
   repository root: `PYTHONPATH=<build>/python <venv>/bin/python -m pytest tests/python -m "not slow"`.
 - Gates (from the repository root): `ruff check src/pymarty tests/python builtin_models/python`,
   `ruff format --check src/pymarty tests/python builtin_models/python`,
-  `mypy --strict --explicit-package-bases src/pymarty tests/python`.
+  `MYPYPATH=<build>/python mypy --strict --explicit-package-bases src/pymarty tests/python`
+  (the `MYPYPATH` points mypy at the built package, which CI's lint venv does not install).
   Parity: `PYTHONPATH=<build>/python <venv>/bin/python tests/python/tools/check_parity.py` from the repo root.
   C++ format: `clang-format --dry-run --Werror` on the edited `src/pymarty/cpp_binding/*.cpp`.
 - Docstrings: every public class, function and property has a docstring. Examples use `>>>` and are

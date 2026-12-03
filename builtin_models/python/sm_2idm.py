@@ -14,6 +14,7 @@ from pymarty.group_theory import SU, U
 from pymarty.modeling import FlavorGroup, GaugeGroup, Model, dirac_C, renamed_indices
 from pymarty.symbolic import (
     ComplexProperty,
+    Expr,
     I,
     cos,
     epsilon,
@@ -52,7 +53,7 @@ class SM2IDM(Model):
             self.finalize()
 
 
-def _square(expr):  # type: ignore[no-untyped-def]
+def _square(expr: Expr) -> Expr:
     """Square an expression whose indices are summed, renaming the dummies."""
     return expr * renamed_indices(expr)
 
