@@ -13,11 +13,12 @@ on:
     branches:
       - master
       - pymarty
-      - pymarty-packaging-and-ci
   pull_request:
     branches:
       - master
     types:
+      - opened
+      - reopened
       - ready_for_review
       - synchronize
   workflow_dispatch:

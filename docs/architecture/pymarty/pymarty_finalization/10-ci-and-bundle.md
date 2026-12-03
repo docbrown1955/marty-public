@@ -186,10 +186,12 @@ warning.
 
 ## CI iteration on PR #95
 
-- The `python` workflow only runs on pushes to `master`/`pymarty`, and on
-  `pull_request` `ready_for_review`. The branch `pymarty-packaging-and-ci` is
-  added to the push list (and `workflow_dispatch` is enabled) while iterating.
-  Decide whether to keep it before merge.
+- The `python` workflow runs on pushes to `master`/`pymarty`, and on `pull_request`
+  (`opened`, `reopened`, `ready_for_review`, `synchronize`) into `master`. The
+  branch `pymarty-packaging-and-ci` is not in the push list: its PR run already
+  covers each commit, and a push trigger would run CI twice per push. The
+  `pull_request` types list replaces GitHub's defaults, so `opened` and `reopened`
+  are listed explicitly.
 - GitHub rejects duplicate keys in a workflow (for example two `workflow_dispatch:`
   under `on:`). PyYAML and Psych accept them silently, so check with a
   duplicate-key-aware loader before pushing.
