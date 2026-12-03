@@ -13,6 +13,8 @@ on:
     branches:
       - master
       - pymarty
+      - pymarty-packaging-and-ci
+  workflow_dispatch:
   pull_request:
     branches:
       - master
