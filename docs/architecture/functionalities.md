@@ -252,4 +252,4 @@ numbers) and exports them to JSON for an external Boltzmann-equation solver. See
 | Change how generated libraries look | `src/csl/librarygenerator.cpp`, `src/marty/core/mtylibrary.h` |
 | Change the GUI | `src/grafed/gui/` |
 | Add a plugin | `src/marty-plugins/` (see its `README.md`) |
-| Change the getting-started tutorial | `usage_examples/cpp/gettingStarted.cpp`. `docs/code/gettingStarted.cpp` is a separate copy that differs from it; check both before syncing |
+| Change the getting-started tutorial | `usage_examples/cpp/gettingStarted.cpp`. `docs/website/code/gettingStarted.cpp` is a separate copy that differs from it; check both before syncing |

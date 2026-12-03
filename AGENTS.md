@@ -39,8 +39,8 @@ Language: C++23 (GNU compilers, GCC 11 or newer, with matching `gfortran`). Buil
 - Python binding plan (pymarty): [docs/architecture/pymarty/README.md](docs/architecture/pymarty/README.md)
 - How pymarty phases are run (subagent roles, gates, files):
   [docs/architecture/pymarty/process/README.md](docs/architecture/pymarty/process/README.md)
-- User manual: `docs/doc/marty-manual.pdf`; CSL manual: `docs/doc/csl-manual.pdf`
-- Generated API docs: `docs/doc/marty/html/`, `docs/doc/csl/html/`
+- User manual: `docs/website/doc/marty-manual.pdf`; CSL manual: `docs/website/doc/csl-manual.pdf`
+- Generated API docs: `docs/website/doc/marty/html/`, `docs/website/doc/csl/html/`
 - Getting started example: `usage_examples/cpp/gettingStarted.cpp`
 - Installation and dependencies: [README.md](README.md)
 - Contribution workflow: [CONTRIBUTING.md](CONTRIBUTING.md)
@@ -67,7 +67,7 @@ or [tests/README.md](tests/README.md).
 - Test programs compare numbers against reference files in `tests/cpp/system/data/output/`. Do not
   edit reference data to make a test pass unless the physics change is intended and explained.
 - Do not edit generated or third-party content: `build/`, `third-party/LoopTools-2.16/`, and the
-  Doxygen HTML under `docs/doc/`.
+  Doxygen HTML under `docs/website/doc/`.
 - Keep the Doxygen mainpages intact: `src/csl/README.md` and `src/marty/README.md` are used as
   the Doxygen main pages (`USE_MDFILE_AS_MAINPAGE`). Developer notes for those folders go in
   `OVERVIEW.md`.

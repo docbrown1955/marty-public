@@ -79,7 +79,7 @@ Rules for all agents:
   `/tmp/pymarty-build` (reconfigure with `cmake .` there; set `CC`, `CXX`, `FC` to GCC 12 explicitly on a
   fresh configure) and use the virtual environment `/tmp/pymarty-venv` for Python.
 - Do not commit, push, reset, delete branches or files that are not yours, or edit generated or third party
-  content (`build/`, `dep/LoopTools-2.16/`, Doxygen HTML under `docs/doc/`).
+  content (`build/`, `dep/LoopTools-2.16/`, Doxygen HTML under `docs/website/doc/`).
 - Do not edit reference data in `tests/system/data/output/`.
 - Respect the layering: CSL does not depend on MARTY, MARTY does not depend on its plugins. All logic lives in
   C++ (`src/csl/api/`, `src/marty/api/<module>/`), the Python layer is syntax only

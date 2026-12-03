@@ -27,4 +27,4 @@ Build targets: `marty` (shared) and `marty-static`, combining the object librari
 sub-folders, plus `marty-lha` and its static variant.
 
 Start with [../../docs/architecture/functionalities.md](../../docs/architecture/functionalities.md)
-for the full pipeline and the user manual `docs/doc/marty-manual.pdf`.
+for the full pipeline and the user manual `docs/website/doc/marty-manual.pdf`.

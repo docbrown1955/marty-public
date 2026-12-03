@@ -25,7 +25,7 @@ and [spike-e-generated-link.md](spike-e-generated-link.md).
 6. Generated libraries (Phase 6) need a compiler on the user machine, compatible with the wheel's libstdc++ and
    libgfortran. Spike E showed the compile-and-link step works against a build tree only.
 7. pybind11: the code must build with 2.11 and 3.x (a `py::make_tuple` ternary was rejected by 3.1).
-8. Source trees for sdist or wheel builds: `docs/code/MARTY-*.zip` are in Git LFS, so exclude `docs/`.
+8. Source trees for sdist or wheel builds: `docs/website/code/MARTY-*.zip` are in Git LFS, so exclude `docs/`.
 
 ## Questions to settle
 

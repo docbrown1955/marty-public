@@ -33,4 +33,4 @@ it is kept as is. The `csl` file (no extension) is a stray copy of a license hea
 `#include "csl.h"` and is not used by the build.
 
 For more, see [../../docs/architecture/functionalities.md](../../docs/architecture/functionalities.md)
-(section 2.1) and the CSL manual `docs/doc/csl-manual.pdf`.
+(section 2.1) and the CSL manual `docs/website/doc/csl-manual.pdf`.
