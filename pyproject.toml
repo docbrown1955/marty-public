@@ -17,7 +17,14 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
-test = ["pytest>=7"]
+test = [
+    "pytest>=7",
+    "nbclient",
+    "nbformat",
+    "ipykernel",
+    "numpy",
+    "matplotlib",
+]
 
 # The extension links the MARTY libraries of the repository, so the CMake
 # project is the top-level one. Run the build from a full checkout.
