@@ -112,6 +112,7 @@ jobs:
         export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:/usr/local/lib
         ctest -LE python --output-on-failure
 
+  build-and-package:
     name: build, test and package (gcc-12)
     runs-on: ubuntu-22.04
     steps:
