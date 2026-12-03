@@ -104,11 +104,13 @@ Decisions to confirm:
    (`marty-bundle.tar.gz` from the three components) and the Python wheel
    (`python -m build --wheel`). Both go in the `packages` artifact. The two test
    selectors are complementary, so together they cover every test.
-2. `package-tests-cpp` runs the installed gtest executables from the unpacked
-   bundle.
-3. `package-tests-python` installs the wheel in a clean venv, runs
-   `tests/python -m "not slow"` and executes `usage_examples/python/getting_started.ipynb`
-   with `nbclient`.
+2. `package-tests-cpp` runs a selection of the installed executables from the
+   unpacked bundle: three gtest API/integration tests (`symbolic_numbers.x`,
+   `test_session_api.x`, `test_nlepto.x`) and three system tests (`FItests.x`,
+   `test_lha_reader.x`, `Zmumu.x`).
+3. `package-tests-python` installs the wheel in a clean venv and runs a selection
+   of the Python tests (one system test, one API test file, and
+   `test_usage_examples.py`, which executes both notebooks in `usage_examples/python`).
 4. `sanitizers` runs the C++ API tests under ASan/UBSan (Python off).
 5. `wheel` (cibuildwheel) is unchanged apart from the wheel's GSL install step.
    The full system tests run on every CI run through the matrix and

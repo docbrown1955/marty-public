@@ -179,12 +179,12 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/bundle"
           tar -xzf packages/marty-bundle.tar.gz -C "$RUNNER_TEMP/bundle"
-      - name: installed unit and API tests
+      - name: installed unit, API and integration tests (selection)
         run: |
           export MARTY_LIBRARY_PATH="$RUNNER_TEMP/bundle/lib"
           export MARTY_INCLUDE_PATH="$RUNNER_TEMP/bundle/include"
-          for test in "$RUNNER_TEMP"/bundle/bin/tests/*.x; do
-            env -u LD_LIBRARY_PATH "$test"
+          for test in symbolic_numbers.x test_session_api.x test_nlepto.x; do
+            env -u LD_LIBRARY_PATH "$RUNNER_TEMP/bundle/bin/tests/$test"
           done
       - name: installed system tests
         run: |
@@ -218,8 +218,10 @@ jobs:
           wheel=$(ls packages/dist/*.whl)
           "$RUNNER_TEMP/venv/bin/pip" install "${wheel}[test]"
           cd "$RUNNER_TEMP" && "$RUNNER_TEMP/venv/bin/python" -c "import pymarty; print(pymarty.__file__)"
-      - name: python tests and usage notebooks against the installed wheel
-        run: $RUNNER_TEMP/venv/bin/python -m pytest tests/python -m "not slow" -q
+      - name: python selection (system test, API tests) and usage notebooks against the installed wheel
+        run: |
+          export PATH="$RUNNER_TEMP/venv/bin:$PATH"
+          python -m pytest tests/python/system/test_ewgauge.py tests/python/symbolic/test_numbers.py tests/python/test_usage_examples.py -m "not slow" -q
 
   sanitizers:
     name: C++ API tests under ASan and UBSan
