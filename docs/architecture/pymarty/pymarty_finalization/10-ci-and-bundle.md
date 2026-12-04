@@ -107,13 +107,14 @@ Decisions to confirm:
    (`python -m build --wheel`). Both go in the `packages` artifact. The two test
    selectors are complementary, so together they cover every test.
 2. `package-tests-cpp` unpacks the bundle to `$RUNNER_TEMP/bundle` and runs
-   `ctest --test-dir "$RUNNER_TEMP/bundle/share/marty/tests" -L install -L "(python|cpp)"`
-   (the install-labelled tests, see [build-and-tests.md](../../build-and-tests.md)). Then it
-   runs three system tests (`FItests.x`, `test_lha_reader.x`, `Zmumu.x`) from `bin/tests/system`.
-3. `package-tests-python` unpacks the bundle and runs the same install `ctest` command. It then
-   installs the wheel in a clean venv and runs a selection of the Python tests (one system
-   test, one API test file, and `test_usage_examples.py`, which executes both notebooks in
-   `usage_examples/python`).
+   `ctest --test-dir "$RUNNER_TEMP/bundle/share/marty/tests" -L install -L cpp --no-tests=error`
+   (the install-labelled C++ tests, see [build-and-tests.md](../../build-and-tests.md)). The
+   `--no-tests=error` flag makes an empty selection fail; before it, CTest printed
+   "No tests were found!!!" and the step still passed. Then it runs three system tests
+   (`FItests.x`, `test_lha_reader.x`, `Zmumu.x`) from `bin/tests/system`.
+3. `package-tests-python` unpacks the bundle, installs the wheel in a clean venv and runs a
+   selection of the Python tests (one system test, one API test file, and
+   `test_usage_examples.py`, which executes both notebooks in `usage_examples/python`).
 4. `sanitizers-cpp` runs the C++ API tests under ASan/UBSan (Python off, GCC 11).
 5. The manylinux `wheel` (cibuildwheel) job was removed for now. The full system tests run
    on every CI run through the build jobs, so the former `manual-system` job was removed.

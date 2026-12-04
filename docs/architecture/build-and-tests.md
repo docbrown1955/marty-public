@@ -124,7 +124,10 @@ applied with `set_tests_properties` from a separate CTest include file, because 
   bundle. Its paths point at `bin/tests` and `lib`, and each test receives
   `MARTY_INSTALL_PREFIX`, `MARTY_LIBRARY_PATH` and `MARTY_INCLUDE_PATH`.
 - Run from an installed bundle, with no build tree or CMake configuration:
-  `env -u LD_LIBRARY_PATH ctest --test-dir <prefix>/share/marty/tests -L install -L "(python|cpp)"`.
+  `env -u LD_LIBRARY_PATH ctest --test-dir <prefix>/share/marty/tests -L install -L cpp --no-tests=error`.
+  Only C++ tests are registered in the install registry, so there is no Python label here.
+  `--no-tests=error` makes the command fail when the selection is empty, so a broken bundle
+  cannot pass silently.
 - Limitation: the generated file uses absolute paths, so the bundle must be unpacked at the
   same path it was installed to. CI stages it at `$RUNNER_TEMP/bundle` for this reason.
 - Dependency headers in the `MARTY_DEPENDENCIES` component: GSL (`include/gsl`) and
@@ -147,11 +150,12 @@ applied with `set_tests_properties` from a separate CTest include file, because 
   tests (`ctest -L python`). It also runs lint, the `cmake --install` bundle, and the wheel
   build (cp310). `sanitizers-cpp` runs the C++ API tests under ASan/UBSan with Python off.
   The former manylinux wheel job was removed.
-- Package tests: `package-tests-cpp` and `package-tests-python` both run
-  `ctest --test-dir $RUNNER_TEMP/bundle/share/marty/tests -L install -L "(python|cpp)"` on the
-  unpacked bundle. `package-tests-cpp` then runs three installed system programs directly.
+- Package tests: `package-tests-cpp` runs
+  `ctest --test-dir $RUNNER_TEMP/bundle/share/marty/tests -L install -L cpp --no-tests=error` on
+  the unpacked bundle, then three installed system programs directly.
   `package-tests-python` installs the wheel in a clean venv and runs a selection of Python tests
-  plus the usage notebooks. The sanitizer and manylinux wheel jobs are separate.
+  plus the usage notebooks. It does not run the bundle's C++ install tests, which the C++ job
+  already covers. The sanitizer and manylinux wheel jobs are separate.
 
 Each job installs the dependencies, runs `cmake`, `make` and `ctest --output-on-failure`. The
 `.devcontainer/ubuntu22_gcc11/` folder provides an Ubuntu 22.04 image (GCC 11) with the README dependencies for development.
