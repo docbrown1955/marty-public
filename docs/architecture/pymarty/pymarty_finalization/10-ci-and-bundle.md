@@ -104,13 +104,14 @@ Decisions to confirm:
    (`marty-bundle.tar.gz` from the three components) and the Python wheel
    (`python -m build --wheel`). Both go in the `packages` artifact. The two test
    selectors are complementary, so together they cover every test.
-2. `package-tests-cpp` runs a selection of the installed executables from the
-   unpacked bundle: three gtest API/integration tests (`symbolic_numbers.x`,
-   `test_session_api.x`, `test_nlepto.x`) and three system tests (`FItests.x`,
-   `test_lha_reader.x`, `Zmumu.x`).
-3. `package-tests-python` installs the wheel in a clean venv and runs a selection
-   of the Python tests (one system test, one API test file, and
-   `test_usage_examples.py`, which executes both notebooks in `usage_examples/python`).
+2. `package-tests-cpp` unpacks the bundle to `$RUNNER_TEMP/bundle` and runs
+   `ctest --test-dir "$RUNNER_TEMP/bundle/share/marty/tests" -L install -L "(python|cpp)"`
+   (the install-labelled tests, see [build-and-tests.md](../../build-and-tests.md)). Then it
+   runs three system tests (`FItests.x`, `test_lha_reader.x`, `Zmumu.x`) from `bin/tests/system`.
+3. `package-tests-python` unpacks the bundle and runs the same install `ctest` command. It then
+   installs the wheel in a clean venv and runs a selection of the Python tests (one system
+   test, one API test file, and `test_usage_examples.py`, which executes both notebooks in
+   `usage_examples/python`).
 4. `sanitizers` runs the C++ API tests under ASan/UBSan (Python off).
 5. `wheel` (cibuildwheel) is unchanged apart from the wheel's GSL install step.
    The full system tests run on every CI run through the matrix and
@@ -132,9 +133,10 @@ Decisions and verified behaviour:
   Verified: `FItests.x`, `test_lha_reader.x`, `Zmumu.x` pass from a fresh prefix.
 - `marty-lha` has an empty `INSTALL_RPATH`. It has no RUNPATH to rewrite, so
   `file(RPATH_CHANGE)` would otherwise fail during install.
-- `package-tests-cpp` runs the installed gtest executables in `bin/tests/*.x`,
-  then the three system tests from `bin/tests/system` against a copy of the
-  bundle's share directory.
+- `package-tests-cpp` runs the install-labelled ctest from the bundle (integration
+  tests and the end-to-end dependency tests, see
+  [build-and-tests.md](../../build-and-tests.md)), then the three system tests from
+  `bin/tests/system` against a copy of the bundle's share directory.
 - Notebook dependencies (`nbclient`, `nbformat`, `ipykernel`, `numpy`,
   `matplotlib`) are declared in the `test` extra of `pyproject.toml`. The
   `package-tests-python` job installs `"${wheel}[test]"`. Rejected alternatives:

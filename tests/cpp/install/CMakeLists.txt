@@ -1,0 +1,4 @@
+add_executable(test_install_dependencies.x src/test_install_dependencies.cpp)
+SETUP_MARTY_TEST_TARGET(test_install_dependencies.x)
+target_include_directories(test_install_dependencies.x PRIVATE ${CMAKE_SOURCE_DIR}/tests/cpp/system/src)
+SETUP_GTEST_TARGET(test_install_dependencies.x install)

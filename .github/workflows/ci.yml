@@ -151,11 +151,13 @@ jobs:
           "$RUNNER_TEMP/venv/bin/ruff" format --check src/pymarty tests/python builtin_models/python
           MYPYPATH=build/python "$RUNNER_TEMP/venv/bin/mypy" --strict --explicit-package-bases src/pymarty tests/python
       - name: C++ bundle (cmake --install components)
+        # The install-time CTest file stores absolute paths, so the bundle is
+        # staged at the same path where the package tests unpack it.
         run: |
           for component in MARTY_SHARED MARTY_DEPENDENCIES MARTY_TESTS; do
-            cmake --install build --prefix "$PWD/bundle" --component "$component"
+            cmake --install build --prefix "$RUNNER_TEMP/bundle" --component "$component"
           done
-          tar -czf marty-bundle.tar.gz -C bundle .
+          tar -czf marty-bundle.tar.gz -C "$RUNNER_TEMP/bundle" .
       - name: Python wheel
         run: $RUNNER_TEMP/venv/bin/python -m build --wheel --outdir dist .
       - uses: actions/upload-artifact@v4
@@ -179,13 +181,10 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/bundle"
           tar -xzf packages/marty-bundle.tar.gz -C "$RUNNER_TEMP/bundle"
-      - name: installed unit, API and integration tests (selection)
+      - name: installed install tests (ctest from the bundle)
         run: |
-          export MARTY_LIBRARY_PATH="$RUNNER_TEMP/bundle/lib"
-          export MARTY_INCLUDE_PATH="$RUNNER_TEMP/bundle/include"
-          for test in symbolic_numbers.x test_session_api.x test_nlepto.x; do
-            env -u LD_LIBRARY_PATH "$RUNNER_TEMP/bundle/bin/tests/$test"
-          done
+          env -u LD_LIBRARY_PATH ctest --test-dir "$RUNNER_TEMP/bundle/share/marty/tests" \
+            -L install -L "(python|cpp)" --output-on-failure
       - name: installed system tests
         run: |
           work="$RUNNER_TEMP/system-work"
@@ -212,6 +211,14 @@ jobs:
         with:
           name: packages
           path: packages
+      - name: unpack bundle
+        run: |
+          mkdir -p "$RUNNER_TEMP/bundle"
+          tar -xzf packages/marty-bundle.tar.gz -C "$RUNNER_TEMP/bundle"
+      - name: installed install tests (ctest from the bundle)
+        run: |
+          env -u LD_LIBRARY_PATH ctest --test-dir "$RUNNER_TEMP/bundle/share/marty/tests" \
+            -L install -L "(python|cpp)" --output-on-failure
       - name: install the wheel in a clean environment
         run: |
           python -m venv "$RUNNER_TEMP/venv"
