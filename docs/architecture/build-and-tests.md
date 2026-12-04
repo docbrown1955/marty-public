@@ -109,6 +109,7 @@ applied with `set_tests_properties` from a separate CTest include file, because 
   through `h`). Each test generates a library with MARTY, compiles and runs it, then checks one
   number:
   - `install_quad`: quadruple-precision cancellation (`setQuadruplePrecision`, needs `quadmath.h`).
+    Skipped when MARTY was built without quadruple precision (non-GNU compilers, such as Clang).
   - `install_gsl`: the mass `m_chi` computed by `generateSpectrum` (needs GSL).
   - `install_loop`: the tree-level squared amplitude (asserted, value 4.5 for `h = 3`; the
     factor 1/2 is the combinatorial factor of the two identical `chi` legs) and the one-loop

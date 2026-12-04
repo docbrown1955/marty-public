@@ -83,6 +83,9 @@ Expr squaredAmplitude(Model &model, Order order)
 // double precision, 1/(1+x) - 1 + x collapses to 1e-20 instead.
 TEST(install_quad, quadruple_precision_cancellation)
 {
+#if !MARTY_QUADRUPLE_ENABLED
+    GTEST_SKIP() << "Quadruple precision requires GNU C and C++ compilers";
+#endif
     mty::Library lib("installquad", "install_libs");
     lib.setQuadruplePrecision(true);
     lib.cleanExistingSources();
@@ -193,6 +196,9 @@ int main() {
 // One-loop squared amplitude in quadruple precision, with m_chi from the spectrum.
 TEST(install_combined, loop_quad_with_spectrum)
 {
+#if !MARTY_QUADRUPLE_ENABLED
+    GTEST_SKIP() << "Quadruple precision requires GNU C and C++ compilers";
+#endif
     Model model({});
     buildModel(model);
     Expr sq = squaredAmplitude(model, Order::OneLoop);
