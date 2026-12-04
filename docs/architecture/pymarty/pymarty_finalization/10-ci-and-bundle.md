@@ -110,8 +110,9 @@ Decisions to confirm:
    `ctest --test-dir "$RUNNER_TEMP/bundle/share/marty/tests" -L install -L cpp --no-tests=error`
    (the install-labelled C++ tests, see [build-and-tests.md](../../build-and-tests.md)). The
    `--no-tests=error` flag makes an empty selection fail; before it, CTest printed
-   "No tests were found!!!" and the step still passed. Then it runs three system tests
-   (`FItests.x`, `test_lha_reader.x`, `Zmumu.x`) from `bin/tests/system`.
+   "No tests were found!!!" and the step still passed. The installed system programs in
+   `bin/tests/system` are not run in CI: they are not in the install registry, so they need
+   an explicit list, which was removed.
 3. `package-tests-python` unpacks the bundle, installs the wheel in a clean venv and runs
    `pytest tests/python -m "wheel and not slow"`. The selection is a `wheel` pytest marker
    (set with `pytestmark` in the test file, registered in `pyproject.toml`), not a file list.

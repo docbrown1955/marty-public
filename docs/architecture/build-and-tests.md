@@ -152,7 +152,7 @@ applied with `set_tests_properties` from a separate CTest include file, because 
   The former manylinux wheel job was removed.
 - Package tests: `package-tests-cpp` runs
   `ctest --test-dir $RUNNER_TEMP/bundle/share/marty/tests -L install -L cpp --no-tests=error` on
-  the unpacked bundle, then three installed system programs directly.
+  the unpacked bundle. The installed system programs are not run in CI.
   `package-tests-python` installs the wheel in a clean venv and runs a selection of Python tests
   plus the usage notebooks. It does not run the bundle's C++ install tests, which the C++ job
   already covers. The sanitizer and manylinux wheel jobs are separate.
