@@ -9,6 +9,8 @@ from pymarty import symbolic
 from pymarty.errors import MartyTypeError
 from pymarty.symbolic import Expr
 
+pytestmark = pytest.mark.wheel
+
 
 @pytest.mark.unit
 def test_integer_constants() -> None:

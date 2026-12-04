@@ -31,6 +31,8 @@ from pymarty.simulation.library import Library
 from pymarty.symbolic import Expr
 from pymarty.testing import compare
 
+pytestmark = pytest.mark.wheel
+
 REFERENCE_DIR = Path(__file__).parents[3] / "tests/cpp/system/data/output"
 TOLERANCE = 1e-3
 E_CM_START, E_CM_STOP, E_CM_STEP = 500, 5000, 100

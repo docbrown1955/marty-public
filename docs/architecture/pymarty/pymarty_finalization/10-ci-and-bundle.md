@@ -112,9 +112,11 @@ Decisions to confirm:
    `--no-tests=error` flag makes an empty selection fail; before it, CTest printed
    "No tests were found!!!" and the step still passed. Then it runs three system tests
    (`FItests.x`, `test_lha_reader.x`, `Zmumu.x`) from `bin/tests/system`.
-3. `package-tests-python` unpacks the bundle, installs the wheel in a clean venv and runs a
-   selection of the Python tests (one system test, one API test file, and
-   `test_usage_examples.py`, which executes both notebooks in `usage_examples/python`).
+3. `package-tests-python` unpacks the bundle, installs the wheel in a clean venv and runs
+   `pytest tests/python -m "wheel and not slow"`. The selection is a `wheel` pytest marker
+   (set with `pytestmark` in the test file, registered in `pyproject.toml`), not a file list.
+   Current members: `test_ewgauge.py`, `test_numbers.py`, and `test_usage_examples.py`, which
+   executes both notebooks in `usage_examples/python`.
 4. `sanitizers-cpp` runs the C++ API tests under ASan/UBSan (Python off, GCC 11).
 5. The manylinux `wheel` (cibuildwheel) job was removed for now. The full system tests run
    on every CI run through the build jobs, so the former `manual-system` job was removed.

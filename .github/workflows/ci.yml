@@ -219,7 +219,7 @@ jobs:
       - name: python selection (system test, API tests) and usage notebooks against the installed wheel
         run: |
           export PATH="$RUNNER_TEMP/venv/bin:$PATH"
-          python -m pytest tests/python/system/test_ewgauge.py tests/python/symbolic/test_numbers.py tests/python/test_usage_examples.py -m "not slow" -q
+          python -m pytest tests/python -m "wheel and not slow" -q
 
   sanitizers-cpp:
     name: C++ API tests under ASan and UBSan (no Python)

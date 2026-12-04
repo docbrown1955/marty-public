@@ -12,6 +12,8 @@ import pytest
 nbformat = pytest.importorskip("nbformat")
 nbclient = pytest.importorskip("nbclient")
 
+pytestmark = pytest.mark.wheel
+
 NOTEBOOKS = Path(__file__).resolve().parents[2] / "usage_examples" / "python"
 
 
