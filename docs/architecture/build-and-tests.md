@@ -139,11 +139,13 @@ applied with `set_tests_properties` from a separate CTest include file, because 
 
 `.github/workflows/ci.yml` is the only workflow. It runs in two stages:
 
-- Build and test: one job per C++ toolchain (Ubuntu 24.04 with GCC 14, Ubuntu 22.04 with
-  GCC 11, and Ubuntu 24.04 with Clang 18). The C++ jobs run `ctest -LE python`. The
-  `build-and-package` job (GCC 12) runs `ctest -LE python`, then `ctest -L python` (the
-  Python system tests), so the two selectors together cover every test. It also runs the
-  Python tests, lint, the `cmake --install` bundle, and the wheel build (cp310).
+- Build and test: `build_gcc14` and `build_clang18` (Ubuntu 24.04, GCC 14 and Clang 18) and
+  `build_gcc11_package` (Ubuntu 22.04, GCC 11). Each builds C++ and Python and runs
+  `ctest -LE python` (all C++ tests, including system tests) and `ctest -L python -LE system`
+  (Python tests without the system tests). Only `build_gcc11_package` runs the Python system
+  tests (`ctest -L python`). It also runs lint, the `cmake --install` bundle, and the wheel
+  build (cp310). `sanitizers-cpp` runs the C++ API tests under ASan/UBSan with Python off.
+  The former manylinux wheel job was removed.
 - Package tests: `package-tests-cpp` and `package-tests-python` both run
   `ctest --test-dir $RUNNER_TEMP/bundle/share/marty/tests -L install -L "(python|cpp)"` on the
   unpacked bundle. `package-tests-cpp` then runs three installed system programs directly.

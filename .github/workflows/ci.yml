@@ -1,11 +1,13 @@
 name: ci
 
 # One workflow for the C++ toolchain matrix, pymarty and packaging.
-#   1. build-and-test-*: the C++ toolchain matrix (GCC 14, GCC 11, Clang 18).
-#   2. build-and-package: build, run the tests, lint, and produce the C++
-#      bundle (cmake --install components) and the Python wheel.
-#   3. package-tests: install the produced artifacts in a clean environment
-#      and test them (C++ bundle and Python wheel, plus a usage notebook).
+#   1. build_gcc14, build_clang18, build_gcc11_package: build C++ and Python, run
+#      all C++ tests and the Python tests, and run the cmake --install bundle step.
+#      Only build_gcc11_package also runs the Python system tests, lint, archives
+#      the bundle and builds the Python wheel.
+#   2. package-tests: install the build_gcc11_package artifacts in a clean
+#      environment and test them (C++ bundle and Python wheel, plus a usage notebook).
+#   sanitizers-cpp: ASan and UBSan on the C++ build without Python.
 # See docs/architecture/pymarty/pymarty_finalization/10-ci-and-bundle.md.
 
 on:
@@ -25,95 +27,88 @@ on:
 
 env:
   APT_PACKAGES: >-
-    coreutils build-essential gcc-12 g++-12 gfortran-12 libgsl-dev libgslcblas0
+    coreutils build-essential gcc-11 g++-11 gfortran-11 libgsl-dev libgslcblas0
     cmake
 
 jobs:
-  build-and-test-ubuntu-gcc14:
+  build_gcc14:
     runs-on: ubuntu-24.04
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.10"
     - name: dependencies
       run: |
         sudo apt-get update -y
         sudo apt-get install coreutils build-essential gcc-14 g++-14 gfortran-14 libgsl-dev libgslcblas0 qtbase5-dev qtchooser qt5-qmake qtbase5-dev-tools dvipng lcov cmake texlive texlive-latex-extra texlive-luatex imagemagick -y
+    - name: python tools
+      run: |
+        python -m venv "$RUNNER_TEMP/venv"
+        "$RUNNER_TEMP/venv/bin/pip" install pytest mypy ruff pybind11 build \
+          nbclient nbformat ipykernel numpy matplotlib
     - name: configure
       run: |
-        mkdir build
-        cd build
-        export CXX=g++-14
-        export CC=gcc-14
-        export FC=gfortran-14
-        cmake .. -DCMAKE_BUILD_TYPE=Release
-    - name: make
+        cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+          -DMARTY_BUILD_PYTHON=ON -DMARTY_BUILD_GRAFED_GUI=OFF \
+          -DMARTY_REQUIRE_LATEX_TOOLS=OFF \
+          -DPython_EXECUTABLE="$RUNNER_TEMP/venv/bin/python"
+      env:
+        CXX: g++-14
+        CC: gcc-14
+        FC: gfortran-14
+    - name: build
+      run: cmake --build build -j"$(nproc)"
+    - name: C++ tests
+      run: ctest --test-dir build -LE python --output-on-failure
+    - name: python tests
+      run: ctest --test-dir build -L python -LE system --output-on-failure
+    - name: C++ bundle (cmake --install components)
       run: |
-        cd build
-        make
-    - name: test
-      run: |
-        cd build
-        ctest -LE python --output-on-failure
-  build-and-test-ubuntu-gcc11:
-    runs-on: ubuntu-22.04
-    steps:
-    - uses: actions/checkout@v3
-    - name: dependencies
-      run: |
-        sudo apt-get update -y
-        sudo apt-get install coreutils build-essential gcc-11 g++-11 gfortran-11 libgsl-dev libgslcblas0 qtbase5-dev qtbase5-dev-tools dvipng lcov cmake texlive texlive-latex-extra texlive-luatex imagemagick -y
-    - name: configure
-      run: |
-        mkdir build
-        cd build
-        export CXX=g++-11
-        export CC=gcc-11
-        export FC=gfortran-11
-        cmake .. -DCMAKE_BUILD_TYPE=Release
-    - name: make
-      run: |
-        cd build
-        make
-    - name: install
-      run: |
-        cd build
-        sudo make install
-    - name: test
-      run: |
-        cd build
-        export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:/usr/local/lib
-        ctest -LE python --output-on-failure
-  build-and-test-ubuntu-clang18:
+        for component in MARTY_SHARED MARTY_DEPENDENCIES MARTY_TESTS; do
+          cmake --install build --prefix "$RUNNER_TEMP/bundle" --component "$component"
+        done
+
+  build_clang18:
     runs-on: ubuntu-24.04
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.10"
     - name: dependencies
       run: |
         sudo apt-get update -y
         sudo apt-get install coreutils build-essential clang-18 gcc-14 g++-14 gfortran-14 libgsl-dev libgslcblas0 qtbase5-dev qtchooser qt5-qmake qtbase5-dev-tools dvipng cmake lcov texlive texlive-latex-extra texlive-luatex imagemagick -y
+    - name: python tools
+      run: |
+        python -m venv "$RUNNER_TEMP/venv"
+        "$RUNNER_TEMP/venv/bin/pip" install pytest mypy ruff pybind11 build \
+          nbclient nbformat ipykernel numpy matplotlib
     - name: configure
       run: |
-        mkdir build
-        cd build
-        export CC=clang-18
-        export CXX=clang++-18
-        export FC=gfortran-14
-        cmake .. -DCMAKE_BUILD_TYPE=Release
-    - name: make
+        cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+          -DMARTY_BUILD_PYTHON=ON -DMARTY_BUILD_GRAFED_GUI=OFF \
+          -DMARTY_REQUIRE_LATEX_TOOLS=OFF \
+          -DPython_EXECUTABLE="$RUNNER_TEMP/venv/bin/python"
+      env:
+        CC: clang-18
+        CXX: clang++-18
+        FC: gfortran-14
+    - name: build
+      run: cmake --build build -j"$(nproc)"
+    - name: C++ tests
+      run: ctest --test-dir build -LE python --output-on-failure
+    - name: python tests
+      run: ctest --test-dir build -L python -LE system --output-on-failure
+    - name: C++ bundle (cmake --install components)
       run: |
-        cd build
-        make VERBOSE=1
-    - name: install
-      run: |
-        cd build
-        sudo make install
-    - name: test
-      run: |
-        cd build
-        export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:/usr/local/lib
-        ctest -LE python --output-on-failure
+        for component in MARTY_SHARED MARTY_DEPENDENCIES MARTY_TESTS; do
+          cmake --install build --prefix "$RUNNER_TEMP/bundle" --component "$component"
+        done
 
-  build-and-package:
-    name: build, test and package (gcc-12)
+  build_gcc11_package:
+    name: main build (gcc-11, C++ and Python, packaging)
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -136,9 +131,9 @@ jobs:
             -DMARTY_REQUIRE_LATEX_TOOLS=OFF \
             -DPython_EXECUTABLE="$RUNNER_TEMP/venv/bin/python"
         env:
-          CXX: g++-12
-          CC: gcc-12
-          FC: gfortran-12
+          CXX: g++-11
+          CC: gcc-11
+          FC: gfortran-11
       - name: build
         run: cmake --build build -j"$(nproc)"
       - name: C++ tests
@@ -169,7 +164,7 @@ jobs:
 
   package-tests-cpp:
     name: package tests (C++ bundle)
-    needs: build-and-package
+    needs: build_gcc11_package
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -199,7 +194,7 @@ jobs:
 
   package-tests-python:
     name: package tests (Python wheel and notebook)
-    needs: build-and-package
+    needs: build_gcc11_package
     runs-on: ubuntu-22.04
     timeout-minutes: 60
     steps:
@@ -230,8 +225,8 @@ jobs:
           export PATH="$RUNNER_TEMP/venv/bin:$PATH"
           python -m pytest tests/python/system/test_ewgauge.py tests/python/symbolic/test_numbers.py tests/python/test_usage_examples.py -m "not slow" -q
 
-  sanitizers:
-    name: C++ API tests under ASan and UBSan
+  sanitizers-cpp:
+    name: C++ API tests under ASan and UBSan (no Python)
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -248,9 +243,9 @@ jobs:
             -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined" \
             -DCMAKE_SHARED_LINKER_FLAGS="-fsanitize=address,undefined"
         env:
-          CXX: g++-12
-          CC: gcc-12
-          FC: gfortran-12
+          CXX: g++-11
+          CC: gcc-11
+          FC: gfortran-11
       - name: build api tests
         run: >-
           cmake --build build -j"$(nproc)" --target
@@ -261,24 +256,3 @@ jobs:
         env:
           ASAN_OPTIONS: detect_leaks=0
           UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
-
-  wheel:
-    name: manylinux wheel (not yet validated, see spike-d)
-    runs-on: ubuntu-22.04
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.10"
-      - name: build wheel
-        run: |
-          python -m pip install cibuildwheel
-          python -m cibuildwheel --output-dir wheelhouse .
-        env:
-          CIBW_BUILD: cp310-manylinux_x86_64
-          CIBW_BEFORE_ALL: yum install -y gsl-devel gcc-gfortran
-          CIBW_TEST_COMMAND: python -c "import pymarty; print(pymarty.__version__)"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: wheel-manylinux
-          path: wheelhouse/*.whl
