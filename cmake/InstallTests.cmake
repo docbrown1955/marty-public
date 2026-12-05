@@ -25,7 +25,7 @@ function(marty_install_gtest_test)
 
     file(STRINGS "${MT_TESTS_FILE}" ADD_TEST_LINES REGEX "^add_test\\(")
     foreach(LINE IN LISTS ADD_TEST_LINES)
-        string(REGEX REPLACE "^add_test\\( *([^ ]+) .*" "\\1" TEST_NAME "${LINE}")
+        string(REGEX REPLACE "^add_test\\( *(\\[=*\\[)?([A-Za-z0-9_.]+).*" "\\2" TEST_NAME "${LINE}")
         file(APPEND "${CTEST_FILE}"
             "set_tests_properties(\"${TEST_NAME}\" PROPERTIES LABELS \"${MT_LABELS}\" ENVIRONMENT \"${ENV_VARS}\")\n")
     endforeach()

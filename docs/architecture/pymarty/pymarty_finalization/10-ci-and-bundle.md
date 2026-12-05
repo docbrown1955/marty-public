@@ -113,6 +113,12 @@ Decisions to confirm:
    "No tests were found!!!" and the step still passed. The installed system programs in
    `bin/tests/system` are not run in CI: they are not in the install registry, so they need
    an explicit list, which was removed.
+   The "No tests were found" failure had a second cause, found from the step's diagnostic
+   output: the install generator (`cmake/InstallTests.cmake`) and the build-tree labels file
+   (`tests/cpp/CMakeLists.txt`) took the test name with its `[=[ ]=]` delimiters, so
+   `set_tests_properties` named a test that does not exist and the labels were never applied.
+   The name regex now strips the delimiters. `ctest -N` listed all 17 tests while the labelled
+   selection was empty, which is what pointed to the labels.
 3. `package-tests-python` unpacks the bundle, installs the wheel in a clean venv and runs
    `pytest tests/python -m "wheel and not slow"`. The selection is a `wheel` pytest marker
    (set with `pytestmark` in the test file, registered in `pyproject.toml`), not a file list.
