@@ -155,6 +155,19 @@ install(FILES ${PROJECT_BINARY_DIR}/libooptools.so ${PROJECT_BINARY_DIR}/liboopt
     DESTINATION lib COMPONENT MARTY_DEPENDENCIES)
 install(FILES ${PROJECT_BINARY_DIR}/src/clooptools.h
     DESTINATION include COMPONENT MARTY_DEPENDENCIES)
+# Headers of the runtime dependencies used by installed MARTY code (no gfortran headers)
+install(DIRECTORY ${GSL_INCLUDE_DIR}/gsl
+    DESTINATION include COMPONENT MARTY_DEPENDENCIES
+    FILES_MATCHING PATTERN *.h)
+execute_process(COMMAND ${CMAKE_CXX_COMPILER} -print-file-name=include
+    OUTPUT_VARIABLE MARTY_COMPILER_INCLUDE_DIR OUTPUT_STRIP_TRAILING_WHITESPACE)
+find_path(MARTY_QUADMATH_INCLUDE_DIR quadmath.h HINTS ${MARTY_COMPILER_INCLUDE_DIR})
+if(MARTY_QUADMATH_INCLUDE_DIR)
+    install(FILES ${MARTY_QUADMATH_INCLUDE_DIR}/quadmath.h
+        DESTINATION include COMPONENT MARTY_DEPENDENCIES)
+else()
+    message(STATUS "quadmath.h not found: not installed with MARTY")
+endif()
 install(FILES ${PROJECT_BINARY_DIR}/libooptools-static.a ${PROJECT_BINARY_DIR}/libooptools-quad-static.a
     DESTINATION lib COMPONENT MARTY_STATIC
     EXCLUDE_FROM_ALL)
@@ -165,6 +178,9 @@ install(CODE "set(MARTY_BUNDLE_LIBRARIES $<TARGET_FILE:marty> $<TARGET_FILE:csl>
     COMPONENT MARTY_DEPENDENCIES)
 install(CODE "include(${PROJECT_SOURCE_DIR}/cmake/BundleRuntimeDependencies.cmake)"
     COMPONENT MARTY_DEPENDENCIES)
+install(CODE "include(${PROJECT_SOURCE_DIR}/cmake/InstallTests.cmake)
+marty_install_ctest_file(${PROJECT_BINARY_DIR}/tests/cpp/install_tests.cmake)"
+    COMPONENT MARTY_TESTS)
 if(MARTY_BUILD_GRAFED_GUI)
     install(TARGETS grafed-gui
         DESTINATION bin)
