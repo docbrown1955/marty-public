@@ -178,7 +178,12 @@ jobs:
           tar -xzf packages/marty-bundle.tar.gz -C "$RUNNER_TEMP/bundle"
       - name: installed install tests (ctest from the bundle)
         run: |
-          env -u LD_LIBRARY_PATH ctest --test-dir "$RUNNER_TEMP/bundle/share/marty/tests" \
+          tests_dir="$RUNNER_TEMP/bundle/share/marty/tests"
+          echo "CTestTestfile lines: $(wc -l < "$tests_dir/CTestTestfile.cmake")"
+          echo "add_test lines: $(grep -c '^add_test' "$tests_dir/CTestTestfile.cmake")"
+          head -c 1500 "$tests_dir/CTestTestfile.cmake"
+          env -u LD_LIBRARY_PATH ctest --test-dir "$tests_dir" -N
+          env -u LD_LIBRARY_PATH ctest --test-dir "$tests_dir" \
             -L install -L cpp --no-tests=error --output-on-failure
 
   package-tests-python:
