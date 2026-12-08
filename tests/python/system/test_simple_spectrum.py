@@ -38,7 +38,9 @@ def spectrum_binding(tmp_path_factory: pytest.TempPathFactory) -> ModuleType:
         generator.add_library_path(library_dir)
     generator.add_spectrum(SimpleSpectrum())
     # The generator writes the binding and library files in lower case.
-    lib = simulation.Library("simplespectrum", generator)
+    lib = simulation.GeneratedLibrary(
+        "simplespectrum", generator.library_directory, generator
+    )
     generator.print_sources()
     lib.build(n_jobs=4)
     return lib.load()

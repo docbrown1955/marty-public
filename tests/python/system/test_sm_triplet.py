@@ -27,7 +27,7 @@ from pymarty.calculation import (
     incoming,
     outgoing,
 )
-from pymarty.simulation import Library
+from pymarty.simulation import GeneratedLibrary
 from pymarty.simulation.generator import Generator
 from pymarty.symbolic import Expr
 
@@ -97,7 +97,7 @@ def test_squared_amplitudes_generate_build_and_load(
     for name, expr in {**squared, "squared_tree_N1": tree}.items():
         generator.add_function(name, expr)
     generator.print_sources()
-    lib = Library("sm_triplet", generator)
+    lib = GeneratedLibrary("sm_triplet", generator.library_directory, generator)
     lib.build(n_jobs=4)
     module = lib.load()
     for name in squared:

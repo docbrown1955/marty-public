@@ -25,7 +25,7 @@ from pymarty.calculation import (
     incoming,
     outgoing,
 )
-from pymarty.simulation import Library
+from pymarty.simulation import GeneratedLibrary
 from pymarty.simulation.generator import Generator
 from pymarty.symbolic import Expr
 from pymarty.testing import compare
@@ -140,7 +140,7 @@ def test_one_loop_h_to_photons_through_top_loop(sm: SM) -> None:
 
 
 @pytest.fixture(scope="module")
-def widths_library(tmp_path_factory: pytest.TempPathFactory) -> Library:
+def widths_library(tmp_path_factory: pytest.TempPathFactory) -> GeneratedLibrary:
     sm = SM()
     functions = {}
     for name, (legs, order, options) in SQUARED_AMPLITUDES.items():
@@ -157,14 +157,16 @@ def widths_library(tmp_path_factory: pytest.TempPathFactory) -> Library:
     for function_name, expr in functions.items():
         generator.add_function(function_name, expr)
     generator.print_sources()
-    lib = Library("widthssm", generator)
+    lib = GeneratedLibrary("widthssm", generator.library_directory, generator)
     lib.build(n_jobs=4)
     return lib
 
 
 @pytest.mark.needs_compiler
 @pytest.mark.slow
-def test_widths_match_reference(widths_library: Library, tmp_path: Path) -> None:
+def test_widths_match_reference(
+    widths_library: GeneratedLibrary, tmp_path: Path
+) -> None:
     module = widths_library.load()
     couplings = {
         "e_em": math.sqrt(4 * math.pi / 137),

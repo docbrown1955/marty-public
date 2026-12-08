@@ -141,7 +141,7 @@ print("Wilson coefficients type:", type(wilsons).__name__)
 
 # 14. Total decay width of h at tree level, summed over its two-body decays.
 #     compute_width returns a symbolic Expr; the numeric value comes from a compiled
-#     library (simulation.Library, see simulation.py).
+#     library (simulation.GeneratedLibrary, see simulation.py).
 sm = SM()
 higgs_width = compute_width(sm, "h")
 print("h width is an Expr:", isinstance(higgs_width, Expr))

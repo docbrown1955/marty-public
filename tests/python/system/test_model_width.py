@@ -17,7 +17,7 @@ from pymarty.modeling.models.sm import SM
 
 from pymarty import _globals
 from pymarty.calculation import Order
-from pymarty.simulation import Library
+from pymarty.simulation import GeneratedLibrary
 from pymarty.simulation.generator import Generator
 from pymarty.testing import compare
 
@@ -82,7 +82,7 @@ def _sm_inputs() -> dict[str, float | complex]:
 
 
 @pytest.fixture(scope="module")
-def width_library(tmp_path_factory: pytest.TempPathFactory) -> Library:
+def width_library(tmp_path_factory: pytest.TempPathFactory) -> GeneratedLibrary:
     resolved = _globals.resolve()
     if not resolved.library_path:
         pytest.skip("no LoopTools library path configured")
@@ -96,14 +96,16 @@ def width_library(tmp_path_factory: pytest.TempPathFactory) -> Library:
     generator.compute_model_widths(model, Order.TREE)
     generator.add_spectrum(model)
     generator.print_sources()
-    lib = Library("modelwidthlib", generator)
+    lib = GeneratedLibrary("modelwidthlib", generator.library_directory, generator)
     lib.build(n_jobs=4)
     return lib
 
 
 @pytest.mark.needs_compiler
 @pytest.mark.slow
-def test_model_widths_match_reference(width_library: Library, tmp_path: Path) -> None:
+def test_model_widths_match_reference(
+    width_library: GeneratedLibrary, tmp_path: Path
+) -> None:
     module = width_library.load()
     params = module.Params(**_sm_inputs())
     widths = [getattr(module, name)(params).real for name in WIDTH_ORDER]

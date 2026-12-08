@@ -23,19 +23,10 @@ functions = {
 }
 
 with tempfile.TemporaryDirectory() as work:
-    # 2. Write the sources in <work>/toy and get a Library describing them.
-    lib = simulation.generate("toy", functions, path=work)
+    # 2. Write the sources in <work>/toy, compile them and load the binding.
+    #    Pass build=False to only write the sources.
+    lib = simulation.generate("toy", functions, path=work, n_jobs=4)
 
-    # 3. Compile it. build() runs make on the generated Makefile.
-    lib.build(n_jobs=4)
-
-    # 4. Import the compiled binding and call the functions.
-    toy = lib.load()
-    print("f(2, 3) =", toy.f(x=2.0, y=3.0))  # 2*3 + 2*2 = 10
-    print("g(2, 3) =", toy.g(x=2.0, y=3.0))  # 2*2*3 = 12
-
-    # The generated binding is standalone and raises ValueError.
-    try:
-        toy.f(x=2.0)
-    except ValueError as error:
-        print(f"caught: {error}")
+    # 3. Call the functions by name.
+    print("f(2, 3) =", lib.get_function("f")(x=2.0, y=3.0))  # 2*3 + 2*2 = 10
+    print("g(2, 3) =", lib.get_function("g")(x=2.0, y=3.0))  # 2*2*3 = 12

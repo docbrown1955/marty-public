@@ -27,7 +27,7 @@ from pymarty.calculation import (
 )
 from pymarty.errors import MartyNotImplementedError
 from pymarty.simulation.generator import Generator
-from pymarty.simulation.library import Library
+from pymarty.simulation.library import GeneratedLibrary
 from pymarty.symbolic import Expr
 from pymarty.testing import compare
 
@@ -92,7 +92,7 @@ def ewgauge_library(model: SM, tmp_path_factory: pytest.TempPathFactory) -> Modu
     for name, expr in functions.items():
         generator.add_function(name, expr)
     generator.print_sources()
-    lib = Library("ewgauge", generator)
+    lib = GeneratedLibrary("ewgauge", generator.library_directory, generator)
     lib.build(n_jobs=4)
     return lib.load()
 

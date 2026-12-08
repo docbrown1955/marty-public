@@ -4,6 +4,7 @@ from pymarty.calculation.feynman_rules import FeynmanRules
 from pymarty.diracology.dirac_expr import DiracExpr
 from pymarty.group_theory import Decomposition, Group, Irrep
 from pymarty.modeling.model import Model
+from pymarty.simulation.library import GeneratedLibrary
 from pymarty.symbolic.expr import Expr
 
 Displayable = (
@@ -16,6 +17,7 @@ Displayable = (
     | Group
     | Irrep
     | Decomposition
+    | GeneratedLibrary
 )
 
 def display(
