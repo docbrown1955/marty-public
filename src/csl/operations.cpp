@@ -2851,24 +2851,34 @@ void Pow::printCode(int, std::ostream &out) const
     out << ")";
 }
 
+// A base that already has a superscript (e.g. \phi^{\dagger}) is put in
+// parentheses before a new one, to avoid a LaTeX "Double superscript" error.
+static std::string latexPowerBase(std::string const &base)
+{
+    if (base.find('^') != std::string::npos)
+        return "\\left(" + base + "\\right)";
+    return base;
+}
+
 string Pow::printLaTeX(int mode) const
 {
     auto const &exponent = argument[1];
     std::string res;
     if (exponent->isInteger() and exponent->evaluateScalar() < 0) {
-        long long   k = -static_cast<long long>(exponent->evaluateScalar());
-        std::string denom = (k == 1) ? argument[0]->printLaTeX(2)
-                                     : argument[0]->printLaTeX(4) + "^{"
-                                           + std::to_string(k) + "}";
-        res               = "\\frac{1}{" + denom + "}";
+        long long k = -static_cast<long long>(exponent->evaluateScalar());
+        std::string denom
+            = (k == 1) ? argument[0]->printLaTeX(2)
+                       : latexPowerBase(argument[0]->printLaTeX(4)) + "^{"
+                             + std::to_string(k) + "}";
+        res = "\\frac{1}{" + denom + "}";
     }
     else if (exponent->getType() == csl::Type::IntFraction
              && exponent->getNum() == 1 && exponent->getDenom() == 2) {
         res = "\\sqrt{" + argument[0]->printLaTeX(1) + "}";
     }
     else {
-        res = argument[0]->printLaTeX(4) + "^{" + exponent->printLaTeX(1)
-              + "}";
+        res = latexPowerBase(argument[0]->printLaTeX(4)) + "^{"
+              + exponent->printLaTeX(1) + "}";
     }
     if (mode >= 4)
         res = "\\left(" + res + "\\right)";
