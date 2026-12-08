@@ -18,7 +18,7 @@ set(ALL_SOURCES
     diagram.cpp
     curvature.h
     curvature.cpp
-    adjacencyMatrix.h
+    ../core/adjacencyMatrix.h
     border.h
     diagramrenderer.h
     diagramrenderer.cpp
@@ -34,13 +34,13 @@ set(ALL_SOURCES
     grid.cpp
     htmlconverter.h
     htmlconverter.cpp
-    jsonLoader.h
-    jsonLoader.cpp
-    jsonObject.h
+    ../jsonparser/jsonLoader.h
+    ../jsonparser/jsonLoader.cpp
+    ../jsonparser/jsonObject.h
     latexcompiler.h
     latexcompiler.cpp
-    latexLink.h
-    latexLink.cpp
+    ../core/latexLink.h
+    ../core/latexLink.cpp
     mainwidget.h
     mainwidget.cpp
     node.h
@@ -50,8 +50,8 @@ set(ALL_SOURCES
     pdfoption.h
     pdfsetupdialog.h
     pdfsetupdialog.cpp
-    planargraph.h
-    planargraph.cpp
+    ../core/planargraph.h
+    ../core/planargraph.cpp
     resourcehandler.h
     toolbar.h
     toolbar.cpp
@@ -70,6 +70,8 @@ if(ANDROID)
 else()
     add_executable(grafed-gui ${RC_SRC} ${ALL_SOURCES})
 endif()
+
+target_include_directories(grafed-gui PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../core)
 
 target_link_libraries(grafed-gui PRIVATE 
     GSL::gsl 
