@@ -117,6 +117,15 @@ csl::Expr exprOf(py::handle value)
     return py::cast<ExprHandle const &>(value).raw();
 }
 
+// A string mass or width is a new real constant of that name.
+ExprHandle symbolOrConstant(py::handle value)
+{
+    if (py::isinstance<py::str>(value))
+        return ExprHandle::constant(value.cast<std::string>(),
+                                    csl::ComplexProperty::Real);
+    return value.cast<ExprHandle const &>();
+}
+
 // Adds a mass term of a model particle: a bosonic mass for an integer spin,
 // the Dirac mass term otherwise.
 void addMassOf(modeling::Model          &self,
@@ -143,7 +152,7 @@ modeling::Particle addField(modeling::Model   &self,
     if (!selfConjugate.is_none())
         particle.setSelfConjugate(selfConjugate.cast<bool>());
     if (!width.is_none())
-        particle.setWidth(width.cast<ExprHandle const &>().raw());
+        particle.setWidth(symbolOrConstant(width).raw());
     for (auto item : gaugeRep)
         setRep(particle,
                item.first.cast<std::string>(),
@@ -152,7 +161,7 @@ modeling::Particle addField(modeling::Model   &self,
         particle.setFundamentalFlavorRep(flavorRep.cast<std::string>());
     self.addParticle(particle, initializeTerms);
     if (!mass.is_none())
-        addMassOf(self, particle, mass.cast<ExprHandle const &>());
+        addMassOf(self, particle, symbolOrConstant(mass));
     return particle;
 }
 
