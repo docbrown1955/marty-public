@@ -2851,11 +2851,20 @@ void Pow::printCode(int, std::ostream &out) const
     out << ")";
 }
 
+// Only the boundaries are checked: a product of two bracketed factors is
+// also accepted, since CSL has no precedence accessor to tell them apart.
+static bool isEnclosedInParentheses(std::string const &str)
+{
+    return (str.starts_with("\\left(") and str.ends_with("\\right)"))
+           or (str.starts_with("(") and str.ends_with(")"));
+}
+
 // A base that already has a superscript (e.g. \phi^{\dagger}) is put in
 // parentheses before a new one, to avoid a LaTeX "Double superscript" error.
+// A base already enclosed in parentheses (e.g. a sum) is left unchanged.
 static std::string latexPowerBase(std::string const &base)
 {
-    if (base.find('^') != std::string::npos)
+    if (base.find('^') != std::string::npos and not isEnclosedInParentheses(base))
         return "\\left(" + base + "\\right)";
     return base;
 }
