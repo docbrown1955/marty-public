@@ -6,6 +6,7 @@ form is printed, as the C++ ``Display`` does in a terminal.
 
 from __future__ import annotations
 
+import html
 import warnings
 
 from pymarty.calculation import Amplitude, FeynmanRules
@@ -14,6 +15,7 @@ from pymarty.diracology import DiracExpr
 from pymarty.errors import MartyStateError
 from pymarty.group_theory import Decomposition, Group, Irrep
 from pymarty.modeling import Model
+from pymarty.simulation.library import GeneratedLibrary, binding_documentation
 from pymarty.symbolic import EvalMode, Expr
 from pymarty.visualization.render import render_png
 
@@ -27,6 +29,7 @@ Displayable = (
     | Group
     | Irrep
     | Decomposition
+    | GeneratedLibrary
 )
 
 
@@ -46,6 +49,8 @@ def _text(obj: Displayable | str) -> str:
         return obj.display()
     if isinstance(obj, Diagram):
         return str(obj.expression)
+    if isinstance(obj, GeneratedLibrary):
+        return binding_documentation(obj)
     return str(obj)
 
 
@@ -102,6 +107,8 @@ def display(
     U(1)) with a ``\\bar`` on the conjugate of a complex pair, and a
     decomposition as a sum of irreps with ``\\oplus``, prefixed by the
     multiplicity when it is not 1.
+    A generated library is shown by the documentation of its binding, as HTML
+    in a notebook.
     When LaTeX cannot be rendered, the text form is printed with a warning.
     The text form ignores ``expand`` and ``relabel``, and joins the objects by
     ``sep``.
@@ -112,7 +119,7 @@ def display(
         print(*(_text(obj) for obj in objs), sep=sep)
         return
     try:
-        from IPython.display import Image, Math
+        from IPython.display import HTML, Image, Math
         from IPython.display import display as show
     except ImportError:
         warnings.warn("IPython is not installed; printing the text form.", stacklevel=2)
@@ -139,6 +146,10 @@ def display(
                 formula.append(obj.to_latex())
             elif isinstance(obj, Expr):
                 formula.append(_expr_latex(obj, expand=expand, relabel=relabel))
+            elif isinstance(obj, GeneratedLibrary):
+                flush()
+                doc = html.escape(binding_documentation(obj))
+                show(HTML(f"<pre>{doc}</pre>"))
             else:
                 flush()
                 try:

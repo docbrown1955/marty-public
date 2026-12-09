@@ -24,9 +24,9 @@ class Model:
         *,
         gauge_rep: dict[str, object] = ...,
         flavor_rep: str | None = None,
-        mass: Expr | None = None,
+        mass: Expr | str | None = None,
         self_conjugate: bool = False,
-        width: Expr | None = None,
+        width: Expr | str | None = None,
     ) -> Particle: ...
     def add_ghost_boson(
         self,
@@ -41,8 +41,8 @@ class Model:
         *,
         gauge_rep: dict[str, object] = ...,
         flavor_rep: str | None = None,
-        mass: Expr | None = None,
-        width: Expr | None = None,
+        mass: Expr | str | None = None,
+        width: Expr | str | None = None,
     ) -> Particle: ...
     def add_particle(
         self, particle: Particle, *, initialize_terms: bool = True
@@ -53,10 +53,10 @@ class Model:
         *,
         gauge_rep: dict[str, object] = ...,
         flavor_rep: str | None = None,
-        mass: Expr | None = None,
+        mass: Expr | str | None = None,
         self_conjugate: bool = True,
         initialize_terms: bool = True,
-        width: Expr | None = None,
+        width: Expr | str | None = None,
     ) -> Particle: ...
     def add_vector_boson(
         self,
@@ -64,8 +64,8 @@ class Model:
         *,
         gauge_rep: dict[str, object] = ...,
         flavor_rep: str | None = None,
-        mass: Expr | None = None,
-        width: Expr | None = None,
+        mass: Expr | str | None = None,
+        width: Expr | str | None = None,
         self_conjugate: bool = True,
         initialize_terms: bool = True,
     ) -> Particle: ...
@@ -75,9 +75,9 @@ class Model:
         reference: str,
         *,
         self_conjugate: bool | None = None,
-        mass: Expr | None = None,
+        mass: Expr | str | None = None,
         initialize_terms: bool = True,
-        width: Expr | None = None,
+        width: Expr | str | None = None,
     ) -> Particle: ...
     def add_weyl_fermion(
         self,

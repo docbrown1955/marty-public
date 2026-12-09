@@ -137,6 +137,22 @@ TEST(LatexNonCommuting, mixOfCommutingDenominatorAndNonCommutingNumerator)
               "\\frac{A^{-1}Bx}{y}");
 }
 
+TEST(LatexPowers, superscriptedBaseIsParenthesized)
+{
+    auto phi = variable_s("phi;\\phi^{\\dagger}");
+    EXPECT_EQ(latex(pow_s(phi, 2)), "\\left(\\phi^{\\dagger}\\right)^{2}");
+    EXPECT_EQ(latex(pow_s(phi, -2)),
+              "\\frac{1}{\\left(\\phi^{\\dagger}\\right)^{2}}");
+    EXPECT_EQ(latex(pow_s(variable_s("a"), 2)), "a^{2}");
+}
+
+TEST(LatexPowers, sumWithSuperscriptIsNotDoubleParenthesized)
+{
+    auto a = variable_s("a");
+    auto b = variable_s("b");
+    EXPECT_EQ(latex(pow_s(a + pow_s(b, 2), 2)), "\\left(a + b^{2}\\right)^{2}");
+}
+
 TEST(LatexPowers, bracesAndBases)
 {
     auto a = variable_s("a");

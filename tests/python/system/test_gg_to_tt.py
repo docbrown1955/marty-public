@@ -76,9 +76,8 @@ def gg_to_tt_library(tmp_path_factory: pytest.TempPathFactory) -> ModuleType:
         ),
     }
     lib = simulation.generate(
-        "gg_to_tt", functions, path=tmp_path_factory.mktemp("gg_to_tt")
+        "gg_to_tt", functions, path=tmp_path_factory.mktemp("gg_to_tt"), n_jobs=4
     )
-    lib.build(n_jobs=4)
     return lib.load()
 
 

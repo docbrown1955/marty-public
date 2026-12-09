@@ -55,8 +55,9 @@ def zmumu_library(tmp_path_factory: pytest.TempPathFactory) -> ModuleType:
             model, compute_amplitude(model, Order.TREE, legs)
         )
 
-    lib = simulation.generate("zmumu", functions, path=tmp_path_factory.mktemp("zmumu"))
-    lib.build(n_jobs=4)
+    lib = simulation.generate(
+        "zmumu", functions, path=tmp_path_factory.mktemp("zmumu"), n_jobs=4
+    )
     return lib.load()
 
 

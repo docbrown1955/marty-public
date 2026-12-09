@@ -1111,7 +1111,11 @@ void Graph::initEnergies()
         const size_t                           size     = g.size();
         double                                 locality = M_PI / 60;
         std::vector<std::pair<double, double>> scores
-            = {{0, 1}, {M_PI / 2, 0.5}, {M_PI / 3, 0.5}, {M_PI / 4, 0.2}};
+            = {{0, 1},
+               {M_PI / 2, 0.5},
+               {M_PI / 3, 0.2},
+               {M_PI / 4, 0.2},
+               {-M_PI / 4, 0.2}};
 
         for (size_t i = 0; i != size; ++i) {
             for (size_t j = i + 1; j < size; ++j)

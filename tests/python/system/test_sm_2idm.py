@@ -27,7 +27,7 @@ from pymarty.calculation import (
     outgoing,
     set_options,
 )
-from pymarty.simulation import Library
+from pymarty.simulation import GeneratedLibrary
 from pymarty.simulation.generator import Generator
 from pymarty.symbolic import Expr
 
@@ -81,7 +81,7 @@ def test_mu_to_e_z_squared_generate_build_and_load(
     generator.add_function("squared_mu_e_z", squared)
     generator.add_function("squared_hh_e_e", tree)
     generator.print_sources()
-    lib = Library("sm_2idm", generator)
+    lib = GeneratedLibrary("sm_2idm", generator.library_directory, generator)
     lib.build(n_jobs=4)
     module = lib.load()
     assert (lib.directory / "src" / "c" / "c_squared_mu_e_z.c").is_file()

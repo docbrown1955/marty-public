@@ -5,6 +5,7 @@ import importlib.util
 import inspect
 import math
 import os
+import sys
 from pathlib import Path
 from types import ModuleType
 
@@ -24,6 +25,7 @@ from pymarty.calculation import (
 from pymarty.errors import MartyStateError, MartyValueError
 from pymarty.simulation.generator import Generator
 from pymarty.symbolic import ComplexProperty, constant
+from pymarty.visualization import display
 
 
 def test_invalid_library_name_is_rejected(tmp_path: Path) -> None:
@@ -31,20 +33,94 @@ def test_invalid_library_name_is_rejected(tmp_path: Path) -> None:
         simulation.generate("1bad", {"f": constant("x")}, path=tmp_path)
 
 
-def test_load_before_build_is_a_state_error(tmp_path: Path) -> None:
-    lib = simulation.generate("unbuilt", {"f": constant("x")}, path=tmp_path)
+def test_generate_without_build_leaves_the_library_unbuilt(tmp_path: Path) -> None:
+    lib = simulation.generate(
+        "unbuilt", {"f": constant("x")}, path=tmp_path, build=False, load_py=False
+    )
     with pytest.raises(MartyStateError):
         lib.load()
+    with pytest.raises(MartyStateError):
+        lib.get_params()
+    with pytest.raises(MartyStateError):
+        lib.get_function("f")
+    with pytest.raises(MartyStateError):
+        lib.update_spectrum(None)
+
+
+def test_load_py_requires_build(tmp_path: Path) -> None:
+    with pytest.raises(MartyValueError):
+        simulation.generate("nobuild", {"f": constant("x")}, path=tmp_path, build=False)
+
+
+def test_open_requires_a_built_library(tmp_path: Path) -> None:
+    simulation.generate(
+        "notbuilt", {"f": constant("x")}, path=tmp_path, build=False, load_py=False
+    )
+    with pytest.raises(MartyStateError):
+        simulation.GeneratedLibrary.open(tmp_path, "notbuilt")
+
+
+def test_display_prints_the_binding_documentation(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    lib = simulation.generate(
+        "documented", {"f": constant("x")}, path=tmp_path, build=False, load_py=False
+    )
+    display(lib, latex=False)
+    out = capsys.readouterr().out
+    assert "Python binding of the MARTY library documented" in out
+    assert "Functions" in out and "f(params" in out
+
+
+def test_display_renders_html_in_a_notebook(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    lib = simulation.generate(
+        "notebooked", {"f": constant("x")}, path=tmp_path, build=False, load_py=False
+    )
+    shown: list[object] = []
+    ipython_display = ModuleType("IPython.display")
+    ipython_display.HTML = lambda text: ("HTML", text)  # type: ignore[attr-defined]
+    ipython_display.Image = ipython_display.Math = None  # type: ignore[attr-defined]
+    ipython_display.display = shown.append  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "IPython", ModuleType("IPython"))
+    monkeypatch.setitem(sys.modules, "IPython.display", ipython_display)
+
+    display(lib, latex=True)
+
+    assert capsys.readouterr().out == ""
+    assert len(shown) == 1
+    result = shown[0]
+    assert isinstance(result, tuple) and len(result) == 2
+    kind, text = result
+    assert isinstance(text, str)
+    assert kind == "HTML" and text.startswith("<pre>") and "Functions" in text
+
+
+@pytest.mark.needs_compiler
+def test_generated_library_gives_access_to_its_functions(tmp_path: Path) -> None:
+    x, y = constant("x"), constant("y")
+    lib = simulation.generate("api_toy", {"f": x * y + 2 * x}, path=tmp_path, n_jobs=2)
+
+    params = lib.get_params()
+    params.x, params.y = 2.0, 3.0
+    assert lib.get_function("f")(params) == pytest.approx(10.0)
+    with pytest.raises(MartyValueError):
+        lib.get_function("missing")
+    with pytest.raises(MartyStateError):
+        lib.update_spectrum(params)
+
+    reopened = simulation.GeneratedLibrary.open(tmp_path, "api_toy", load_py=False)
+    assert reopened.get_function("f")(x=2.0, y=3.0) == pytest.approx(10.0)
 
 
 @pytest.mark.needs_compiler
 @pytest.mark.slow
 def test_built_library_matches_symbolic_values(tmp_path: Path) -> None:
     x, y = constant("x"), constant("y")
-    lib = simulation.generate("toy", {"f": x * y + 2 * x}, path=tmp_path)
-    lib.build(n_jobs=2)
-
-    toy = lib.load()
+    toy = simulation.generate(
+        "toy", {"f": x * y + 2 * x}, path=tmp_path, n_jobs=2
+    ).load()
     assert toy.f(x=2.0, y=3.0) == pytest.approx(10.0)
     # The generated binding is standalone: it raises ValueError, not MartyValueError.
     with pytest.raises(ValueError):
@@ -58,10 +134,10 @@ def test_squared_amplitude_expression_is_generated(tmp_path: Path) -> None:
     legs = [incoming("e"), incoming(anti("e")), outgoing("mu"), outgoing(anti("mu"))]
     m2 = compute_squared_amplitude(model, compute_amplitude(model, Order.TREE, legs))
 
-    lib = simulation.generate("m2_scalar", {"M2": m2}, path=tmp_path)
-    lib.build(n_jobs=2)
+    binding = simulation.generate(
+        "m2_scalar", {"M2": m2}, path=tmp_path, n_jobs=2
+    ).load()
 
-    binding = lib.load()
     parameters = inspect.signature(binding.M2).parameters
     assert {"aL", "aR", "M_Z", "G_Z", "s_12"} <= set(parameters)
     assert isinstance(binding.M2(**{name: 1.0 for name in parameters}), complex)
@@ -71,9 +147,9 @@ def test_squared_amplitude_expression_is_generated(tmp_path: Path) -> None:
 def test_complex_parameter_is_passed_as_complex(tmp_path: Path) -> None:
     x = constant("x")
     z = constant("z", complex_property=ComplexProperty.Complex)
-    lib = simulation.generate("complexwrap", {"f": x * z}, path=tmp_path)
-    lib.build(n_jobs=2)
-    binding = lib.load()
+    binding = simulation.generate(
+        "complexwrap", {"f": x * z}, path=tmp_path, n_jobs=2
+    ).load()
     assert binding.f(x=2.0, z=1.0 + 2.0j) == pytest.approx(2.0 + 4.0j)
 
 

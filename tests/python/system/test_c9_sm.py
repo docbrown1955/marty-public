@@ -136,8 +136,8 @@ def c9_library(tmp_path_factory: pytest.TempPathFactory) -> Any:
         _c9_functions(),
         path=tmp_path_factory.mktemp("c9_sm"),
         quadruple_precision=True,
+        n_jobs=4,
     )
-    lib.build(n_jobs=4)
     module = lib.load()
     module.set_mu(M_W)
     return module

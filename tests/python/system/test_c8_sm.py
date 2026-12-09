@@ -97,8 +97,9 @@ def c8_library(tmp_path_factory: pytest.TempPathFactory) -> ModuleType:
         "C8": chromo_magnetic_coefficient(model, wilsons, "R"),
         "C8_p": chromo_magnetic_coefficient(model, wilsons, "L"),
     }
-    lib = simulation.generate("c8_sm", functions, path=tmp_path_factory.mktemp("c8_sm"))
-    lib.build(n_jobs=4)
+    lib = simulation.generate(
+        "c8_sm", functions, path=tmp_path_factory.mktemp("c8_sm"), n_jobs=4
+    )
     return lib.load()
 
 
