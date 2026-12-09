@@ -90,7 +90,10 @@ def test_display_renders_html_in_a_notebook(
 
     assert capsys.readouterr().out == ""
     assert len(shown) == 1
-    kind, text = shown[0]  # type: ignore[misc]
+    result = shown[0]
+    assert isinstance(result, tuple) and len(result) == 2
+    kind, text = result
+    assert isinstance(text, str)
     assert kind == "HTML" and text.startswith("<pre>") and "Functions" in text
 
 
